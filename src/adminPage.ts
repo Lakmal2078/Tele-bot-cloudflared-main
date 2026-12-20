@@ -196,8 +196,8 @@ export function renderAdminPage(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Admin Dashboard — Fast xBet Cash</title>
-  <meta name="description" content="Operational admin panel and financial trend monitoring for Fast xBet Cash Telegram bot.">
+  <title>FastCash LK — Internal Review</title>
+  <meta name="description" content="Internal operations and historical financial review.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0C1F1A">
   <link rel="icon" type="image/svg+xml" href="${BRAND_LOGO_FAVICON_DATA_URI}">
@@ -205,23 +205,23 @@ export function renderAdminPage(
   <link rel="apple-touch-icon" sizes="192x192" href="/logo.png">
   <style${nonceAttr}>
     /* ==========================================================
-       Fast xBet Cash — Admin Ledger
-       Direction: a dark pitch-green trading ledger. Gold marks
-       actions, red marks losses, numbers sit in tabular columns.
+       FastCash LK — Internal Review
+       Direction: slate and emerald; red marks exceptions,
+       numbers sit in tabular columns.
        ========================================================== */
     :root {
-      --pitch: #0C1F1A;
-      --pitch-2: #102A23;
-      --card: #132E27;
-      --card-2: #0F2620;
-      --chalk: #F4F0E6;
-      --chalk-2: #CFC9BA;
-      --faint: #8FA59B;
+      --pitch: #080D16;
+      --pitch-2: #101824;
+      --card: #121C29;
+      --card-2: #0D1520;
+      --chalk: #F8FAFC;
+      --chalk-2: #CBD5E1;
+      --faint: #94A3B8;
       --line: rgba(244, 240, 230, 0.12);
       --line-strong: rgba(244, 240, 230, 0.22);
-      --gold: #F5B700;
-      --gold-ink: #1A1206;
-      --win: #7BD389;
+      --gold: #00E5A0;
+      --gold-ink: #080D16;
+      --win: #86EFAC;
       --loss: #E4572E;
       --info: #7FB7E0;
       --radius: 6px;
@@ -640,8 +640,8 @@ export function renderAdminPage(
       <div>
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
           <span style="width:32px; height:32px; display:inline-flex; border-radius:8px; overflow:hidden; box-shadow:0 0 10px rgba(0,180,248,0.35); flex-shrink:0;">${BRAND_LOGO_SVG_COMPACT}</span>
-          <h1 style="font-size: 22px; font-weight: 800; color: #f8fafc;">Fast xBet Cash — Admin Panel</h1>
-          <span class="badge" id="sys-badge"><span class="badge-dot"></span> System Live</span>
+          <h1 style="font-size: 22px; font-weight: 800; color: #f8fafc;">FastCash LK — Internal Review</h1>
+          <span class="badge" id="sys-badge"><span class="badge-dot"></span> Internal review</span>
           <span class="badge" id="admin-bot-badge" style="background:rgba(250,204,21,0.12); color:#facc15; border-color:rgba(250,204,21,0.3); cursor:pointer;" title="Click to test Telegram Bot API ping"><span class="badge-dot" id="admin-bot-dot" style="background:#facc15;"></span> <span id="admin-bot-text">Bot: Checking...</span></span>
         </div>
         <p style="font-size: 13px; color: #94a3b8;">Financial integrity monitor, Telegram agent stats &amp; D3.js trend analytics</p>
@@ -665,6 +665,12 @@ export function renderAdminPage(
       </form>
     </div>
 
+    ${isAuthorized ? `<section class="card" aria-labelledby="compliance-review-title">
+      <h2 id="compliance-review-title">Launch status: approval pending</h2>
+      <p>Internal review only. Customer-facing promotion and cashier operation must remain on hold pending documented legal, partner and payment approvals.</p>
+      <p role="status">${env.CASHIER_ENABLED?.trim().toLowerCase() === "true" ? "Warning: cashier configuration is enabled; this is not evidence of authorization. Review the configuration." : "Cashier is not enabled in the supplied configuration."}</p>
+      <p>Historical figures and commission estimates are not verified available funds.</p>
+    </section>` : ""}
     <!-- KPI Grid -->
     <div class="kpi-grid">
       <div class="kpi-card" id="kpi-users">
