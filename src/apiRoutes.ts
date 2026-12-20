@@ -897,8 +897,8 @@ Sitemap: ${origin}/sitemap.xml
   if (path === "/sitemap.xml" && (method === "GET" || method === "HEAD")) {
     const origin = (env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "") || trustedPublicBaseUrl(env, request) || "https://fastxbet.lk";
     const homeUrls = [
-      { lang: "si", url: `${origin}/` },
-      { lang: "en", url: `${origin}/en/` },
+      { lang: "si", url: `${origin}/si/` },
+      { lang: "en", url: `${origin}/` },
       { lang: "ta", url: `${origin}/ta/` },
     ];
     const alternates = [
@@ -907,6 +907,7 @@ Sitemap: ${origin}/sitemap.xml
     ].join("\n    ");
     const homeEntries = homeUrls.map(({ url }) => `  <url>
     <loc>${url}</loc>
+    <lastmod>2026-12-21</lastmod>
     ${alternates}
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -917,6 +918,7 @@ Sitemap: ${origin}/sitemap.xml
 ${homeEntries}
   <url>
     <loc>${origin}/privacy</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

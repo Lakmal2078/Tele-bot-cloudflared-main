@@ -1,5 +1,5 @@
 import type { Env } from "./types";
-import { trustedPublicBaseUrl } from "./landingPage";
+import { landingPath, trustedPublicBaseUrl } from "./landingPage";
 import { getTransactionLimits } from "./utils";
 import { getContactConfig } from "./config";
 import { contactLinkStyles, renderContactLinks } from "./contactLinks";
@@ -440,13 +440,13 @@ const escapeHtml = (value: string): string => value.replace(/[&<>"']/g, (char) =
 })[char] || char);
 
 export function getSeoGuidePaths(slug: SeoGuideSlug): Record<SeoGuideLang, string> {
-  return { si: "/" + slug, en: "/en/" + slug, ta: "/ta/" + slug };
+  return { si: "/si/" + slug, en: "/" + slug, ta: "/ta/" + slug };
 }
 
 export function resolveSeoGuidePath(pathname: string): { slug: SeoGuideSlug; lang: SeoGuideLang; canonicalPath: string } | null {
-  const match = pathname.match(/^\/(en|ta)\/(deposit-guide|withdrawal-guide|free-sports-tips)\/?$|^\/(deposit-guide|withdrawal-guide|free-sports-tips)\/?$/);
+  const match = pathname.match(/^\/(si|en|ta)\/(deposit-guide|withdrawal-guide|free-sports-tips)\/?$|^\/(deposit-guide|withdrawal-guide|free-sports-tips)\/?$/);
   if (!match) return null;
-  const lang: SeoGuideLang = match[1] === "en" ? "en" : match[1] === "ta" ? "ta" : "si";
+  const lang: SeoGuideLang = match[1] === "si" ? "si" : match[1] === "ta" ? "ta" : "en";
   const slug = (match[2] || match[3]) as SeoGuideSlug;
   return { slug, lang, canonicalPath: getSeoGuidePaths(slug)[lang] };
 }
@@ -488,7 +488,7 @@ export function renderSeoContentPage(env: Env, request: Request, nonce?: string)
   const canonicalTags = base ? [
     '<link rel="canonical" href="' + escapeHtml(canonical) + '">',
     ...(["si", "en", "ta"] as const).map((locale) => '<link rel="alternate" hreflang="' + locale + '" href="' + escapeHtml(base + paths[locale]) + '">'),
-    '<link rel="alternate" hreflang="x-default" href="' + escapeHtml(base + paths.si) + '">',
+    '<link rel="alternate" hreflang="x-default" href="' + escapeHtml(base + paths.en) + '">',
     '<meta property="og:url" content="' + escapeHtml(canonical) + '">',
     '<meta property="og:image" content="' + escapeHtml(base + "/og-image.jpg") + '">',
     '<meta property="og:image:width" content="1200">',
@@ -503,7 +503,7 @@ export function renderSeoContentPage(env: Env, request: Request, nonce?: string)
     "@graph": [
       { "@type": "Article", headline: guide.h1, description: guide.description, inLanguage: lang, mainEntityOfPage: canonical, publisher: { "@type": "Organization", name: "Fast X Cash", url: base || canonical, ...(base ? { logo: base + "/brand/fastxcash-logo.png" } : {}), sameAs: [config.facebookPageUrl, config.whatsappUrl].filter(Boolean) } },
       { "@type": "BreadcrumbList", itemListElement: [
-        { "@type": "ListItem", position: 1, name: labels.home, item: base ? base + (lang === "si" ? "/" : "/" + lang + "/") : (lang === "si" ? "/" : "/" + lang + "/") },
+        { "@type": "ListItem", position: 1, name: labels.home, item: (base || "") + landingPath(lang) },
         { "@type": "ListItem", position: 2, name: guide.h1, item: canonical }
       ] },
       { "@type": "FAQPage", mainEntity: faqSchema }
@@ -511,7 +511,7 @@ export function renderSeoContentPage(env: Env, request: Request, nonce?: string)
   }).replace(/</g, "\\u003c");
 
   const nonceAttr = nonce ? ' nonce="' + escapeHtml(nonce) + '"' : "";
-  const homePath = lang === "si" ? "/" : "/" + lang + "/";
+  const homePath = landingPath(lang);
   const warning = escapeHtml(guide.warning);
   const note = escapeHtml(labels.note);
 
@@ -529,7 +529,7 @@ export function renderSeoContentPage(env: Env, request: Request, nonce?: string)
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">\n' +
     '<script type="application/ld+json"' + nonceAttr + ">" + schema + "</script>\n" +
-    '<style' + nonceAttr + '>\n:root{color-scheme:dark;--bg:#050914;--panel:#111F34;--text:#FFFFFF;--muted:#bac7d8;--accent:#7CFF2B;--line:#ffffff1c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#7CFF2B12,transparent 30%),var(--bg);color:var(--text);font:16px/1.75 "Plus Jakarta Sans","Noto Sans Sinhala","Noto Sans Tamil",system-ui,sans-serif}a{color:#3BA9FF;text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(900px,calc(100% - 36px));margin:auto}header{border-bottom:1px solid var(--line);background:#050914ed}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;color:var(--text)}.brand span{color:var(--accent)}.languages{display:flex;gap:8px}.languages a{padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px}.languages a[aria-current=page]{background:#7CFF2B1c;color:#d1fae5}main{padding:46px 0 64px}.crumb{font-size:13px;color:var(--muted)}.eyebrow{margin:22px 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.16;letter-spacing:-.04em;margin:0 0 18px}h2{font-size:1.45rem;line-height:1.3;margin:0 0 14px;letter-spacing:-.02em}p{margin:0 0 14px;color:var(--muted)}.intro{font-size:1.08rem;color:#e2e8f0;max-width:78ch}.guide-section{padding:28px;margin:22px 0;background:linear-gradient(145deg,#111F34,#101c2e);border:1px solid var(--line);border-radius:18px}.guide-section p:last-child,.guide-section ul:last-child,.guide-section ol:last-child{margin-bottom:0}li{padding-left:5px;margin:8px 0;color:var(--muted)}li::marker{color:var(--accent)}.limits{padding:12px 14px;border-left:3px solid var(--accent);background:#7CFF2B0d;border-radius:0 10px 10px 0}.limits strong{color:#d1fae5}.notice{margin:26px 0;padding:18px;border:1px solid #fbbf2440;background:#fbbf240c;border-radius:14px;color:#fde68a;font-size:14px}.cta{display:inline-flex;margin:8px 0 28px;padding:13px 20px;border-radius:12px;background:var(--accent);color:#052e22;font-weight:800}.faq{padding:28px;margin:22px 0;background:#101c2e;border:1px solid var(--line);border-radius:18px}.faq details{border-top:1px solid var(--line);padding:13px 0}.faq summary{cursor:pointer;font-weight:700}.faq details p{margin:10px 0 0}.related{display:grid;gap:10px;margin:20px 0}.related a{display:block;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}.related h2{margin-bottom:14px}footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:13px}.footerlinks{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}@media(max-width:600px){.top{align-items:flex-start;padding:14px 0;flex-direction:column}.languages{align-self:flex-start}.guide-section,.faq{padding:20px}main{padding-top:28px}}a[target="_blank"]{display:inline-flex;align-items:center;min-width:44px;min-height:44px}a:focus-visible{outline:3px solid #7CFF2B;outline-offset:2px}' + contactLinkStyles + '\n</style>\n</head>\n<body>\n<header><div class="wrap top"><a class="brand" href="' + homePath + '">Fast <span>X</span> Cash</a><nav class="languages" aria-label="' + escapeHtml(labels.language) + '">' + localeHtml + '</nav>' + contacts + '</div></header>\n<main class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a> / ' + escapeHtml(guide.h1) + '</nav>\n<p class="eyebrow">' + escapeHtml(guide.title) + ' · Sri Lanka</p><h1>' + escapeHtml(guide.h1) + '</h1><p class="intro">' + escapeHtml(guide.intro) + '</p>\n<a class="cta" href="' + escapeHtml(botUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(guide.cta) + '">' + escapeHtml(guide.cta) + ' ↗</a>\n' + sectionHtml + '<aside class="notice">' + warning + '</aside>\n<section class="faq"><h2>' + escapeHtml(guide.faqLabel) + '</h2>' + faqHtml + '</section>\n<section class="related"><h2>' + escapeHtml(guide.related) + '</h2>' + relatedHtml + '</section></main>\n<footer><div class="wrap"><strong>Fast X Cash</strong><p>' + note + '</p><div class="footerlinks"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a><a href="/privacy">Privacy Policy</a><a href="https://t.me/' + escapeHtml(botName) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(guide.cta) + '">Telegram support</a>' + contacts + '</div></div></footer>\n</body>\n</html>';
+    '<style' + nonceAttr + '>\n:root{color-scheme:dark;--bg:#050914;--panel:#111F34;--text:#FFFFFF;--muted:#bac7d8;--accent:#7CFF2B;--line:#ffffff1c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#7CFF2B12,transparent 30%),var(--bg);color:var(--text);font:16px/1.75 "Plus Jakarta Sans","Noto Sans Sinhala","Noto Sans Tamil",system-ui,sans-serif}a{color:#3BA9FF;text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(900px,calc(100% - 36px));margin:auto}header{border-bottom:1px solid var(--line);background:#050914ed}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;color:var(--text)}.brand span{color:var(--accent)}.languages{display:flex;gap:8px}.languages a{padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px}.languages a[aria-current=page]{background:#7CFF2B1c;color:#d1fae5}main{padding:46px 0 64px}.crumb{font-size:13px;color:var(--muted)}.eyebrow{margin:22px 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.16;letter-spacing:-.04em;margin:0 0 18px}h2{font-size:1.45rem;line-height:1.3;margin:0 0 14px;letter-spacing:-.02em}p{margin:0 0 14px;color:var(--muted)}.intro{font-size:1.08rem;color:#e2e8f0;max-width:78ch}.guide-section{padding:28px;margin:22px 0;background:linear-gradient(145deg,#111F34,#101c2e);border:1px solid var(--line);border-radius:18px}.guide-section p:last-child,.guide-section ul:last-child,.guide-section ol:last-child{margin-bottom:0}li{padding-left:5px;margin:8px 0;color:var(--muted)}li::marker{color:var(--accent)}.limits{padding:12px 14px;border-left:3px solid var(--accent);background:#7CFF2B0d;border-radius:0 10px 10px 0}.limits strong{color:#d1fae5}.notice{margin:26px 0;padding:18px;border:1px solid #fbbf2440;background:#fbbf240c;border-radius:14px;color:#fde68a;font-size:14px}.cta{display:inline-flex;margin:8px 0 28px;padding:13px 20px;border-radius:12px;background:var(--accent);color:#052e22;font-weight:800}.faq{padding:28px;margin:22px 0;background:#101c2e;border:1px solid var(--line);border-radius:18px}.faq details{border-top:1px solid var(--line);padding:13px 0}.faq summary{cursor:pointer;font-weight:700}.faq details p{margin:10px 0 0}.related{display:grid;gap:10px;margin:20px 0}.related a{display:block;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}.related h2{margin-bottom:14px}footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:13px}.footerlinks{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}@media(max-width:600px){.top{align-items:flex-start;padding:14px 0;flex-direction:column}.languages{align-self:flex-start}.guide-section,.faq{padding:20px}main{padding-top:28px}}a[target="_blank"]{display:inline-flex;align-items:center;min-width:44px;min-height:44px}a:focus-visible{outline:3px solid #7CFF2B;outline-offset:2px}' + contactLinkStyles + '\n</style>\n</head>\n<body>\n<header><div class="wrap top"><a class="brand" href="' + homePath + '">Fast <span>X</span> Cash</a><nav class="languages" aria-label="' + escapeHtml(labels.language) + '">' + localeHtml + '</nav>' + contacts + '</div></header>\n<main class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a> / ' + escapeHtml(guide.h1) + '</nav>\n<p class="eyebrow">' + escapeHtml(guide.title) + ' · Sri Lanka</p><h1>' + escapeHtml(guide.h1) + '</h1><p class="intro">' + escapeHtml(guide.intro) + '</p>\n<a class="cta" href="' + escapeHtml(botUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(guide.cta) + '">' + escapeHtml(guide.cta) + ' ↗</a>\n' + sectionHtml + '<aside class="notice">' + warning + '</aside>\n<section class="faq"><h2>' + escapeHtml(guide.faqLabel) + '</h2>' + faqHtml + '</section>\n<section class="related"><h2>' + escapeHtml(guide.related) + '</h2>' + relatedHtml + '</section></main>\n<footer><div class="wrap"><strong>Fast X Cash</strong><p>' + note + '</p><div class="footerlinks"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a><a href="/privacy">Privacy Policy</a><a href="https://t.me/' + escapeHtml(botName) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(guide.cta) + '">Telegram support</a>' + contacts + '</div></div></footer>\n<script' + nonceAttr + '>document.querySelectorAll(".languages a[hreflang]").forEach(function(link){link.addEventListener("click",function(){try{localStorage.setItem("fast_xbet_lang",link.hreflang)}catch(e){}})});</script>\n</body>\n</html>';
 }
 
 export function buildSeoGuideSitemapEntries(baseUrl: string): string {
@@ -540,8 +540,8 @@ export function buildSeoGuideSitemapEntries(baseUrl: string): string {
     ).join("\n    ");
     return (["si", "en", "ta"] as const).map((locale) =>
       "  <url>\n    <loc>" + escapeHtml(baseUrl + paths[locale]) + "</loc>\n    " + alternates +
-      '\n    <xhtml:link rel="alternate" hreflang="x-default" href="' + escapeHtml(baseUrl + paths.si) + '"/>' +
-      "\n    <lastmod>2026-11-15</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+      '\n    <xhtml:link rel="alternate" hreflang="x-default" href="' + escapeHtml(baseUrl + paths.en) + '"/>' +
+      "\n    <lastmod>2026-12-21</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>"
     ).join("\n");
   }).join("\n");
 }

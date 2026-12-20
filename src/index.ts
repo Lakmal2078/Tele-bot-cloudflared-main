@@ -7,7 +7,8 @@ import { createD1Database } from "./sqlite-d1";
 import { logBotError } from "./logger";
 import { validateEnv } from "./config";
 import { landingPageSecurityHeaders } from "./security";
-import { renderLandingPage } from "./landingPage";
+import { renderLandingPage, resolveLandingPath } from "./landingPage";
+import { renderSeoContentPage, resolveSeoGuidePath } from "./seoContentPages";
 import { handleApiRequest } from "./apiRoutes";
 import { getPublicStatus } from "./publicStatus";
 import type { Env } from "./types";
@@ -245,20 +246,28 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // 3. HTML landing page with CSP cryptographic nonce (root only).
+    // 3. Localized landing and guide pages with CSP cryptographic nonce.
     if (method === "GET" || method === "HEAD") {
-      if (url.pathname !== "/") {
+      const guide = resolveSeoGuidePath(url.pathname);
+      const canonicalPath = resolveLandingPath(url.pathname) ?? guide?.canonicalPath;
+      if (canonicalPath && url.pathname !== canonicalPath) {
+        url.pathname = canonicalPath;
+        res.writeHead(301, { Location: url.toString(), "Cache-Control": "public, max-age=86400" });
+        res.end();
+        return;
+      }
+      if (!canonicalPath) {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
         res.end(method === "HEAD" ? undefined : "Not Found");
         return;
       }
       const nonce = crypto.randomUUID().replace(/-/g, "");
-      const html = renderLandingPage(env, webReq, nonce);
+      const html = guide ? renderSeoContentPage(env, webReq, nonce) : renderLandingPage(env, webReq, nonce);
       const headers = landingPageSecurityHeaders(nonce, { isHttps: webReq.url.startsWith("https://") });
       delete headers["X-Frame-Options"];
       headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/;\s*frame-ancestors\s+'none'/, "");
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", ...headers });
-      if (method === "HEAD") res.end(); else res.end(html);
+      if (method === "HEAD") res.end(); else res.end(html ?? "");
       return;
     }
 

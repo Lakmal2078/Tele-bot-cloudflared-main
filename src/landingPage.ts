@@ -17,6 +17,16 @@ const TELEGRAM_GRAPHICS = {
 
 type Lang = "si" | "en" | "ta";
 
+export function landingPath(lang: Lang): string {
+  return lang === "en" ? "/" : `/${lang}/`;
+}
+
+export function resolveLandingPath(pathname: string): string | null {
+  if (pathname === "/") return "/";
+  const locale = pathname.match(/^\/(si|en|ta)\/?$/i)?.[1]?.toLowerCase() as Lang | undefined;
+  return locale ? landingPath(locale) : null;
+}
+
 export function normalizePublicBaseUrl(value: string | undefined): string | null {
   const raw = value?.trim();
   if (!raw) return null;
@@ -41,10 +51,10 @@ export function makeLangUrl(request: Request, targetLang: Lang): string {
   try {
     const u = new URL(request.url);
     u.searchParams.delete("lang");
-    const path = targetLang === "si" ? "/" : `/${targetLang}/`;
+    const path = landingPath(targetLang);
     return `${path}${u.search}${u.hash}`;
   } catch {
-    return targetLang === "si" ? "/" : `/${targetLang}/`;
+    return landingPath(targetLang);
   }
 }
 
@@ -586,17 +596,14 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
   const min = Number.parseInt(env.MIN_TRANSACTION_LKR || "1000", 10) || 1000;
   const max = Number.parseInt(env.MAX_TRANSACTION_LKR || "500000", 10) || 500000;
 
-  let lang: Lang = "si";
-  let hasExplicitLang = false;
+  let lang: Lang = "en";
   const trustedOrigin = trustedPublicBaseUrl(env, request);
   const siteUrl = trustedOrigin ? `${trustedOrigin}/` : "";
-  const ea = trustedOrigin ? esc(siteUrl) : "/";
   const localeUrls = trustedOrigin ? {
-    si: siteUrl,
-    en: `${trustedOrigin}/en/`,
+    si: `${trustedOrigin}/si/`,
+    en: siteUrl,
     ta: `${trustedOrigin}/ta/`,
   } : null;
-  let canonicalUrl = siteUrl;
   try {
     const u = new URL(request.url);
     const pathLang = u.pathname.match(/^\/(si|en|ta)\/?$/i)?.[1]?.toLowerCase();
@@ -604,10 +611,10 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
     const requestedLang = pathLang || queryLang;
     if (requestedLang === "si" || requestedLang === "en" || requestedLang === "ta") {
       lang = requestedLang;
-      hasExplicitLang = true;
     }
   } catch {}
-  if (hasExplicitLang && lang !== "si" && localeUrls) canonicalUrl = localeUrls[lang];
+  const canonicalUrl = localeUrls?.[lang] ?? siteUrl;
+  const ea = esc(canonicalUrl || landingPath(lang));
   const c = T[lang];
   const eb = esc(bot);
   const config = getContactConfig(env);
@@ -697,7 +704,7 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
 <link rel="alternate" hreflang="si" href="${esc(localeUrls.si)}">
 <link rel="alternate" hreflang="en" href="${esc(localeUrls.en)}">
 <link rel="alternate" hreflang="ta" href="${esc(localeUrls.ta)}">
-<link rel="alternate" hreflang="x-default" href="${esc(localeUrls.si)}">
+<link rel="alternate" hreflang="x-default" href="${esc(localeUrls.en)}">
 <meta property="og:url" content="${esc(canonicalUrl)}">
 <meta property="og:image" content="${ogImageUrl}">
 <meta property="og:image:secure_url" content="${ogImageUrl}">
@@ -898,7 +905,10 @@ ${cfAnalyticsScript}
     .mobile { display: none; }
     @media (max-width: 880px) {
       .links, .desktop { display: none; }
-      .navin .botStatusWidget, .navin .langs { display: none; }
+      .navin { flex-wrap: wrap; padding-top: 6px; }
+      .navin .botStatusWidget { display: none; }
+      .navin .langs { order: 5; flex-basis: 100%; justify-content: center; padding-bottom: 6px; }
+      .navin .langs a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
       .btn.desktop { display: none; }
       .mobile.open {
         display: grid; position: absolute; right: 12px; top: calc(100% + 8px);
@@ -1316,9 +1326,9 @@ ${cfAnalyticsScript}
       <span class="botStatusPing" id="botStatusPing"></span>
     </button>
     <div class="langs" aria-label="Language">
-      <a href="${esc(makeLangUrl(request, "si"))}" ${lang === "si" ? 'aria-current="page"' : ""}>SI</a>
-      <a href="${esc(makeLangUrl(request, "en"))}" ${lang === "en" ? 'aria-current="page"' : ""}>EN</a>
-      <a href="${esc(makeLangUrl(request, "ta"))}" ${lang === "ta" ? 'aria-current="page"' : ""}>TA</a>
+      <a data-lang="si" href="${esc(makeLangUrl(request, "si"))}" ${lang === "si" ? 'aria-current="page"' : ""}>SI</a>
+      <a data-lang="en" href="${esc(makeLangUrl(request, "en"))}" ${lang === "en" ? 'aria-current="page"' : ""}>EN</a>
+      <a data-lang="ta" href="${esc(makeLangUrl(request, "ta"))}" ${lang === "ta" ? 'aria-current="page"' : ""}>TA</a>
     </div>
     <a class="btn primary desktop" href="${eb}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="nav_bot">✈ ${esc(c.hero[3])}</a>
     ${contacts}
@@ -1331,9 +1341,9 @@ ${cfAnalyticsScript}
       <a href="#security">${esc(c.nav[4])}</a>
       <a href="#faq">${esc(c.nav[5])}</a>
       <div style="display:flex;gap:6px;padding:8px">
-        <a href="${esc(makeLangUrl(request, "si"))}">SI</a>
-        <a href="${esc(makeLangUrl(request, "en"))}">EN</a>
-        <a href="${esc(makeLangUrl(request, "ta"))}">TA</a>
+        <a data-lang="si" href="${esc(makeLangUrl(request, "si"))}" ${lang === "si" ? 'aria-current="page"' : ""}>SI</a>
+        <a data-lang="en" href="${esc(makeLangUrl(request, "en"))}" ${lang === "en" ? 'aria-current="page"' : ""}>EN</a>
+        <a data-lang="ta" href="${esc(makeLangUrl(request, "ta"))}" ${lang === "ta" ? 'aria-current="page"' : ""}>TA</a>
       </div>
       <a class="btn primary" href="${eb}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="mobile_nav_bot">✈ ${esc(c.hero[3])}</a>
     </nav>
@@ -1710,9 +1720,9 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     <b>Quick links</b>
     <div class="footerLinks">
       <a href="#tips-preview">${esc(c.nav[1])}</a>
-      <a href="${lang === "si" ? "" : `/${lang}`}/deposit-guide">${lang === "si" ? "Deposit Guide" : lang === "ta" ? "Deposit வழிகாட்டி" : "Deposit Guide"}</a>
-      <a href="${lang === "si" ? "" : `/${lang}`}/withdrawal-guide">${lang === "si" ? "Withdrawal Guide" : lang === "ta" ? "Withdrawal வழிகாட்டி" : "Withdrawal Guide"}</a>
-      <a href="${lang === "si" ? "" : `/${lang}`}/free-sports-tips">${lang === "si" ? "Free Sports Tips" : lang === "ta" ? "இலவச Sports Tips" : "Free Sports Tips"}</a>
+      <a href="${lang === "en" ? "" : `/${lang}`}/deposit-guide">${lang === "si" ? "Deposit Guide" : lang === "ta" ? "Deposit வழிகாட்டி" : "Deposit Guide"}</a>
+      <a href="${lang === "en" ? "" : `/${lang}`}/withdrawal-guide">${lang === "si" ? "Withdrawal Guide" : lang === "ta" ? "Withdrawal வழிகாட்டி" : "Withdrawal Guide"}</a>
+      <a href="${lang === "en" ? "" : `/${lang}`}/free-sports-tips">${lang === "si" ? "Free Sports Tips" : lang === "ta" ? "இலவச Sports Tips" : "Free Sports Tips"}</a>
       <a href="#payments">${esc(c.nav[3])}</a>
       <a href="#security">${esc(c.nav[4])}</a>
       <a href="#faq">${esc(c.nav[5])}</a>
@@ -1769,24 +1779,25 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
 
   // 3. Language preference persistence
   try {
-    var qLang = new URLSearchParams(window.location.search).get("lang");
-    if (qLang && (qLang === "si" || qLang === "en" || qLang === "ta")) {
+    var qLang = (new URLSearchParams(window.location.search).get("lang") || "").toLowerCase();
+    if (window.location.pathname === "/" && (qLang === "si" || qLang === "en" || qLang === "ta")) {
       localStorage.setItem("fast_xbet_lang", qLang);
     } else {
       var savedLang = localStorage.getItem("fast_xbet_lang");
       if (savedLang && (savedLang === "si" || savedLang === "en" || savedLang === "ta")) {
         if (savedLang !== document.documentElement.lang && window.location.pathname === "/") {
           var targetUrl = new URL(window.location.href);
-          targetUrl.searchParams.set("lang", savedLang);
+          targetUrl.pathname = savedLang === "en" ? "/" : "/" + savedLang + "/";
+          targetUrl.searchParams.delete("lang");
           window.location.replace(targetUrl.toString());
         }
       }
     }
-    document.querySelectorAll(".langs a, #mobileNav a[href*='lang=']").forEach(function(la){
+    document.querySelectorAll(".langs a[data-lang], #mobileNav a[data-lang]").forEach(function(la){
       la.addEventListener("click", function(){
         try {
-          var target = new URL(la.href, window.location.origin).searchParams.get("lang");
-          if (target) localStorage.setItem("fast_xbet_lang", target);
+          var target = la.getAttribute("data-lang");
+          if (target === "si" || target === "en" || target === "ta") localStorage.setItem("fast_xbet_lang", target);
         } catch(err){}
       });
     });

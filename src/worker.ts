@@ -9,7 +9,7 @@ import { maybePostDailyPerformanceRecap } from "./tipsPerformance";
 import { getPublicTips, publicTipsClientScript } from "./publicTips";
 import { assertValidEnv, constantTimeEqual, validateEnv } from "./config";
 import { landingPageSecurityHeaders, securityHeaders, webhookRequestAllowed } from "./security";
-import { renderLandingPage, trustedPublicBaseUrl } from "./landingPage";
+import { renderLandingPage, resolveLandingPath, trustedPublicBaseUrl } from "./landingPage";
 import { handleApiRequest, json } from "./apiRoutes";
 import { getPublicStatus } from "./publicStatus";
 import { buildSeoGuideSitemapEntries, renderSeoContentPage, resolveSeoGuidePath } from "./seoContentPages";
@@ -143,30 +143,14 @@ export default {
       const path = url.pathname;
       const method = request.method.toUpperCase();
 
-      // Normalize locale route spelling to one canonical URL per language.
-      if ((method === "GET" || method === "HEAD") && /^\/(si|en|ta)\/?$/i.test(path)) {
-        const locale = path.split("/").filter(Boolean)[0].toLowerCase();
-        const canonicalPath = locale === "si" ? "/" : "/" + locale + "/";
-        if (path !== canonicalPath) {
-          url.pathname = canonicalPath;
-          return finish(new Response(null, {
-            status: 301,
-            headers: { Location: url.toString(), "Cache-Control": "public, max-age=86400" },
-          }));
-        }
-      }
-
-      // Permanently migrate legacy query-string locale URLs to clean locale paths.
-      if (path === "/" && (method === "GET" || method === "HEAD")) {
-        const legacyLang = url.searchParams.get("lang")?.toLowerCase();
-        if (legacyLang === "en" || legacyLang === "ta" || legacyLang === "si") {
-          url.searchParams.delete("lang");
-          url.pathname = legacyLang === "si" ? "/" : `/${legacyLang}/`;
-          return finish(new Response(null, {
-            status: 301,
-            headers: { Location: url.toString(), "Cache-Control": "public, max-age=86400" },
-          }));
-        }
+      // Normalize locale aliases while preserving query parameters.
+      const canonicalLandingPath = resolveLandingPath(path);
+      if ((method === "GET" || method === "HEAD") && canonicalLandingPath && path !== canonicalLandingPath) {
+        url.pathname = canonicalLandingPath;
+        return finish(new Response(null, {
+          status: 301,
+          headers: { Location: url.toString(), "Cache-Control": "public, max-age=86400" },
+        }));
       }
 
       // Serve localized, server-rendered SEO guides before static-asset fallback.
@@ -224,8 +208,8 @@ Sitemap: ${baseUrl}/sitemap.xml
       if (path === "/sitemap.xml" && (method === "GET" || method === "HEAD")) {
         const baseUrl = (env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "") || trustedPublicBaseUrl(env, request) || "https://fastxbet.lk";
         const homeUrls = [
-          { lang: "si", url: `${baseUrl}/` },
-          { lang: "en", url: `${baseUrl}/en/` },
+          { lang: "si", url: `${baseUrl}/si/` },
+          { lang: "en", url: `${baseUrl}/` },
           { lang: "ta", url: `${baseUrl}/ta/` },
         ];
         const alternates = [
@@ -234,7 +218,7 @@ Sitemap: ${baseUrl}/sitemap.xml
         ].join("\n    ");
         const homeEntries = homeUrls.map(({ url }) => `  <url>
     <loc>${url}</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-21</lastmod>
     ${alternates}
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -245,7 +229,7 @@ Sitemap: ${baseUrl}/sitemap.xml
 ${homeEntries}
   <url>
     <loc>${baseUrl}/privacy</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -275,8 +259,7 @@ ${guideEntries}
       if (apiResponse) return finish(apiResponse);
 
       if (method === "GET" || method === "HEAD") {
-        const isLocaleLanding = /^\/(si|en|ta)\/?$/i.test(path);
-        if (path !== "/" && !isLocaleLanding) {
+        if (!canonicalLandingPath) {
           if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
             try {
               const assetRes = await env.ASSETS.fetch(request);
@@ -301,7 +284,7 @@ ${guideEntries}
           "</body>",
           publicTipsClientScript(nonce) + "</body>"
         );
-        return finish(new Response(html, {
+        return finish(new Response(method === "HEAD" ? null : html, {
           headers: { "Content-Type": "text/html; charset=utf-8", ...landingPageSecurityHeaders(nonce, { isHttps: new URL(request.url).protocol === "https:" }) },
         }));
       }

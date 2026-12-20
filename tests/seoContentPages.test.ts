@@ -42,6 +42,7 @@ describe("localized SEO content pages", () => {
   it("resolves all three guides across Sinhala, English and Tamil paths", () => {
     for (const slug of SEO_GUIDE_SLUGS) {
       const paths = getSeoGuidePaths(slug);
+      expect(paths).toEqual({ si: "/si/" + slug, en: "/" + slug, ta: "/ta/" + slug });
       expect(resolveSeoGuidePath(paths.si)?.lang).toBe("si");
       expect(resolveSeoGuidePath(paths.en)?.lang).toBe("en");
       expect(resolveSeoGuidePath(paths.ta)?.lang).toBe("ta");
@@ -60,6 +61,8 @@ describe("localized SEO content pages", () => {
         expect(html).toContain('hreflang="si"');
         expect(html).toContain('hreflang="en"');
         expect(html).toContain('hreflang="ta"');
+        expect(html).toContain('hreflang="x-default" href="https://example.test' + paths.en + '"');
+        expect(html).toContain('class="brand" href="' + (lang === "en" ? "/" : "/" + lang + "/") + '"');
         expect(html).toContain('nonce="nonce-test"');
         expect(html).toContain('application/ld+json');
         expect(html).toContain("18+");
@@ -68,9 +71,9 @@ describe("localized SEO content pages", () => {
   });
 
   it("keeps guide content distinct and uses runtime transaction limits", () => {
-    const deposit = renderSeoContentPage(env, new Request("https://example.test/en/deposit-guide")) || "";
-    const withdrawal = renderSeoContentPage(env, new Request("https://example.test/en/withdrawal-guide")) || "";
-    const tips = renderSeoContentPage(env, new Request("https://example.test/en/free-sports-tips")) || "";
+    const deposit = renderSeoContentPage(env, new Request("https://example.test/deposit-guide")) || "";
+    const withdrawal = renderSeoContentPage(env, new Request("https://example.test/withdrawal-guide")) || "";
+    const tips = renderSeoContentPage(env, new Request("https://example.test/free-sports-tips")) || "";
     expect(deposit).toContain("LKR 1,000 – LKR 500,000");
     expect(deposit).toContain("receipt");
     expect(withdrawal).toContain("destination bank account");
@@ -99,10 +102,16 @@ describe("localized SEO content pages", () => {
   });
 
   it("serves guides through the Worker and permanently normalizes trailing slashes", async () => {
-    const response = await worker.fetch(new Request("https://example.test/en/deposit-guide"), env);
+    const response = await worker.fetch(new Request("https://example.test/deposit-guide"), env);
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toContain("text/html");
     expect(await response.text()).toContain('<html lang="en">');
+
+    for (const slug of SEO_GUIDE_SLUGS) {
+      const legacy = await worker.fetch(new Request("https://example.test/en/" + slug + "?utm_source=test"), env);
+      expect(legacy.status).toBe(301);
+      expect(legacy.headers.get("Location")).toBe("https://example.test/" + slug + "?utm_source=test");
+    }
 
     const head = await worker.fetch(new Request("https://example.test/ta/free-sports-tips", { method: "HEAD" }), env);
     expect(head.status).toBe(200);
@@ -128,7 +137,7 @@ describe("localized SEO content pages", () => {
 });
 
 it("includes canonical social URLs and the rebranded site name in SEO metadata", () => {
-  const html = renderSeoContentPage({ ...env, WHATSAPP_NUMBER: "94770000000", FACEBOOK_PAGE_URL: "https://facebook.com/fastxcash/" }, new Request("https://example.test/en/deposit-guide")) || "";
+  const html = renderSeoContentPage({ ...env, WHATSAPP_NUMBER: "94770000000", FACEBOOK_PAGE_URL: "https://facebook.com/fastxcash/" }, new Request("https://example.test/deposit-guide")) || "";
   expect(html).toContain('<meta property="og:site_name" content="Fast X Cash">');
   const schema = html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/)?.[1] || "";
   expect(JSON.parse(schema)["@graph"][0].publisher.sameAs).toEqual(["https://www.facebook.com/fastxcash", "https://wa.me/94770000000"]);
