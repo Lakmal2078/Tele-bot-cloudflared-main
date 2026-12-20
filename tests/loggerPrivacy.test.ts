@@ -33,11 +33,14 @@ describe("structured audit privacy", () => {
       await logTransactionAudit(env, {
         category: "DEPOSIT", action: "CREATED", transactionId: 16, userId: 77,
         username: "dummy-user", playerId: "dummy-player", amount: 100, method: "BANK", status: "PENDING",
-        details: { photoFileId: "dummy-file", fraudFlags: ["dummy-player"], r2Url: "dummy-url" },
+        details: { photoFileId: "dummy-file", fraudFlags: ["dummy-player"], r2Url: "dummy-url", comment: "dummy-freeform" },
+        performedBy: { adminId: 888, adminUsername: "dummy-admin" },
       }, waitUntil);
       await Promise.all(pending);
       expect(records).toHaveLength(1);
-      expect(JSON.parse(records[0]).transactionId).toBe(16);
+      const record = JSON.parse(records[0]);
+      expect(record.transactionId).toBe(16);
+      for (const field of ["userId", "playerId", "username", "amount", "method", "performedBy", "details"]) expect(record).not.toHaveProperty(field);
       expect(records[0]).not.toContain("dummy-");
       expect(JSON.stringify(spy.mock.calls)).not.toContain("dummy-player");
     } finally { spy.mockRestore(); }

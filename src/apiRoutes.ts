@@ -129,7 +129,7 @@ import {
   hasValidAdminSession,
 } from "./adminSession";
 import { getStats, getOperationsDashboard, getDailyFinancialTrends, getSupportTickets, updateSupportTicket, createScheduledChannelPost, recordAnalyticsEvent, getAttributionFunnelStats, getChannelGrowthAnalytics, saveTrackedChannelInvite, consumeRateLimitBuckets, getRateLimitBucket, recordRateLimitFailure, clearRateLimitBucket } from "./db";
-import { cleanupOldR2Logs, getLastCleanupResult } from "./logCleanup";
+import { cleanupOldR2Logs, getLastCleanupResult, isValidRetentionDays } from "./logCleanup";
 import { getObject, putObject, deleteObjects, isR2Configured } from "./storage";
 import { getR2StorageAnalytics, R2AnalyticsContinuationError } from "./r2";
 import { settlePendingTips, overrideTipSettlement, getTipsPerformanceStats } from "./tipsSettlement";
@@ -1292,7 +1292,8 @@ ${guideEntries}
     return json({
       status: "ok",
       retentionPolicyDays: 30,
-      schedule: "Daily at 02:00 UTC",
+      schedule: "Paused pending retention-policy approval",
+      dryRun: true,
       lastCleanup: last,
     });
   }
@@ -1306,8 +1307,9 @@ ${guideEntries}
     let days = 30;
     try {
       const body = (await request.json()) as { retentionDays?: number };
-      if (body?.retentionDays && body.retentionDays > 0 && body.retentionDays <= 3650) {
-        days = Math.floor(body.retentionDays);
+      if (body?.retentionDays !== undefined) {
+        if (!isValidRetentionDays(body.retentionDays)) return json({ ok: false, error: "Retention days must be an integer between 30 and 3650" }, 400);
+        days = body.retentionDays;
       }
     } catch {
       return json({ ok: false, error: "Invalid JSON body" }, 400);
@@ -1315,7 +1317,7 @@ ${guideEntries}
 
     try {
       const summary = await cleanupOldR2Logs(env, days);
-      return json({ ok: true, summary });
+      return json({ ok: summary.success, summary }, summary.success ? 200 : 503);
     } catch {
       console.error("[Cleanup API Error]: (details omitted)");
       return json({ ok: false, error: "Cleanup failed" }, 500);

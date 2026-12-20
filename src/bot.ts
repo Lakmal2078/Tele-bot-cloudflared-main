@@ -1660,7 +1660,7 @@ export function createBot(env: Env) {
       .row()
       .text("🧾 Free Tips Status", "admin_tips_status")
       .row()
-      .text("🧹 Cleanup R2 Logs (>30d)", "admin_clean_logs")
+      .text("🧹 Preview R2 Error Logs (>30d)", "admin_clean_logs")
       .row()
       .text("⬅️ Back", "back");
     const text = "🧑‍💼 *ADMIN CONTROL PANEL*";
@@ -1722,26 +1722,26 @@ export function createBot(env: Env) {
       return;
     }
 
-    await ctx.reply("⏳ Cleaning up Cloudflare R2 audit & error logs older than 30 days...");
+    await ctx.reply("⏳ Inventorying Cloudflare R2 error logs older than 30 days (no deletion)...");
     const result = await cleanupOldR2Logs(env, 30);
     const kb = new InlineKeyboard()
       .text("🔄 Run Again", "admin_clean_logs")
       .text("🧑‍💼 Admin Panel", "admin_panel");
 
     const report = [
-      "🧹 *CLOUDFLARE R2 LOG RETENTION CLEANUP*",
+      "🧹 *R2 ERROR LOG RETENTION PREVIEW*",
       "━━━━━━━━━━━━━━━━━━━━━━━━━",
       `*Status:* ${result.success ? "✅ Success" : "⚠️ Notice"}`,
       `*Retention Period:* > ${result.retentionDays} Days`,
       `*Cutoff Date:* \`${result.cutoffDate.split("T")[0]}\``,
       `*Logs Scanned:* ${result.totalScanned}`,
-      `*Logs Deleted:* ${result.totalDeleted}`,
-      `*Storage Freed:* ${(result.bytesFreed / 1024).toFixed(2)} KB`,
+      `*Eligible Error Logs:* ${result.eligibleCount}`,
+      `*Eligible Storage:* ${(result.eligibleBytes / 1024).toFixed(2)} KB`,
       `*Duration:* ${result.durationMs} ms`,
       "━━━━━━━━━━━━━━━━━━━━━━━━━",
       result.errors.length > 0
         ? `⚠️ *Details:* ${result.errors[0]}`
-        : "💾 R2 storage optimized & old logs removed successfully!",
+        : "💾 Preview only. No objects deleted.",
     ].join("\n");
 
     await ctx.reply(report, {
@@ -2489,7 +2489,7 @@ export function createBot(env: Env) {
         .row()
         .text("🧾 Free Tips Status", "admin_tips_status")
         .row()
-        .text("🧹 Cleanup R2 Logs (>30d)", "admin_clean_logs")
+        .text("🧹 Preview R2 Error Logs (>30d)", "admin_clean_logs")
         .row()
         .text("⬅️ Back", "back");
       await ctx.editMessageText("🧑‍💼 *ADMIN CONTROL PANEL*", {
@@ -2501,7 +2501,7 @@ export function createBot(env: Env) {
 
     if (data === "admin_clean_logs") {
       if (!adminIds.has(user.id)) return;
-      await ctx.reply("⏳ Cleaning up Cloudflare R2 logs older than 30 days...");
+      await ctx.reply("⏳ Inventorying Cloudflare R2 error logs older than 30 days (no deletion)...");
       const result = await cleanupOldR2Logs(env, 30);
       const kb = new InlineKeyboard()
         .text("🔄 Run Again", "admin_clean_logs")
@@ -2509,19 +2509,19 @@ export function createBot(env: Env) {
         .text("⬅️ Back to Admin Panel", "admin_panel");
 
       const report = [
-        "🧹 *CLOUDFLARE R2 LOG RETENTION CLEANUP*",
+        "🧹 *R2 ERROR LOG RETENTION PREVIEW*",
         "━━━━━━━━━━━━━━━━━━━━━━━━━",
         `*Status:* ${result.success ? "✅ Success" : "⚠️ Notice"}`,
         `*Retention Period:* > ${result.retentionDays} Days`,
         `*Cutoff Date:* \`${result.cutoffDate.split("T")[0]}\``,
         `*Logs Scanned:* ${result.totalScanned}`,
-        `*Logs Deleted:* ${result.totalDeleted}`,
-        `*Storage Freed:* ${(result.bytesFreed / 1024).toFixed(2)} KB`,
+        `*Eligible Error Logs:* ${result.eligibleCount}`,
+        `*Eligible Storage:* ${(result.eligibleBytes / 1024).toFixed(2)} KB`,
         `*Duration:* ${result.durationMs} ms`,
         "━━━━━━━━━━━━━━━━━━━━━━━━━",
         result.errors.length > 0
           ? `⚠️ *Details:* ${result.errors[0]}`
-          : "💾 R2 storage optimized & old logs removed successfully!",
+          : "💾 Preview only. No objects deleted.",
       ].join("\n");
 
       await ctx.reply(report, {

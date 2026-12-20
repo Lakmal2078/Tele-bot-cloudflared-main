@@ -1,7 +1,6 @@
 import { webhookCallback } from "grammy";
 import { createBot, executionContextStorage } from "./bot";
 import { logBotError } from "./logger";
-import { cleanupOldR2Logs } from "./logCleanup";
 import { runScheduledTip, runOddsApiHealthCheck, runControlledOddsRefresh, TIPS_CRONS } from "./tips";
 import { settlePendingTips } from "./tipsSettlement";
 import { upsertLiveScoreEvents, updateLiveScoresForActiveTips } from "./liveScores";
@@ -388,9 +387,7 @@ ${guideEntries}
           .catch((_err) => console.error("[Worker Cron] Odds API health check failed: (details omitted)")));
       }
     } else if (cron === WORKER_CRONS.R2_CLEANUP) {
-      tasks.push(cleanupOldR2Logs(env, 30)
-        .then((res) => console.log(`[Worker Cron] R2 cleanup: scanned=${res.totalScanned}, deleted=${res.totalDeleted}, freed=${(res.bytesFreed / 1024).toFixed(2)}KB, duration=${res.durationMs}ms`))
-        .catch((_err) => console.error("[Worker Cron] R2 cleanup failed: (details omitted)")));
+      // R2 retention automation is paused pending an approved retention policy.
       tasks.push(cleanupExpiredRateLimitBuckets(env.DB)
         .then((deleted) => console.log(`[Worker Cron] Rate-limit bucket cleanup: deleted=${deleted}`))
         .catch((_err) => console.error("[Worker Cron] Rate-limit bucket cleanup failed: (details omitted)")));

@@ -51,7 +51,11 @@ export interface TransactionAuditData {
   details?: Record<string, unknown>;
 }
 
-export interface TransactionAuditRecord extends TransactionAuditData {
+export interface TransactionAuditRecord {
+  category: TransactionCategory;
+  action: TransactionAction;
+  transactionId: number | null;
+  status: string;
   type: "TRANSACTION_AUDIT";
   eventId: string;
   timestamp: string;
@@ -128,26 +132,24 @@ export async function logTransactionAudit(
   const eventId = generateEventId();
   const { year, month, day } = getDateFolder(now);
 
-  const fullRecord: TransactionAuditRecord = redactSensitiveFields({
+  // D1 is the durable audit source. Do not duplicate user IDs, payment details,
+  // administrator identifiers, arbitrary notes, or receipt paths in R2 telemetry.
+  const numericId = typeof data.transactionId === "number" ? data.transactionId : Number(data.transactionId);
+  const fullRecord: TransactionAuditRecord = {
     type: "TRANSACTION_AUDIT",
     eventId,
     timestamp: now.toISOString(),
     colomboTime: getColomboTime(now),
-    currency: data.currency || "LKR",
-    ...data,
-  });
+    currency: "LKR",
+    category: data.category === "WITHDRAWAL" ? "WITHDRAWAL" : "DEPOSIT",
+    action: data.action === "APPROVED" || data.action === "REJECTED" ? data.action : "CREATED",
+    transactionId: Number.isSafeInteger(numericId) && numericId > 0 ? numericId : null,
+    status: ["PENDING", "APPROVED", "REJECTED"].includes(data.status) ? data.status : "UNKNOWN",
+  };
 
-  // Structured console log for local / container monitoring (no sensitive fields).
-  console.log(
-    `[AUDIT_TRANSACTION] ${fullRecord.category} ${fullRecord.action} #${fullRecord.transactionId} ` +
-      `Status:${fullRecord.status}`
-  );
-
-  if (!isR2Configured(env)) {
-    return null;
-  }
-
-  const key = `logs/transactions/${year}/${month}/${day}/tx_${data.category.toLowerCase()}_${data.transactionId}_${data.action.toLowerCase()}_${Date.now()}.json`;
+  console.log(`[AUDIT_TRANSACTION] ${fullRecord.category} ${fullRecord.action} Status:${fullRecord.status}`);
+  if (!isR2Configured(env)) return null;
+  const key = `logs/transactions/${year}/${month}/${day}/tx_${eventId}.json`;
 
   const uploadTask = (async () => {
     try {

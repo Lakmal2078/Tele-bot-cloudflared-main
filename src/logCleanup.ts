@@ -1,13 +1,17 @@
-import { deleteObjects, isR2Configured, listObjects } from "./storage";
+// Review-only retention inventory. Never delete historical objects before an approved policy.
+import { isR2Configured, listObjects } from "./storage";
 import type { Env } from "./types";
 
 export interface CleanupResult {
   success: boolean;
+  dryRun: true;
   retentionDays: number;
   cutoffDate: string;
   totalScanned: number;
-  totalDeleted: number;
-  bytesFreed: number;
+  eligibleCount: number;
+  eligibleBytes: number;
+  totalDeleted: 0;
+  bytesFreed: 0;
   errors: string[];
   durationMs: number;
   timestamp: string;
@@ -16,160 +20,63 @@ export interface CleanupResult {
 
 let lastCleanupResult: CleanupResult | null = null;
 let isCleanupRunning = false;
+const MAX_PAGES = 100;
 
 export function getLastCleanupResult(): CleanupResult | null {
   return lastCleanupResult;
 }
 
-/**
- * Scans Cloudflare R2 bucket for audit logs and error logs under `logs/`
- * and permanently removes any objects older than retentionDays (default: 30 days).
- *
- * Designed to minimize Cloudflare R2 Class A (List) and Class B (Delete) operations,
- * optimize storage costs, and prevent infinite ledger accumulation.
- */
-export async function cleanupOldR2Logs(
-  env: Env,
-  retentionDays: number = 30
-): Promise<CleanupResult> {
-  const startTime = Date.now();
-  const timestamp = new Date().toISOString();
-  const cutoffTime = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
-  const cutoffDate = new Date(cutoffTime).toISOString();
+export function isValidRetentionDays(days: unknown): days is number {
+  return typeof days === "number" && Number.isSafeInteger(days) && days >= 30 && days <= 3650;
+}
 
-  if (isCleanupRunning) {
-    return {
-      success: false,
-      retentionDays,
-      cutoffDate,
-      totalScanned: 0,
-      totalDeleted: 0,
-      bytesFreed: 0,
-      errors: ["Cleanup task is already running in background."],
-      durationMs: 0,
-      timestamp,
-      message: "Cleanup task is already in progress.",
-    };
+/** Counts eligible error-log objects only. Preserves transaction logs and receipts. */
+export async function cleanupOldR2Logs(env: Env, retentionDays = 30): Promise<CleanupResult> {
+  const start = Date.now();
+  const validDays = isValidRetentionDays(retentionDays);
+  const cutoff = start - (validDays ? retentionDays : 30) * 86400000;
+  const result: CleanupResult = {
+    success: false, dryRun: true, retentionDays: validDays ? retentionDays : 30,
+    cutoffDate: new Date(cutoff).toISOString(), totalScanned: 0, eligibleCount: 0,
+    eligibleBytes: 0, totalDeleted: 0, bytesFreed: 0, errors: [],
+    durationMs: 0, timestamp: new Date(start).toISOString(), message: "",
+  };
+  function finish(message: string, error?: string) {
+    if (error) result.errors.push(error);
+    result.success = !result.errors.length;
+    result.message = message;
+    result.durationMs = Date.now() - start;
+    return result;
   }
-
-  if (!isR2Configured(env)) {
-    const res: CleanupResult = {
-      success: false,
-      retentionDays,
-      cutoffDate,
-      totalScanned: 0,
-      totalDeleted: 0,
-      bytesFreed: 0,
-      errors: ["R2 bucket binding (CHAT_MEDIA) or S3 credentials not configured."],
-      durationMs: Date.now() - startTime,
-      timestamp,
-      message: "Cloudflare R2 is not configured. No logs deleted.",
-    };
-    lastCleanupResult = res;
-    return res;
-  }
-
+  if (!validDays) return finish("Invalid retention period.", "Expected an integer between 30 and 3650 days.");
+  if (isCleanupRunning) return finish("Inventory already running.", "Concurrent inventory is not allowed.");
+  if (!isR2Configured(env)) return finish("Storage not configured.", "No R2 configured.");
   isCleanupRunning = true;
-  let totalScanned = 0;
-  let totalDeleted = 0;
-  let bytesFreed = 0;
-  const errors: string[] = [];
-
   try {
-    console.log(
-      `[R2 Cleanup] Starting log retention cleanup (retention: ${retentionDays} days, cutoff: ${cutoffDate})...`
-    );
-
-    let cursor: string | undefined = undefined;
-    let truncated = true;
-
-    while (truncated) {
-      const page = await listObjects(env, "logs/", cursor);
-      totalScanned += page.objects.length;
-
-      const toDelete: { key: string; size: number }[] = [];
-
-      for (const item of page.objects) {
-        if (!item.key) continue;
-
-        let isOld = false;
-        if (item.uploaded && item.uploaded.getTime() < cutoffTime) {
-          isOld = true;
-        } else {
-          // Fallback: parse date from key: logs/(transactions|errors)/YYYY/MM/DD/
-          const match = item.key.match(/logs\/(?:transactions|errors)\/(\d{4})\/(\d{2})\/(\d{2})\//);
-          if (match) {
-            const [, y, m, d] = match;
-            const keyDate = new Date(`${y}-${m}-${d}T00:00:00Z`);
-            if (!isNaN(keyDate.getTime()) && keyDate.getTime() < cutoffTime) {
-              isOld = true;
-            }
-          }
-        }
-
-        if (isOld) toDelete.push({ key: item.key, size: item.size });
+    let cursor: string | undefined;
+    const cursors = new Set<string>();
+    for (let i = 0; i < MAX_PAGES; i++) {
+      const page = await listObjects(env, "logs/errors/", cursor);
+      result.totalScanned += page.objects.length;
+      for (const obj of page.objects) {
+        // Require the actual upload timestamp and the expected namespace and shape.
+        // Never infer age from an object key, which could predate its upload.
+        if (!/^logs\/errors\/\d{4}\/\d{2}\/\d{2}\/[^/]+\.json$/.test(obj.key)) continue;
+        const uploaded = obj.uploaded?.getTime();
+        if (uploaded === undefined || !Number.isFinite(uploaded) || uploaded >= cutoff) continue;
+        result.eligibleCount++;
+        if (Number.isSafeInteger(obj.size) && obj.size >= 0) result.eligibleBytes += obj.size;
       }
-
-      if (toDelete.length > 0) {
-        const failedKeys = await deleteObjects(env, toDelete.map((o) => o.key));
-        const failedSet = new Set(failedKeys);
-        if (failedKeys.length) errors.push(`Failed to delete ${failedKeys.length} log object(s).`);
-        for (const obj of toDelete) {
-          if (!failedSet.has(obj.key)) {
-            totalDeleted++;
-            bytesFreed += obj.size;
-          }
-        }
-      }
-
-      truncated = page.truncated;
+      if (!page.truncated) return finish("Inventory only; no objects deleted.");
+      if (!page.cursor || cursors.has(page.cursor)) return finish("Inventory incomplete; no objects deleted.", "Invalid pagination cursor.");
+      cursors.add(page.cursor);
       cursor = page.cursor;
-      if (!cursor) truncated = false;
     }
-
-    const durationMs = Date.now() - startTime;
-    const kbFreed = (bytesFreed / 1024).toFixed(2);
-    console.log(
-      `[R2 Cleanup] Task completed in ${durationMs}ms: Scanned ${totalScanned} objects, deleted ${totalDeleted} old logs, freed ${kbFreed} KB.`
-    );
-
-    const result: CleanupResult = {
-      success: errors.length === 0,
-      retentionDays,
-      cutoffDate,
-      totalScanned,
-      totalDeleted,
-      bytesFreed,
-      errors,
-      durationMs,
-      timestamp,
-      message: `Deleted ${totalDeleted} logs older than ${retentionDays} days, freed ${kbFreed} KB.`,
-    };
-
-    lastCleanupResult = result;
-    return result;
+    return finish("Inventory incomplete; no objects deleted.", "Page limit reached.");
   } catch {
-    const durationMs = Date.now() - startTime;
-    const msg = "Log cleanup failed; details omitted.";
-    console.error("[R2 Cleanup] Error executing log cleanup: (details omitted)");
-    errors.push(msg);
-
-    const result: CleanupResult = {
-      success: false,
-      retentionDays,
-      cutoffDate,
-      totalScanned,
-      totalDeleted,
-      bytesFreed,
-      errors,
-      durationMs,
-      timestamp,
-      message: `Cleanup encountered an error: ${msg}`,
-    };
-
-    lastCleanupResult = result;
-    return result;
+    return finish("Inventory failed; no objects deleted.", "Storage inventory failed; details omitted.");
   } finally {
+    lastCleanupResult = result;
     isCleanupRunning = false;
   }
 }

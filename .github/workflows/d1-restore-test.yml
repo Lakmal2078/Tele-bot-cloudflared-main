@@ -20,6 +20,8 @@ concurrency:
 jobs:
   restore-test:
     name: Restore backup into temporary D1
+    # Review hold: only offline synthetic backup/restore testing is authorized.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
