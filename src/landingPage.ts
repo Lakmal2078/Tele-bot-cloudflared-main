@@ -1,5 +1,6 @@
 import type { Env } from "./types";
 import { generateQrSvg } from "./qrSvg";
+import { neutralBrandingEnabled, renderNeutralLanding } from "./publicBrand";
 
 const BOT_FALLBACK = "fast_1xbetcash_bot";
 const CHANNEL_FALLBACK = "https://t.me/fast_xbet_official_tips";
@@ -586,6 +587,7 @@ function localizePageHtml(html: string, lang: Lang): string {
 }
 
 export function renderLandingPage(env: Env, request: Request, nonce?: string): string {
+  if (neutralBrandingEnabled(env)) return renderNeutralLanding(request, nonce);
   const n = nonce ? ` nonce="${esc(nonce)}"` : "";
   const channel = env.CHANNEL_URL?.trim() || CHANNEL_FALLBACK;
   const botName = env.BOT_USERNAME?.trim().replace(/^@/, "") || BOT_FALLBACK;

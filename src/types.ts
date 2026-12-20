@@ -54,6 +54,8 @@ export interface Env {
   BOT_MODE?: string;
   /** Explicit opt-in for deposit and withdrawal flows. Missing/false means disabled. */
   CASHIER_ENABLED?: string;
+  /** Neutral public information mode (independent of financial authorization). */
+  PUBLIC_BRANDING_MODE?: string;
   BOT_USERNAME?: string;      // Telegram Bot Username (e.g. fast_1xbetcash_bot)
   ADMIN_IDS: string;          // comma-separated Telegram numeric IDs
   ADMIN_CHANNEL_ID?: string;  // Admin / Audit log channel (e.g. -100xxx or @channel)

@@ -14,3 +14,11 @@ Regenerate: `node previews/fastcash-lk-public/build.mjs`
 Validate: `node --test previews/fastcash-lk-public/preview.test.mjs`
 
 Never publish or deploy these previews automatically. Production hold remains in force.
+
+## Integrated development mode
+
+The existing landing renderer and grammY customer bot now support `PUBLIC_BRANDING_MODE=neutral` (set in this development branch's Wrangler config). It displays the FC monogram, responsive status page, SI/EN/TA locales and neutral status/privacy/support bot replies. No external resources, financial forms, referral links or legacy client scripts are included in the neutral homepage. Existing administrator handlers and cashier guards remain in place. Customer callbacks select a locale for that menu; no new language preference is persisted.
+
+This is a scoped customer-entry-point integration, not a replacement of existing legacy SEO guides, public feed endpoints, scheduled tasks, admin branding, Telegram profile image/display name, or static asset routes. The standalone previews above remain offline design fixtures. The actual customer bot is tested with a synthetic update and a mocked Telegram API. No production deployment or live profile update is authorized by this branch. The compliance gate remains unchanged.
+
+Run the focused synthetic regression tests with `npx --no-install vitest run tests/publicBrand.test.ts tests/bot.test.ts tests/landingPage.test.ts tests/landingPage.a11y.test.ts tests/publicStatus.test.ts` using installed lockfile dependencies.

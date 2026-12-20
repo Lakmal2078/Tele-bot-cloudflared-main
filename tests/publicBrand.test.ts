@@ -1,0 +1,84 @@
+import { describe, expect, it, vi } from "vitest";
+import { renderLandingPage } from "../src/landingPage";
+import { createBot } from "../src/bot";
+import { neutralBotReply, neutralBrandingEnabled, neutralCommands } from "../src/publicBrand";
+import type { Env } from "../src/types";
+import { createMockD1 } from "./helpers/mockD1";
+
+const env = {
+  DB: createMockD1(),
+  BOT_TOKEN: "123456789:ABCDEF_mock_bot_token_for_tests",
+  WEBHOOK_SECRET: "synthetic_secret_for_tests_only",
+  CHANNEL_USERNAME: "@synthetic_test",
+  DEPOSIT_INSTRUCTIONS: "synthetic fixture; no real payment destination",
+  PUBLIC_BASE_URL: "https://example.test",
+  MIN_TRANSACTION_LKR: "1000",
+  MAX_TRANSACTION_LKR: "100000",
+  ADMIN_IDS: "123456789",
+  CASHIER_ENABLED: "false",
+  PUBLIC_BRANDING_MODE: "neutral",
+} as unknown as Env;
+
+describe("integrated neutral customer brand", () => {
+  it.each([["/", "si"], ["/en/", "en"], ["/ta/", "ta"], ["/?lang=en", "en"]])("renders %s in %s", (path, lang) => {
+    const html = renderLandingPage(env, new Request("https://example.test" + path), "synthetic-nonce");
+    expect(html).toContain('<html lang="' + lang + '">');
+    expect(html).toContain("FastCash LK");
+    expect(html).toContain('nonce="synthetic-nonce"');
+    expect(html).toContain('aria-current="page"');
+    expect(html).toContain("<details>");
+    expect(html).not.toMatch(/1xbet|refpa|https:\/\/t\.me|<script|<form|Offline preview/i);
+  });
+
+  it("serves the neutral page through the real Worker without legacy scripts or network", async () => {
+    const worker = (await import("../src/worker")).default;
+    const network = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("network disabled"));
+    try {
+      const res = await worker.fetch(new Request("https://example.test/en/"), env);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Content-Security-Policy")).toContain("connect-src 'none'");
+      const html = await res.text();
+      expect(html).toContain("Service currently paused.");
+      expect(html).not.toContain("<script");
+      expect(network).not.toHaveBeenCalled();
+      const head = await worker.fetch(new Request("https://example.test/en/", { method: "HEAD" }), env);
+      expect(await head.text()).toBe("");
+    } finally {
+      network.mockRestore();
+    }
+  });
+
+  it("is explicitly enabled by the branch config and doesn't enable cashier", () => {
+    expect(neutralBrandingEnabled(env)).toBe(true);
+    expect(neutralBrandingEnabled({})).toBe(false);
+    expect(env.CASHIER_ENABLED).toBe("false");
+    expect(neutralCommands("en").map(c => c.command)).toEqual(["start", "status", "privacy", "support", "language"]);
+  });
+
+  it("offers localized informational replies and no payment actions", () => {
+    const reply = neutralBotReply("en", "fc:ta:status");
+    expect(reply.text).toContain("ரசீதுகளை");
+    const callbacks = reply.keyboard.inline_keyboard.flat();
+    expect(callbacks.every(button => "callback_data" in button && button.callback_data.startsWith("fc:"))).toBe(true);
+    expect(neutralBotReply("en", "deposit").text).toContain("paused");
+    expect(neutralBotReply("en", undefined, "/deposit").text).toContain("paused");
+  });
+
+  it("routes a synthetic /start through the actual grammY bot without external API calls", async () => {
+    const bot = createBot(env);
+    bot.botInfo = { id: 1, first_name: "Synthetic", username: "synthetic_bot", is_bot: true } as typeof bot.botInfo;
+    const api = vi.fn(async (_prev, _method, _payload) => ({ ok: true, result: true }) as any);
+    bot.api.config.use(api);
+    await bot.handleUpdate({
+      update_id: 123,
+      message: {
+        message_id: 1, date: 1, chat: { id: 456, type: "private", first_name: "Synthetic" },
+        from: { id: 456, first_name: "Synthetic", is_bot: false, language_code: "en" },
+        text: "/start", entities: [{ type: "bot_command", offset: 0, length: 6 }],
+      },
+    });
+    expect(api.mock.calls.map(call => call[1])).toEqual(["sendMessage"]);
+    expect(JSON.stringify(api.mock.calls[0][2])).toContain("FastCash LK");
+    expect(JSON.stringify(api.mock.calls[0][2])).not.toContain("1XBet");
+  });
+});

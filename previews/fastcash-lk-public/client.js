@@ -1,3 +1,4 @@
+/* global window, document, location, URLSearchParams */
 (() => {
 const table = window.PREVIEW_COPY;
 const supported = ["si", "en", "ta"];
