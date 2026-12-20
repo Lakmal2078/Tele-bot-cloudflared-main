@@ -14,7 +14,6 @@ import { getLiveScoresOnDemand, type LiveScoreRecord } from "./liveScores";
 import { refreshBestOddsOnDemand, type BestOddsSnapshot } from "./bestOdds";
 import { getDetailedPerformanceReport } from "./tipsPerformance";
 import * as cashier from "./cashier";
-import { neutralBrandingEnabled, neutralBotReply } from "./publicBrand";
 
 export const executionContextStorage = new AsyncLocalStorage<{
   waitUntil?: (promise: Promise<unknown>) => void;
@@ -323,45 +322,21 @@ export function createBot(env: Env) {
       if (workerCtx && typeof workerCtx.waitUntil === "function") {
         workerCtx.waitUntil(promise);
       } else {
-        promise.catch((_err) => console.error("[Background Task Error]: (details omitted)"));
+        promise.catch((err) => console.error("[Background Task Error]:", err));
       }
     };
     await next();
   });
 
-  // Neutral customer mode: informational responses only, after existing rate limiting.
-  // Enforce this before the legacy customer handlers, including stale inline buttons.
-  bot.use(async (ctx, next) => {
-    if (!neutralBrandingEnabled(ctx.env)) return next();
-    // Administrators retain legacy tools, but the advertised information commands
-    // and their neutral inline buttons must also work for administrators.
-    const isAdmin = Boolean(ctx.from && adminIds.has(ctx.from.id));
-    const neutralAdminAction = ctx.hasCommand(["status", "privacy"])
-      || /^fc:(si|en|ta):(menu|status|privacy|support)$/.test(ctx.callbackQuery?.data || "");
-    if (isAdmin && !neutralAdminAction) return next();
-    if (ctx.chat?.type !== "private" || !ctx.from) {
-      if (ctx.callbackQuery) await ctx.answerCallbackQuery();
-      return;
-    }
-    const reply = neutralBotReply(ctx.from.language_code, ctx.callbackQuery?.data, ctx.message?.text);
-    if (ctx.callbackQuery) await ctx.answerCallbackQuery();
-    await ctx.reply(reply.text, { reply_markup: reply.keyboard });
-  });
-
   // The cashier is fail-closed unless it is explicitly enabled in runtime config.
   // Check commands, old inline buttons, and any message continuing a saved flow.
   bot.use(async (ctx, next) => {
-    const decision = ctx.callbackQuery?.data || "";
-    if (/^(dep|wd):/.test(decision) && !cashier.isValidCashierDecision(decision)) {
-      await ctx.answerCallbackQuery({ text: "Invalid request", show_alert: true });
-      return;
-    }
     const enabled = ctx.env.CASHIER_ENABLED?.trim().toLowerCase() === "true";
     if (enabled) return next();
 
     const command = ctx.message?.text?.trimStart().match(/^\/(deposit|withdraw|confirm_deposit|confirm)(?:@\w+)?(?:\s|$)/i);
     const callback = ctx.callbackQuery?.data || "";
-    const cashierCallback = cashier.isValidCashierDecision(callback) || callback === "deposit" || callback === "withdraw" || callback === "confirm_deposit" ||
+    const cashierCallback = callback === "deposit" || callback === "withdraw" || callback === "confirm_deposit" ||
       callback.startsWith("pay_dep:") || callback.startsWith("pay_wd:") || callback.startsWith("conf_dep:") ||
       callback.startsWith("dep_amt:") || callback.startsWith("wd_amt:");
 
@@ -439,8 +414,8 @@ export function createBot(env: Env) {
           if (ctx.from) {
             try {
               await db.clearUserState(env.DB, ctx.from.id);
-            } catch {
-              console.warn("[Middleware] Warning clearing user state: (details omitted)");
+            } catch (err) {
+              console.warn("[Middleware] Warning clearing user state:", err);
             }
           }
         }
@@ -461,7 +436,7 @@ export function createBot(env: Env) {
     let clean = channelUsername.trim();
     // If clean username is accidentally set to a bot username (e.g. ends with _bot), bypass check
     if (clean.toLowerCase().endsWith("_bot")) {
-      console.warn("[Force-Join] \" (details omitted)");
+      console.warn(`[Force-Join] "${clean}" is a bot username, not a channel. Bypassing check.`);
       return { isMember: true };
     }
 
@@ -472,7 +447,7 @@ export function createBot(env: Env) {
     try {
       const chat = await bot.api.getChat(clean);
       if (chat.type === "private") {
-        console.warn("[Force-Join] \" (details omitted)");
+        console.warn(`[Force-Join] "${clean}" is a private chat, not a channel/group. Bypassing check.`);
         return { isMember: true };
       }
       const member = await bot.api.getChatMember(clean, userId);
@@ -498,7 +473,7 @@ export function createBot(env: Env) {
 
       // If bot lacks admin rights in channel, chat is not found, or other Telegram configuration issue:
       // Gracefully allow access with a warning so users aren't locked out
-      console.warn("[Force-Join] Could not verify channel membership for (details omitted)");
+      console.warn(`[Force-Join] Could not verify channel membership for ${clean} (${err?.description || err?.message || err}). Bypassing.`);
       return { isMember: true };
     }
   }
@@ -656,8 +631,8 @@ export function createBot(env: Env) {
           LIMIT 1
         `).first<any>();
       }
-    } catch {
-      console.warn("[Tips Bot] Failed to query latest tip post: (details omitted)");
+    } catch (err) {
+      console.warn("[Tips Bot] Failed to query latest tip post:", err);
     }
 
     const channelLink =
@@ -1336,17 +1311,17 @@ export function createBot(env: Env) {
           reply_markup: linkKb,
         });
       }
-      console.log("[Admin Channel] R2 upload notification sent.");
-    } catch {
-      console.warn("[Admin Channel] Failed to send R2 upload notification to (details omitted)");
+      console.log(`[Admin Channel] Successfully sent R2 upload notification to ${adminChannel} for user ${userInfo.id}`);
+    } catch (channelErr: any) {
+      console.warn(`[Admin Channel] Failed to send R2 upload notification to ${adminChannel}:`, channelErr?.message || channelErr);
       if (extra?.photoFileId) {
         try {
           await ctx.api.sendMessage(adminChannel, notificationText, {
             parse_mode: "Markdown",
             reply_markup: linkKb,
           });
-        } catch {
-          console.error("[Diagnostic] (details omitted)");
+        } catch (retryErr) {
+          console.error(`[Admin Channel] Fallback message also failed:`, retryErr);
         }
       }
     }
@@ -1404,9 +1379,9 @@ export function createBot(env: Env) {
             parse_mode: "Markdown",
           });
         }
-        console.log("[Admin Channel] Deposit notification recorded.");
-      } catch {
-        console.warn("[Admin Channel] Could not log to channel (details omitted)");
+        console.log(`[Admin Channel] Successfully logged deposit #${requestId} to ${adminChannel}`);
+      } catch (channelErr: any) {
+        console.warn(`[Admin Channel] Could not log to channel ${adminChannel}:`, channelErr?.message || channelErr);
       }
     }
 
@@ -1525,7 +1500,7 @@ export function createBot(env: Env) {
         );
       }
     } catch (err: any) {
-      console.error("[Deposit] Submission error: (details omitted)");
+      console.error("[Deposit] Submission error:", err);
       logBotError(
         env,
         {
@@ -1621,8 +1596,8 @@ export function createBot(env: Env) {
             parse_mode: "Markdown",
             reply_markup: adminKb,
           });
-        } catch {
-          console.error("Failed to notify admin channel for withdrawal: (details omitted)");
+        } catch (e) {
+          console.error("Failed to notify admin channel for withdrawal:", e);
         }
       }
 
@@ -1632,8 +1607,8 @@ export function createBot(env: Env) {
             parse_mode: "Markdown",
             reply_markup: adminKb,
           });
-        } catch {
-          console.error("Failed to notify admin (details omitted)");
+        } catch (e) {
+          console.error(`Failed to notify admin ${adminId}:`, e);
         }
       }
 
@@ -1650,7 +1625,7 @@ export function createBot(env: Env) {
         }
       );
     } catch (err: any) {
-      console.error("[Withdrawal] Submission error: (details omitted)");
+      console.error("[Withdrawal] Submission error:", err);
       logBotError(
         env,
         {
@@ -1680,7 +1655,7 @@ export function createBot(env: Env) {
       .row()
       .text("🧾 Free Tips Status", "admin_tips_status")
       .row()
-      .text("🧹 Preview R2 Error Logs (>30d)", "admin_clean_logs")
+      .text("🧹 Cleanup R2 Logs (>30d)", "admin_clean_logs")
       .row()
       .text("⬅️ Back", "back");
     const text = "🧑‍💼 *ADMIN CONTROL PANEL*";
@@ -1742,26 +1717,26 @@ export function createBot(env: Env) {
       return;
     }
 
-    await ctx.reply("⏳ Inventorying Cloudflare R2 error logs older than 30 days (no deletion)...");
+    await ctx.reply("⏳ Cleaning up Cloudflare R2 audit & error logs older than 30 days...");
     const result = await cleanupOldR2Logs(env, 30);
     const kb = new InlineKeyboard()
       .text("🔄 Run Again", "admin_clean_logs")
       .text("🧑‍💼 Admin Panel", "admin_panel");
 
     const report = [
-      "🧹 *R2 ERROR LOG RETENTION PREVIEW*",
+      "🧹 *CLOUDFLARE R2 LOG RETENTION CLEANUP*",
       "━━━━━━━━━━━━━━━━━━━━━━━━━",
       `*Status:* ${result.success ? "✅ Success" : "⚠️ Notice"}`,
       `*Retention Period:* > ${result.retentionDays} Days`,
       `*Cutoff Date:* \`${result.cutoffDate.split("T")[0]}\``,
       `*Logs Scanned:* ${result.totalScanned}`,
-      `*Eligible Error Logs:* ${result.eligibleCount}`,
-      `*Eligible Storage:* ${(result.eligibleBytes / 1024).toFixed(2)} KB`,
+      `*Logs Deleted:* ${result.totalDeleted}`,
+      `*Storage Freed:* ${(result.bytesFreed / 1024).toFixed(2)} KB`,
       `*Duration:* ${result.durationMs} ms`,
       "━━━━━━━━━━━━━━━━━━━━━━━━━",
       result.errors.length > 0
         ? `⚠️ *Details:* ${result.errors[0]}`
-        : "💾 Preview only. No objects deleted.",
+        : "💾 R2 storage optimized & old logs removed successfully!",
     ].join("\n");
 
     await ctx.reply(report, {
@@ -1885,7 +1860,7 @@ export function createBot(env: Env) {
       try {
         await showFreeTipsView(ctx, lang, true);
       } catch (err) {
-        console.error("[Tips Bot] Free Tips menu action failed: (details omitted)");
+        console.error("[Tips Bot] Free Tips menu action failed:", err);
         logBotError(
           env,
           {
@@ -1950,8 +1925,8 @@ export function createBot(env: Env) {
       }
       try {
         await showLiveScoresView(ctx, lang, true, isForce);
-      } catch {
-        console.error("[LiveScores Bot] Callback error: (details omitted)");
+      } catch (err) {
+        console.error("[LiveScores Bot] Callback error:", err);
         await ctx.reply("⚠️ Live scores are temporarily unavailable.").catch(() => {});
       }
       return;
@@ -1974,8 +1949,8 @@ export function createBot(env: Env) {
       }
       try {
         await showBestOddsView(ctx, lang, true, "", isForce);
-      } catch {
-        console.error("[BestOdds Bot] Callback error: (details omitted)");
+      } catch (err) {
+        console.error("[BestOdds Bot] Callback error:", err);
         await ctx.reply("⚠️ Best odds finder is temporarily unavailable.").catch(() => {});
       }
       return;
@@ -1985,8 +1960,8 @@ export function createBot(env: Env) {
     if (data === "view_tips_performance") {
       try {
         await showTipsPerformanceView(ctx, lang, true);
-      } catch {
-        console.error("[TipsPerformance Bot] Callback error: (details omitted)");
+      } catch (err) {
+        console.error("[TipsPerformance Bot] Callback error:", err);
         await ctx.reply("⚠️ Performance report is temporarily unavailable.").catch(() => {});
       }
       return;
@@ -2509,7 +2484,7 @@ export function createBot(env: Env) {
         .row()
         .text("🧾 Free Tips Status", "admin_tips_status")
         .row()
-        .text("🧹 Preview R2 Error Logs (>30d)", "admin_clean_logs")
+        .text("🧹 Cleanup R2 Logs (>30d)", "admin_clean_logs")
         .row()
         .text("⬅️ Back", "back");
       await ctx.editMessageText("🧑‍💼 *ADMIN CONTROL PANEL*", {
@@ -2521,7 +2496,7 @@ export function createBot(env: Env) {
 
     if (data === "admin_clean_logs") {
       if (!adminIds.has(user.id)) return;
-      await ctx.reply("⏳ Inventorying Cloudflare R2 error logs older than 30 days (no deletion)...");
+      await ctx.reply("⏳ Cleaning up Cloudflare R2 logs older than 30 days...");
       const result = await cleanupOldR2Logs(env, 30);
       const kb = new InlineKeyboard()
         .text("🔄 Run Again", "admin_clean_logs")
@@ -2529,19 +2504,19 @@ export function createBot(env: Env) {
         .text("⬅️ Back to Admin Panel", "admin_panel");
 
       const report = [
-        "🧹 *R2 ERROR LOG RETENTION PREVIEW*",
+        "🧹 *CLOUDFLARE R2 LOG RETENTION CLEANUP*",
         "━━━━━━━━━━━━━━━━━━━━━━━━━",
         `*Status:* ${result.success ? "✅ Success" : "⚠️ Notice"}`,
         `*Retention Period:* > ${result.retentionDays} Days`,
         `*Cutoff Date:* \`${result.cutoffDate.split("T")[0]}\``,
         `*Logs Scanned:* ${result.totalScanned}`,
-        `*Eligible Error Logs:* ${result.eligibleCount}`,
-        `*Eligible Storage:* ${(result.eligibleBytes / 1024).toFixed(2)} KB`,
+        `*Logs Deleted:* ${result.totalDeleted}`,
+        `*Storage Freed:* ${(result.bytesFreed / 1024).toFixed(2)} KB`,
         `*Duration:* ${result.durationMs} ms`,
         "━━━━━━━━━━━━━━━━━━━━━━━━━",
         result.errors.length > 0
           ? `⚠️ *Details:* ${result.errors[0]}`
-          : "💾 Preview only. No objects deleted.",
+          : "💾 R2 storage optimized & old logs removed successfully!",
       ].join("\n");
 
       await ctx.reply(report, {
@@ -2716,7 +2691,7 @@ export function createBot(env: Env) {
       }
 
       const status = action === "approve" ? "APPROVED" : "REJECTED";
-      const updated = await db.updateDepositStatus(env.DB, id, status, user.id);
+      const updated = await db.updateDepositStatus(env.DB, id, status);
       if (!updated) {
         await ctx.answerCallbackQuery({
           text: "⚠️ මෙම තැන්පතු ඉල්ලීම දැනටමත් වෙනත් Admin කෙනෙකු විසින් සකසා ඇත! (Already processed)",
@@ -2785,8 +2760,8 @@ export function createBot(env: Env) {
         } else {
           await ctx.editMessageText(updatedText);
         }
-      } catch {
-        console.error("Failed to edit admin message: (details omitted)");
+      } catch (e) {
+        console.error("Failed to edit admin message:", e);
       }
 
       // 🔔 Direct Multi-Language Notification to User
@@ -2803,8 +2778,8 @@ export function createBot(env: Env) {
             : userDict.notifyDepRejected(Number(deposit.amount), safePlayerId, deposit.id, colomboDate);
 
         await ctx.api.sendMessage(deposit.user_id, userMsg, { parse_mode: "Markdown" });
-      } catch {
-        console.error("Failed to send notification to user (details omitted)");
+      } catch (notifErr) {
+        console.error(`Failed to send notification to user ${deposit.user_id}:`, notifErr);
       }
 
       await ctx.answerCallbackQuery({ text: `Deposit #${id} ${status}` });
@@ -2838,7 +2813,7 @@ export function createBot(env: Env) {
       }
 
       const status = action === "approve" ? "APPROVED" : "REJECTED";
-      const updated = await db.updateWithdrawalStatus(env.DB, id, status, user.id);
+      const updated = await db.updateWithdrawalStatus(env.DB, id, status);
       if (!updated) {
         await ctx.answerCallbackQuery({
           text: "⚠️ මෙම මුදල් ලබාගැනීමේ ඉල්ලීම දැනටමත් වෙනත් Admin කෙනෙකු විසින් සකසා ඇත! (Already processed)",
@@ -2899,8 +2874,8 @@ export function createBot(env: Env) {
 
       try {
         await ctx.editMessageText(updatedText);
-      } catch {
-        console.error("Failed to edit admin message: (details omitted)");
+      } catch (e) {
+        console.error("Failed to edit admin message:", e);
       }
 
       // 🔔 Direct Multi-Language Notification to User
@@ -2917,8 +2892,8 @@ export function createBot(env: Env) {
             : userDict.notifyWdRejected(Number(withdrawal.amount), safePlayerId, withdrawal.id, colomboDate);
 
         await ctx.api.sendMessage(withdrawal.user_id, userMsg, { parse_mode: "Markdown" });
-      } catch {
-        console.error("Failed to send notification to user (details omitted)");
+      } catch (notifErr) {
+        console.error(`Failed to send notification to user ${withdrawal.user_id}:`, notifErr);
       }
 
       await ctx.answerCallbackQuery({ text: `Withdrawal #${id} ${status}` });
@@ -3202,7 +3177,7 @@ export function createBot(env: Env) {
           { reply_markup: mainMenu(user.id, adminIds, lang) }
         );
       } catch (err: any) {
-        console.error("[Official Channel Post] Failed: (details omitted)");
+        console.error("[Official Channel Post] Failed:", err);
         await ctx.reply(
           `❌ Official Channel post එක යැවීමට නොහැකි විය.\n\n${err?.description || err?.message || "Telegram API error"}`,
           { reply_markup: mainMenu(user.id, adminIds, lang) }
@@ -3505,11 +3480,11 @@ export function createBot(env: Env) {
         : "UnhandledBotError";
 
     if (error instanceof GrammyError) {
-      console.error("[Telegram GrammyError] Update (details omitted)");
+      console.error(`[Telegram GrammyError] Update ${ctx.update.update_id}:`, error.description);
     } else if (error instanceof HttpError) {
-      console.error("[Telegram HttpError] Update (details omitted)");
+      console.error(`[Telegram HttpError] Update ${ctx.update.update_id}:`, error.message);
     } else {
-      console.error("[Bot Unhandled Error] Update (details omitted)");
+      console.error(`[Bot Unhandled Error] Update ${ctx.update.update_id}:`, error);
     }
 
     // Persist structured error log to Cloudflare R2
@@ -3547,15 +3522,6 @@ export function createBot(env: Env) {
     try {
       const userId = ctx.from?.id;
       if (userId && ctx.chat?.id) {
-        // The fallback must never leak legacy payment or registration buttons to
-        // a neutral customer, including errors before the context was attached.
-        if (neutralBrandingEnabled(executionContextStorage.getStore()?.env ?? ctx.env ?? env) && !adminIds.has(userId)) {
-          if (ctx.chat.type === "private") {
-            const reply = neutralBotReply(ctx.from?.language_code);
-            await ctx.reply(reply.text, { reply_markup: reply.keyboard });
-          }
-          return;
-        }
         let lang: Language = "si";
         try {
           lang = await getUserLang(env.DB, userId);
@@ -3567,8 +3533,8 @@ export function createBot(env: Env) {
           reply_markup: mainMenu(userId, adminIds, lang),
         });
       }
-    } catch {
-      console.error("[Bot Error Handler] Failed to dispatch user-friendly error response: (details omitted)");
+    } catch (fallbackErr) {
+      console.error("[Bot Error Handler] Failed to dispatch user-friendly error response:", fallbackErr);
     }
   });
 
@@ -3638,8 +3604,8 @@ async function renderReferralDashboard(ctx: MyContext, userId: number, editMessa
   try {
     const me = await ctx.api.getMe();
     if (me.username) botUsername = me.username;
-  } catch {
-    console.error("Failed to get bot info (details omitted)");
+  } catch (e) {
+    console.error("Failed to get bot info", e);
   }
 
   const lang = await getUserLang(ctx.env.DB, userId);

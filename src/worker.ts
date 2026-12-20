@@ -1,6 +1,7 @@
 import { webhookCallback } from "grammy";
 import { createBot, executionContextStorage } from "./bot";
 import { logBotError } from "./logger";
+import { cleanupOldR2Logs } from "./logCleanup";
 import { runScheduledTip, runOddsApiHealthCheck, runControlledOddsRefresh, TIPS_CRONS } from "./tips";
 import { settlePendingTips } from "./tipsSettlement";
 import { upsertLiveScoreEvents, updateLiveScoresForActiveTips } from "./liveScores";
@@ -11,7 +12,6 @@ import { landingPageSecurityHeaders, securityHeaders, webhookRequestAllowed } fr
 import { renderLandingPage, trustedPublicBaseUrl } from "./landingPage";
 import { handleApiRequest, json } from "./apiRoutes";
 import { getPublicStatus } from "./publicStatus";
-import { neutralBrandingEnabled, neutralCommands, neutralLandingHeaders } from "./publicBrand";
 import { buildSeoGuideSitemapEntries, renderSeoContentPage, resolveSeoGuidePath } from "./seoContentPages";
 import { cleanupExpiredRateLimitBuckets } from "./db";
 import { logEvent, requestId, withRequestId } from "./observability";
@@ -63,15 +63,7 @@ const tamilCommands = [
   { command: "help", description: "உதவி மற்றும் Support திறக்கவும்" }, { command: "cancel", description: "தற்போதைய செயல்முறையை ரத்து செய்யவும்" },
 ];
 
-async function registerBotCommands(bot: ReturnType<typeof createBot>, env: Env): Promise<void> {
-  if (neutralBrandingEnabled(env)) {
-    await Promise.all([
-      bot.api.setMyCommands(neutralCommands("en")),
-      bot.api.setMyCommands(neutralCommands("si"), { language_code: "si" }),
-      bot.api.setMyCommands(neutralCommands("ta"), { language_code: "ta" }),
-    ]);
-    return;
-  }
+async function registerBotCommands(bot: ReturnType<typeof createBot>): Promise<void> {
   await Promise.all([
     bot.api.setMyCommands(publicCommands),
     bot.api.setMyCommands(sinhalaCommands, { language_code: "si" }),
@@ -137,7 +129,7 @@ export default {
       // Perform worker startup validation check before dispatching routes
       validateWorkerStartupEnv(env);
     } catch (startupErr) {
-      console.error("[Worker Startup Failure] (details omitted)");
+      console.error("[Worker Startup Failure]", startupErr instanceof Error ? startupErr.message : String(startupErr));
       return finish(json({
         ok: false,
         error: "Worker Startup Configuration Error",
@@ -305,22 +297,19 @@ ${guideEntries}
           return finish(new Response("Service configuration error", { status: 503, headers: securityHeaders() }));
         }
         const nonce = crypto.randomUUID().replace(/-/g, "");
-        const landingHtml = renderLandingPage(env, request, nonce);
-        const html = neutralBrandingEnabled(env) ? landingHtml : landingHtml.replace(
+        const html = renderLandingPage(env, request, nonce).replace(
           "</body>",
           publicTipsClientScript(nonce) + "</body>"
         );
-        return finish(new Response(method === "HEAD" ? null : html, {
-          headers: { "Content-Type": "text/html; charset=utf-8", ...(neutralBrandingEnabled(env)
-            ? neutralLandingHeaders(nonce)
-            : landingPageSecurityHeaders(nonce, { isHttps: new URL(request.url).protocol === "https:" })) },
+        return finish(new Response(html, {
+          headers: { "Content-Type": "text/html; charset=utf-8", ...landingPageSecurityHeaders(nonce, { isHttps: new URL(request.url).protocol === "https:" }) },
         }));
       }
 
       try {
         assertValidEnv(env, "Cloudflare Worker");
-      } catch {
-        console.error("[Worker Config Error] (details omitted)");
+      } catch (err) {
+        console.error("[Worker Config Error]", err instanceof Error ? err.message : String(err));
         return finish(json({ ok: false, error: "Service configuration error" }, 503));
       }
 
@@ -336,7 +325,7 @@ ${guideEntries}
         botInstance = createBot(env);
         cachedToken = env.BOT_TOKEN;
         webhookHandler = webhookCallback(botInstance, "cloudflare-mod", { timeoutMilliseconds: 25000 }) as (request: Request) => Promise<Response>;
-        const commandRegistration = registerBotCommands(botInstance, env).catch((_err) => { console.error("[Telegram Commands] Registration failed: (details omitted)"); });
+        const commandRegistration = registerBotCommands(botInstance).catch((err) => console.error("[Telegram Commands] Registration failed:", err));
         if (ctx?.waitUntil) ctx.waitUntil(commandRegistration);
       }
 
@@ -344,7 +333,7 @@ ${guideEntries}
         const store = { ...(ctx ?? {}), env };
         return finish(await executionContextStorage.run(store, async () => await webhookHandler!(request)));
       } catch (err) {
-        console.error("[Worker Webhook Error]: (details omitted)");
+        console.error("[Worker Webhook Error]:", err);
         logBotError(env, { source: "WorkerWebhookFetch", message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined, context: { flow: "worker_webhook_fetch" } }, ctx?.waitUntil?.bind(ctx));
         // Telegram retries webhook updates when it receives a 5xx response.
         // Acknowledge only successful processing; returning 200 here silently drops failed updates.
@@ -365,7 +354,7 @@ ${guideEntries}
     if ((WORKER_CRONS.FREE_TIPS as readonly string[]).includes(cron)) {
       tasks.push(runScheduledTip(env, cron)
         .then((result) => console.log(`[Worker Cron] Free tip ${result.status} for ${result.slot} Sri Lanka time`))
-        .catch((_err) => { console.error("[Worker Cron] Free tip publishing failed: (details omitted)"); }));
+        .catch((err) => console.error("[Worker Cron] Free tip publishing failed:", err)));
     } else if (cron === WORKER_CRONS.MAINTENANCE) {
       const minute = new Date(event.scheduledTime).getUTCMinutes();
       // Run Odds API score settlement once per hour (:37) with a 95-minute kickoff maturity gate
@@ -377,32 +366,34 @@ ${guideEntries}
               console.log(`[Worker Cron] Tips settlement completed: posts=${summary.settledPosts}/${summary.checkedPosts}, won=${summary.wonPicks}, lost=${summary.lostPicks}, void=${summary.voidPicks}, tgUpdates=${summary.editedTelegramMessages}, retryQueued=${summary.requeuedBackoff}`);
               if (summary.fetchedScoreEvents && summary.fetchedScoreEvents.length > 0) {
                 await upsertLiveScoreEvents(env, summary.fetchedScoreEvents)
-                  .catch((_err) => { console.warn("[Worker Cron] Live scores cache upsert warning: (details omitted)"); });
+                  .catch((err) => console.warn("[Worker Cron] Live scores cache upsert warning:", err));
               }
               await updateLiveScoresForActiveTips(env, new Set(summary.fetchedSports || []))
                 .then((res) => console.log(`[Worker Cron] Hourly live scores: tracked=${res.trackedMatches}, fetched=${res.sportsFetched}, channelUpdates=${res.channelNotifications}`))
-                .catch((_err) => { console.warn("[Worker Cron] Hourly live scores warning: (details omitted)"); });
+                .catch((err) => console.warn("[Worker Cron] Hourly live scores warning:", err));
               await maybePostDailyPerformanceRecap(env)
                 .then((recap) => { if (recap.posted) console.log(`[Worker Cron] Nightly performance recap posted for ${recap.date}`); })
-                .catch((_err) => { console.warn("[Worker Cron] Daily performance recap warning: (details omitted)"); });
+                .catch((err) => console.warn("[Worker Cron] Daily performance recap warning:", err));
               await runControlledOddsRefresh(env)
                 .then((ref) => { if (ref.refreshed) console.log(`[Worker Cron] Controlled odds refresh: snapshots=${ref.snapshotsSaved}, alerts=${ref.alertsSent}`); })
-                .catch((_err) => { console.warn("[Worker Cron] Controlled odds refresh warning: (details omitted)"); });
+                .catch((err) => console.warn("[Worker Cron] Controlled odds refresh warning:", err));
             })
-            .catch((_err) => { console.error("[Worker Cron] Tips settlement failed: (details omitted)"); })
+            .catch((err) => console.error("[Worker Cron] Tips settlement failed:", err))
         );
       }
 
       if ([7, 22, 37, 52].includes(minute)) {
         tasks.push(runOddsApiHealthCheck(env)
           .then(() => console.log("[Worker Cron] Odds API health check completed"))
-          .catch((_err) => { console.error("[Worker Cron] Odds API health check failed: (details omitted)"); }));
+          .catch((err) => console.error("[Worker Cron] Odds API health check failed:", err)));
       }
     } else if (cron === WORKER_CRONS.R2_CLEANUP) {
-      // R2 retention automation is paused pending an approved retention policy.
+      tasks.push(cleanupOldR2Logs(env, 30)
+        .then((res) => console.log(`[Worker Cron] R2 cleanup: scanned=${res.totalScanned}, deleted=${res.totalDeleted}, freed=${(res.bytesFreed / 1024).toFixed(2)}KB, duration=${res.durationMs}ms`))
+        .catch((err) => console.error("[Worker Cron] R2 cleanup failed:", err)));
       tasks.push(cleanupExpiredRateLimitBuckets(env.DB)
         .then((deleted) => console.log(`[Worker Cron] Rate-limit bucket cleanup: deleted=${deleted}`))
-        .catch((_err) => console.error("[Worker Cron] Rate-limit bucket cleanup failed: (details omitted)")));
+        .catch((err) => console.error("[Worker Cron] Rate-limit bucket cleanup failed:", err)));
     } else {
       console.warn(`[Worker Cron ALERT] Unmapped scheduled cron trigger received: "${cron}". Check wrangler.toml triggers!`);
     }

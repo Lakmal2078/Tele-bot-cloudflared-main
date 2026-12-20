@@ -206,8 +206,8 @@ export async function getMonthlyCreditSummary(env: Partial<Env>, monthUtc = curr
     summary.totalUsed = Math.max(bucketTotalUsed, headerTotalUsed);
     summary.remaining = Math.max(0, summary.totalBudget - summary.totalUsed);
     summary.tier = classifyProtectionTier(summary.totalUsed, summary.totalBudget);
-  } catch {
-    console.warn("[OddsCreditManager] Failed to load credit summary: (details omitted)");
+  } catch (err) {
+    console.warn("[OddsCreditManager] Failed to load credit summary:", err instanceof Error ? err.message : err);
   }
 
   return summary;
@@ -436,8 +436,8 @@ export async function recordOddsApiCall(
     );
 
     return summary;
-  } catch {
-    console.warn("[OddsCreditManager] Failed to record credit usage: (details omitted)");
+  } catch (err) {
+    console.warn("[OddsCreditManager] Failed to record credit usage:", err instanceof Error ? err.message : err);
     return emptyMonthlySummary(monthUtc);
   }
 }

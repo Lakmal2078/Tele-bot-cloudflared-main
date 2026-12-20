@@ -292,7 +292,7 @@ export async function backupReceiptToR2(
       { signal: AbortSignal.timeout(TELEGRAM_REQUEST_TIMEOUT_MS) }
     );
     if (!fileInfoRes.ok) {
-      console.warn("[R2] Failed to get file info from Telegram: (details omitted)");
+      console.warn(`[R2] Failed to get file info from Telegram: ${fileInfoRes.statusText}`);
       await cancelResponseBody(fileInfoRes);
       return null;
     }
@@ -318,7 +318,7 @@ export async function backupReceiptToR2(
       signal: AbortSignal.timeout(TELEGRAM_REQUEST_TIMEOUT_MS),
     });
     if (!fileRes.ok) {
-      console.warn("[R2] Failed to download image from Telegram: (details omitted)");
+      console.warn(`[R2] Failed to download image from Telegram: ${fileRes.statusText}`);
       await cancelResponseBody(fileRes);
       return null;
     }
@@ -382,7 +382,7 @@ export async function backupReceiptToR2(
       : `/api/admin/receipts?key=${encodeURIComponent(key)}`;
     const fileSize = bytes.byteLength || fileInfo.result.file_size || 0;
 
-    console.log(`[R2] Receipt stored (${fileSize} bytes).`);
+    console.log(`[R2] Receipt stored (proxy): key=${key} (${fileSize} bytes)`);
     return {
       r2Url,
       r2Key: key,
@@ -392,8 +392,8 @@ export async function backupReceiptToR2(
       telegramFilePath: filePath,
       uploadedAt: new Date().toISOString(),
     };
-  } catch {
-    console.error("[R2] Error backing up receipt to Cloudflare R2: (details omitted)");
+  } catch (error) {
+    console.error("[R2] Error backing up receipt to Cloudflare R2:", error);
     return null;
   }
 }

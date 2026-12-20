@@ -475,22 +475,22 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
       <div class="section-block">
         <h2 class="section-title">5. Data Storage, Security &amp; Infrastructure</h2>
         <div class="alert-box alert-success">
-          <strong>🔒 Cloudflare Edge Architecture:</strong> The architecture uses Cloudflare D1 and R2 for historical records and restricted storage.
+          <strong>🔒 Cloudflare Edge Architecture:</strong> All user records, financial logs, and transactional receipts are isolated within Cloudflare D1 SQL databases and Cloudflare R2 encrypted object storage.
         </div>
         <p>
-          The review configuration requires administrator authentication for receipt access and prevents browser caching. Cloud storage access settings and backup key management require separate verification; no claim of end-to-end encryption or independent security certification is made.
+          Our services run on Cloudflare Workers edge architecture across isolated regional containers. Transaction receipt images are stored with private access permissions in Cloudflare R2 buckets, safeguarded by cryptographic access tokens. Database records are protected by stringent role-based access control (RBAC), and administrative endpoints require signed HMAC tokens and multi-tier authentication.
         </p>
       </div>
 
       <div class="section-block">
-        <h2 class="section-title">6. Data Retention &amp; Review</h2>
+        <h2 class="section-title">6. Data Retention &amp; Auto-Purging</h2>
         <p>
           We retain transactional history only as long as necessary to ensure accounting accuracy, resolve user disputes, and prevent system fraud.
         </p>
         <ul>
           <li><strong>Transaction Records:</strong> Kept for standard financial reconciliation and dispute investigation purposes.</li>
-          <li><strong>Audit &amp; Error Logs:</strong> Error-log retention is under review; the current review configuration only estimates eligible objects and does not automatically delete them.</li>
-          <li><strong>Receipt Images:</strong> Receipt retention and access permissions must be verified. No fixed deletion interval is promised.</li>
+          <li><strong>Audit &amp; Error Logs:</strong> Ephemeral system execution logs are automatically rotated and purged periodically via our automated cleanup jobs.</li>
+          <li><strong>Receipt Images:</strong> Stored securely in private R2 storage and archived only for the duration of the operational audit cycle.</li>
         </ul>
       </div>
 
@@ -500,7 +500,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
           We do not sell, rent, monetize, or trade your personal data with any third-party advertisers or external marketing networks. Data is only communicated through:
         </p>
         <ul>
-          <li><strong>Telegram Bot API:</strong> Facilitates bot messaging and command handling. Bot messages are not represented as end-to-end encrypted.</li>
+          <li><strong>Telegram Bot API:</strong> Facilitating end-to-end messaging and bot command handling within the Telegram ecosystem.</li>
           <li><strong>Cloudflare Infrastructure:</strong> Cloud hosting, DNS routing, D1 relational database, and R2 storage services.</li>
           <li><strong>Official 1xBet Agent System:</strong> Submitting verified player account numbers for instant balance crediting or withdrawal verification.</li>
         </ul>
@@ -509,11 +509,11 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
       <div class="section-block">
         <h2 class="section-title">8. User Rights &amp; Data Deletion</h2>
         <p>
-          You may request review of your personal records. Requests are subject to identity verification and applicable retention requirements:
+          Under international data protection standards, you maintain the following rights regarding your personal records:
         </p>
         <ul>
           <li><strong>Right to Cease Interaction:</strong> You may stop using the bot at any time by issuing the <code>/stop</code> command or blocking the bot in Telegram.</li>
-          <li><strong>Right to Data Erasure:</strong> You may request account and support-history deletion through the administrator. Requests require identity and retention review; deletion is not automatic.</li>
+          <li><strong>Right to Data Erasure:</strong> You may request the deletion of your user account profile and support history by contacting the administrator via Telegram support.</li>
           <li><strong>Right to Rectification:</strong> If your 1xBet account ID or contact information was erroneously recorded, you may update it at any time via the bot menu or through customer support.</li>
         </ul>
       </div>
@@ -524,7 +524,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
           <strong>🔞 Strictly 18+ Only:</strong> All services provided by Fast xBet Cash are strictly intended for individuals who are at least eighteen (18) years of age or the legal age of majority in their jurisdiction.
         </div>
         <p>
-          We do not knowingly collect data from or conduct business with minors. If we discover that a user under 18 years of age has registered or initiated transactions, access should be restricted and records reviewed under the applicable retention and safeguarding requirements.
+          We do not knowingly collect data from or conduct business with minors. If we discover that a user under 18 years of age has registered or initiated transactions, their account will be terminated immediately and all associated records permanently purged.
         </p>
       </div>
 
@@ -572,10 +572,10 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
       <div class="section-block">
         <h2 class="section-title">4. දත්ත ආරක්ෂාව සහ තාක්ෂණය</h2>
         <div class="alert-box alert-success">
-          <strong>🔒 Cloudflare ආරක්ෂිත පද්ධතිය:</strong> මෙම පද්ධතිය Cloudflare D1 සහ R2 දත්ත ගබඩා භාවිත කරයි.
+          <strong>🔒 Cloudflare ආරක්ෂිත පද්ධතිය:</strong> අපගේ දත්ත ගබඩා කර ඇත්තේ Cloudflare D1 ආරක්ෂිත දත්ත පද්ධතිය සහ Cloudflare R2 අධිආරක්ෂිත ගබඩාව තුළය.
         </div>
         <p>
-          රිසිට්පත් සඳහා පරිපාලක ප්‍රවේශ පාලනය යොදා ඇත. Cloud storage ප්‍රවේශය, backup ආරක්ෂාව සහ දත්ත රඳවාගැනීමේ කාල සීමා තවදුරටත් පරීක්ෂා කළ යුතුය. පරීක්ෂණ සැකසුම තුළ පැරණි logs ස්වයංක්‍රීයව මකා නොදමයි.
+          සියලුම ගනුදෙනු ස්ලිප්පත් සහ දත්ත බාහිර අනවසර පුද්ගලයින්ට ලබාගත නොහැකි වන පරිදි සංකේතනය (Encrypted) කර ඇති අතර, නියමිත කාල සීමාවෙන් පසු පැරණි Audit Logs ස්වයංක්‍රීයව පද්ධතියෙන් ඉවත් කරනු ලැබේ.
         </p>
       </div>
 

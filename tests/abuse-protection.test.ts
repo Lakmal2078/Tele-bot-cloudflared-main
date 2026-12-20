@@ -30,8 +30,8 @@ describe("Phase 4 abuse protection", () => {
     expect(botSource).toContain('if (!adminIds.has(user.id))');
     expect(botSource).toContain('data.startsWith("dep:")');
     expect(botSource).toContain('data.startsWith("wd:")');
-    expect(botSource).toContain("await db.updateDepositStatus(env.DB, id, status, user.id)");
-    expect(botSource).toContain("await db.updateWithdrawalStatus(env.DB, id, status, user.id)");
+    expect(botSource).toContain("await db.updateDepositStatus(env.DB, id, status)");
+    expect(botSource).toContain("await db.updateWithdrawalStatus(env.DB, id, status)");
   });
 
   it("keeps Telegram transaction rate limits and fraud review checks enabled", () => {

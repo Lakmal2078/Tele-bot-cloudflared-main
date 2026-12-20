@@ -8,7 +8,6 @@ import { logBotError } from "./logger";
 import { validateEnv } from "./config";
 import { landingPageSecurityHeaders } from "./security";
 import { renderLandingPage } from "./landingPage";
-import { neutralBrandingEnabled, neutralLandingHeaders } from "./publicBrand";
 import { handleApiRequest } from "./apiRoutes";
 import { getPublicStatus } from "./publicStatus";
 import type { Env } from "./types";
@@ -69,7 +68,6 @@ const env: Env = {
   DB: db,
   ASSETS: localAssetsFetcher,
   BOT_TOKEN: process.env.BOT_TOKEN || "",
-  PUBLIC_BRANDING_MODE: process.env.PUBLIC_BRANDING_MODE,
   ADMIN_IDS: process.env.ADMIN_IDS || "",
   ADMIN_CHANNEL_ID: (process.env.ADMIN_CHANNEL_ID || "").replace(/^id:\s*/i, "").trim(),
   WEBHOOK_SECRET: process.env.WEBHOOK_SECRET || "",
@@ -110,7 +108,7 @@ const env: Env = {
 
 const envErrors = validateEnv(env);
 if (envErrors.length > 0) {
-  console.warn("[XBet Bot Server] Environment note:\n- (details omitted)");
+  console.warn(`[XBet Bot Server] Environment note:\n- ${envErrors.join("\n- ")}`);
   console.warn("[XBet Bot Server] Running in preview showcase mode. Provide credentials in environment settings to enable live bot polling.");
 }
 
@@ -129,19 +127,19 @@ if (env.BOT_TOKEN && env.BOT_TOKEN.trim().length > 0) {
       bot.api
         .deleteWebhook({ drop_pending_updates: false })
         .then(() => console.log("[Bot] Cleared existing webhook; Telegram updates will be received via Long Polling."))
-        .catch((_err) => console.warn("[Bot] Notice deleting webhook: (details omitted)"))
+        .catch((err) => console.warn("[Bot] Notice deleting webhook:", err?.message || err))
         .finally(() => {
           if (!bot) return;
           bot.start({
             drop_pending_updates: false,
             onStart: (botInfo) => console.log(`[Bot] Long Polling started successfully as @${botInfo.username}`),
-          }).catch((_err) => console.error("[Bot] Long Polling error: (details omitted)"));
+          }).catch((err) => console.error("[Bot] Long Polling error:", err));
         });
     } else {
       webhookHandler = webhookCallback(bot, "http", { secretToken: env.WEBHOOK_SECRET });
     }
-  } catch {
-    console.error("[Bot] Could not initialize bot with provided token: (details omitted)");
+  } catch (err) {
+    console.error("[Bot] Could not initialize bot with provided token:", err);
   }
 } else {
   console.log("[Bot] BOT_TOKEN not configured. Live Telegram bot polling is standby; Web showcase and APIs active.");
@@ -240,7 +238,7 @@ const server = http.createServer(async (req, res) => {
       try {
         await webhookHandler(req, res);
       } catch (err) {
-        console.error("[Webhook Error]: (details omitted)");
+        console.error("[Webhook Error]:", err);
         logBotError(env, { source: "NodeWebhookServer", message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined, context: { flow: "node_http_webhook" } });
         if (!res.writableEnded) writeJson(res, { ok: true });
       }
@@ -249,19 +247,16 @@ const server = http.createServer(async (req, res) => {
 
     // 3. HTML landing page with CSP cryptographic nonce (root only).
     if (method === "GET" || method === "HEAD") {
-      if (url.pathname !== "/" && !(neutralBrandingEnabled(env) && /^\/(si|en|ta)\/?$/.test(url.pathname))) {
+      if (url.pathname !== "/") {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
         res.end(method === "HEAD" ? undefined : "Not Found");
         return;
       }
       const nonce = crypto.randomUUID().replace(/-/g, "");
       const html = renderLandingPage(env, webReq, nonce);
-      const neutral = neutralBrandingEnabled(env);
-      const headers = neutral ? neutralLandingHeaders(nonce) : landingPageSecurityHeaders(nonce, { isHttps: webReq.url.startsWith("https://") });
-      if (!neutral) {
-        delete headers["X-Frame-Options"];
-        headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/;\s*frame-ancestors\s+'none'/, "");
-      }
+      const headers = landingPageSecurityHeaders(nonce, { isHttps: webReq.url.startsWith("https://") });
+      delete headers["X-Frame-Options"];
+      headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/;\s*frame-ancestors\s+'none'/, "");
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", ...headers });
       if (method === "HEAD") res.end(); else res.end(html);
       return;
@@ -269,8 +264,8 @@ const server = http.createServer(async (req, res) => {
 
     res.writeHead(404, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
     res.end("Not Found");
-  } catch {
-    console.error("[Server Error]: (details omitted)");
+  } catch (err) {
+    console.error("[Server Error]:", err);
     if (!res.writableEnded) {
       res.writeHead(500, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: false, error: "Internal Server Error" }));

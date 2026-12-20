@@ -403,8 +403,8 @@ export async function processOddsIntelligence(
       await env.DB.batch(statements.slice(i, i + 40));
       snapshotsSaved += Math.min(40, statements.length - i);
     }
-  } catch {
-    console.warn("[BestOdds] Snapshot save failed: (details omitted)");
+  } catch (err) {
+    console.warn("[BestOdds] Snapshot save failed:", err instanceof Error ? err.message : err);
   }
 
   let alertsSent = 0;
@@ -477,8 +477,8 @@ export async function processOddsIntelligence(
               msgId
             ).run();
           }
-        } catch {
-          console.warn("[ValueAlerts] Alert dispatch skipped: (details omitted)");
+        } catch (err) {
+          console.warn("[ValueAlerts] Alert dispatch skipped:", err instanceof Error ? err.message : err);
         }
       }
     }

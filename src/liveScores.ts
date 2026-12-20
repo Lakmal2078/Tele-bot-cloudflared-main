@@ -115,8 +115,8 @@ export async function upsertLiveScoreEvents(
       await env.DB.batch(statements.slice(i, i + 40));
       saved += Math.min(40, statements.length - i);
     }
-  } catch {
-    console.warn("[LiveScores] Cache upsert failed: (details omitted)");
+  } catch (err) {
+    console.warn("[LiveScores] Cache upsert failed:", err instanceof Error ? err.message : err);
   }
   return saved;
 }
@@ -253,8 +253,8 @@ export async function updateLiveScoresForActiveTips(
           await upsertLiveScoreEvents(env, data, trackedIds);
           sportsFetched += 1;
         }
-      } catch {
-        console.warn("[LiveScores] Live fetch skipped for (details omitted)");
+      } catch (err) {
+        console.warn(`[LiveScores] Live fetch skipped for ${sport}:`, err instanceof Error ? err.message : err);
       }
     }
   }
@@ -302,8 +302,8 @@ export async function updateLiveScoresForActiveTips(
         await env.DB.batch(ackUpdates);
       }
     }
-  } catch {
-    console.warn("[LiveScores] Channel notification check failed: (details omitted)");
+  } catch (err) {
+    console.warn("[LiveScores] Channel notification check failed:", err instanceof Error ? err.message : err);
   }
 
   return { trackedMatches: tracked.length, sportsFetched, channelNotifications };

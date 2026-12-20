@@ -24,7 +24,6 @@ credentials.json
 
 # Cloudflare / Wrangler local data
 .dev.vars
-.dev.vars.*
 .wrangler/
 .mf/
 

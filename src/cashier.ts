@@ -561,8 +561,8 @@ export async function processDepositSubmission(params: ProcessDepositParams): Pr
         r2Url = backup.r2Url;
         await db.updateDepositR2Url(env.DB, depositId, backup.r2Url);
       }
-    } catch {
-      console.error("[Cashier] Async receipt backup failed: (details omitted)");
+    } catch (r2Err) {
+      console.error("[Cashier] Async receipt backup failed:", r2Err);
     }
   }
 
@@ -656,9 +656,4 @@ export async function processWithdrawalSubmission(params: ProcessWithdrawalParam
     withdrawalId,
     fraudFlags: fraudCheck.flags,
   };
-}
-
-export function isValidCashierDecision(data: string): boolean {
-  const match = /^(?:dep|wd):(?:approve|reject):([1-9][0-9]*)$/.exec(data);
-  return Boolean(match && Number.isSafeInteger(Number(match[1])));
 }

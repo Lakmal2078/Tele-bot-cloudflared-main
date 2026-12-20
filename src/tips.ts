@@ -529,8 +529,8 @@ export async function getTodayPostedEventIds(env: Env): Promise<Set<string>> {
         } catch {}
       }
     }
-  } catch {
-    console.warn("[Tips] Failed to fetch today's posted event IDs: (details omitted)");
+  } catch (err) {
+    console.warn("[Tips] Failed to fetch today's posted event IDs:", err);
   }
 
   return ids;
@@ -618,7 +618,7 @@ async function fetchCandidates(env: Env): Promise<{ candidates: TipCandidate[]; 
     activeSports = discovery.activeSports;
   } catch (error) {
     discoveryError = error instanceof Error ? error.message : String(error);
-    console.warn("[Tips] Special-sport discovery failed: (details omitted)");
+    console.warn("[Tips] Special-sport discovery failed:", discoveryError);
   }
 
   const candidateQueue = selectPaidFeeds(
@@ -668,7 +668,7 @@ async function fetchCandidates(env: Env): Promise<{ candidates: TipCandidate[]; 
         if (!probe.fatal) {
           unverifiedFeeds.push(sport);
         }
-        console.warn("[Tips] Pre-check (details omitted)");
+        console.warn(`[Tips] Pre-check ${sport} failed (${probe.fatal ? "fatal" : "fail-open"}):`, probe.error);
       }
     }
     if (results.every((r) => r.probe.fatal)) break;
@@ -768,7 +768,7 @@ async function fetchCandidates(env: Env): Promise<{ candidates: TipCandidate[]; 
       if (res.reason instanceof OddsCreditBudgetError) budgetExhausted = true;
       const message = res.reason instanceof Error ? res.reason.message : String(res.reason);
       feedErrors.push(message);
-      console.warn("[Diagnostic] (details omitted)");
+      console.warn(`[Tips] Sport feed failed:`, message);
     }
   }
 
@@ -790,7 +790,7 @@ async function fetchCandidates(env: Env): Promise<{ candidates: TipCandidate[]; 
         if (error instanceof OddsCreditBudgetError) budgetExhausted = true;
         const message = error instanceof Error ? error.message : String(error);
         feedErrors.push(message);
-        console.warn("[Tips] Sport feed failed for (details omitted)");
+        console.warn(`[Tips] Sport feed failed for ${sport}:`, message);
         if (budgetExhausted || message.includes("credit guard")) break;
       }
     }
@@ -832,12 +832,12 @@ async function fetchCandidates(env: Env): Promise<{ candidates: TipCandidate[]; 
           if (error instanceof OddsCreditBudgetError) budgetExhausted = true;
           const message = error instanceof Error ? error.message : String(error);
           feedErrors.push(message);
-          console.warn("[Tips] Backfill sport feed failed for (details omitted)");
+          console.warn(`[Tips] Backfill sport feed failed for ${sport}:`, message);
           if (budgetExhausted || message.includes("credit guard")) break;
         }
       }
-    } catch {
-      console.warn("[Tips] Active-sport backfill discovery failed: (details omitted)");
+    } catch (error) {
+      console.warn("[Tips] Active-sport backfill discovery failed:", error instanceof Error ? error.message : error);
     }
   }
 
@@ -850,8 +850,8 @@ async function fetchCandidates(env: Env): Promise<{ candidates: TipCandidate[]; 
 
   // Zero-credit reuse: extract Best Odds comparison snapshots & dispatch Value Alerts
   if (uniqueEvents.length > 0) {
-    await processOddsIntelligence(env, uniqueEvents, { dispatchValueAlerts: true }).catch((_intelErr) =>
-      console.warn("[BestOdds] Zero-credit odds intelligence skipped: (details omitted)")
+    await processOddsIntelligence(env, uniqueEvents, { dispatchValueAlerts: true }).catch((intelErr) =>
+      console.warn("[BestOdds] Zero-credit odds intelligence skipped:", intelErr instanceof Error ? intelErr.message : intelErr)
     );
   }
 
@@ -1203,7 +1203,7 @@ async function postTelegramMessage(
   });
   let telegram = (await response.json()) as { ok: boolean; description?: string; result?: { message_id?: number } };
   if (!telegram.ok && telegram.description?.toLowerCase().includes("can't parse entities")) {
-    console.warn("[Tips] Telegram Markdown parsing failed ( (details omitted)");
+    console.warn(`[Tips] Telegram Markdown parsing failed (${telegram.description}), retrying with plain text`);
     response = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1396,8 +1396,8 @@ export async function sendAdminAlert(env: Env, alertMessage: string): Promise<vo
           disable_web_page_preview: true,
         }),
       });
-    } catch {
-      console.warn("[Tips Admin Alert] Failed to send alert to (details omitted)");
+    } catch (err) {
+      console.warn(`[Tips Admin Alert] Failed to send alert to ${chatId}:`, err);
     }
   }
 }
@@ -1420,7 +1420,7 @@ export async function runScheduledTip(
     claim = await claimTipSlot(env, scheduledKey, slot);
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
-    console.error("[Tips] claimTipSlot failed for (details omitted)");
+    console.error(`[Tips] claimTipSlot failed for ${scheduledKey}:`, errorMsg);
     await sendAdminAlert(
       env,
       `🚨 *[TIPS CLAIM ERROR]*\n⏰ *Slot:* ${slot} Sri Lanka\n⚠️ *Error:* ${escapeMarkdown(errorMsg)}`
@@ -1459,10 +1459,10 @@ export async function runScheduledTip(
     } catch (fetchError) {
       const fetchMsg = fetchError instanceof Error ? fetchError.message : String(fetchError);
       fallbackReason = fetchMsg;
-      await recordOddsApiDataResult(env, 0).catch((_monitorError) =>
-        console.warn("[Odds API Monitor] Could not persist empty/failed feed result: (details omitted)")
+      await recordOddsApiDataResult(env, 0).catch((monitorError) =>
+        console.warn("[Odds API Monitor] Could not persist empty/failed feed result:", monitorError)
       );
-      console.warn("[Tips] fetchCandidates failed for (details omitted)");
+      console.warn(`[Tips] fetchCandidates failed for ${scheduledKey}:`, fetchMsg);
       if (!fetchMsg.includes("No qualifying candidates were found")) {
         await sendAdminAlert(
           env,
@@ -1482,10 +1482,10 @@ export async function runScheduledTip(
     return { status: candidates.length > 0 ? "posted" : "posted_fallback", slot };
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
-    console.error("[Tips] runScheduledTip failed for (details omitted)");
+    console.error(`[Tips] runScheduledTip failed for ${scheduledKey}:`, errorMsg);
 
-    await markTipFailed(env, claim.id, errorMsg, claim.leaseToken).catch((_e) =>
-      console.error("[Diagnostic] (details omitted)")
+    await markTipFailed(env, claim.id, errorMsg, claim.leaseToken).catch((e) =>
+      console.error(`[Tips] markTipFailed also failed:`, e instanceof Error ? e.message : e)
     );
 
     // P0: Alert admin immediately on failed tips execution
@@ -1609,7 +1609,7 @@ export async function runOddsApiHealthCheck(env: Env): Promise<void> {
     await recordOddsApiConnectivity(env);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.warn("[Odds API Monitor] Health check failed: (details omitted)");
+    console.warn("[Odds API Monitor] Health check failed:", message);
     await recordOddsApiConnectivity(env, message);
   }
 }

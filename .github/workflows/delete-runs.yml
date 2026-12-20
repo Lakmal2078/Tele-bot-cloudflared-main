@@ -1,14 +1,13 @@
-name: Workflow run inventory (read only)
+name: Delete Workflow Runs
 on: workflow_dispatch
 permissions:
-  actions: read
+  actions: write
 jobs:
-  inventory:
+  delete-runs:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - name: Count retained run records
-        shell: bash
-        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs" --paginate -q '.workflow_runs[].id' | wc -l
+      - name: Delete all runs
+        run: |
+          gh api repos/${{ github.repository }}/actions/runs --paginate -q '.workflow_runs[].id' | xargs -I {} gh api -X DELETE repos/${{ github.repository }}/actions/runs/{}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

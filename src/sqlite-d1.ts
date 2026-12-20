@@ -42,7 +42,7 @@ class NodeD1PreparedStatement implements D1PreparedStatement {
       }
       return row as T;
     } catch (err) {
-      console.error("[SQLite-D1] Query error in first() for query \" (details omitted)");
+      console.error(`[SQLite-D1] Query error in first() for query "${this.query}":`, err);
       throw err;
     }
   }
@@ -58,7 +58,7 @@ class NodeD1PreparedStatement implements D1PreparedStatement {
         meta: { changes: 0 },
       };
     } catch (err) {
-      console.error("[SQLite-D1] Query error in all() for query \" (details omitted)");
+      console.error(`[SQLite-D1] Query error in all() for query "${this.query}":`, err);
       throw err;
     }
   }
@@ -90,7 +90,7 @@ class NodeD1PreparedStatement implements D1PreparedStatement {
         },
       };
     } catch (err) {
-      console.error("[SQLite-D1] Query error in run() for query \" (details omitted)");
+      console.error(`[SQLite-D1] Query error in run() for query "${this.query}":`, err);
       throw err;
     }
   }
@@ -227,8 +227,8 @@ export function createD1Database(dbPath?: string, autoMigrate = true): D1Databas
           rawDb.prepare("INSERT OR IGNORE INTO d1_migrations (name) VALUES (?)").run(file);
         }
       }
-    } catch {
-      console.error("[SQLite-D1] Error applying migrations: (details omitted)");
+    } catch (migErr) {
+      console.error("[SQLite-D1] Error applying migrations:", migErr);
     }
   }
 

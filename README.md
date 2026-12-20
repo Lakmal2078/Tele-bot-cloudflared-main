@@ -1,8 +1,6 @@
-# FastCash LK — Operations Review
+# Fast xBet Cash — Telegram Bot
 
-TypeScript Telegram bot codebase targeting Cloudflare Workers, D1 and R2. The current repository is maintained for internal operations review, security hardening, and synthetic-data validation. The existing application capabilities documented below describe the historical codebase, not an authorized or available financial service.
-
-> **Release status: ON HOLD.** Production deployment, remote backup/restore and cashier activation are not approved. See [Brand review](docs/BRAND_REVIEW.md), [Compliance gate](docs/COMPLIANCE_GATE.md), and [Release readiness](docs/RELEASE_READINESS.md). No official affiliation is claimed.
+A production Telegram bot running on **Cloudflare Workers + TypeScript**. It provides 1xBet affiliate cash support, guided deposit and withdrawal flows, and scheduled free sports tips.
 
 > **Secrets:** Keep credentials, payment details, and affiliate values in Cloudflare Secrets or GitHub Actions secrets. Never commit real tokens, API keys, phone numbers, bank details, or webhook secrets.
 
@@ -116,11 +114,12 @@ TypeScript Telegram bot codebase targeting Cloudflare Workers, D1 and R2. The cu
 Set up a local development environment in a few minutes:
 
 ```bash
-git clone https://github.com/Lakmal2078/fastcash-lk-operations.git
-cd fastcash-lk-operations
+git clone https://github.com/Lakmal2078/Tele-bot-cloudflared-main.git
+cd Tele-bot-cloudflared-main
 npm ci
+cp .env.example .env     # then fill in placeholder values for local testing
 npm run check            # lint, typecheck, and tests
-npm run test:staging     # isolated synthetic checks; no live credentials
+npm run dev              # start the local preview server
 ```
 
 Do not commit `.env`. It is listed in `.gitignore`.
@@ -299,11 +298,16 @@ Jobs must be safe to retry. A scheduled run can execute more than once.
 
 ## Deployment and CI/CD
 
-Production deployment is currently blocked by both the GitHub Actions deployment job and the deployment script. A push or merge into `main` runs quality checks only; it is not production release approval.
+Production deployment runs through GitHub Actions:
 
-Use local synthetic validation and follow the [compliance gate](docs/COMPLIANCE_GATE.md). Live deployment or remote backup/restore requires separate documented authorization and independent review.
+```text
+pull request → review
+push to main → quality checks → migration validation → production deploy
+```
 
-For offline validation, run:
+Merging into `main` is a production deployment. Test changes on a branch first. Routine development should not run production deploy commands locally. The canonical CI command is `npm run deploy:cf:ci`.
+
+Before a release, run:
 
 ```bash
 npm ci
@@ -352,4 +356,6 @@ MIT. See [`LICENSE`](./LICENSE).
 
 ## Contact
 
-For repository maintenance, use GitHub Issues. Report security concerns through [SECURITY.md](SECURITY.md); never post credentials or customer records. This repository is not a customer support or payment channel.
+- Email: `lakmalsujith25@gmail.com`
+- Tips channel: [`@fast_xbet_official_tips`](https://t.me/fast_xbet_official_tips)
+- Bot: [`@fast_1xbetcash_bot`](https://t.me/fast_1xbetcash_bot)

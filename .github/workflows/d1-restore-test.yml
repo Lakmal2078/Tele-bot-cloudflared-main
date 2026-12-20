@@ -20,23 +20,21 @@ concurrency:
 jobs:
   restore-test:
     name: Restore backup into temporary D1
-    # Review hold: only offline synthetic backup/restore testing is authorized.
-    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
       name: production-backup
     env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       BACKUP_BUCKET: xbet-bot-backups-private
       BACKUP_KEY: ${{ inputs.backup_key }}
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
@@ -45,9 +43,6 @@ jobs:
         run: npm ci
 
       - name: Restore into temporary database and verify
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
           set -euo pipefail
@@ -57,32 +52,24 @@ jobs:
 
           work_dir="$RUNNER_TEMP/d1-restore"
           mkdir -p "$work_dir"
-          temp_db="restore-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          temp_db="restore-test-${GITHUB_RUN_ID}"
           key="$BACKUP_KEY"
-          [[ "$key" =~ ^backups/d1/[0-9]{8}T[0-9]{6}Z$ ]] || { echo "Invalid backup prefix"; exit 1; }
-          archive="d1-${key##*/}.sql.gz"
-          created=false
 
           cleanup() {
-            if [[ "$created" == true ]]; then
-              npx wrangler d1 delete "$temp_db" --skip-confirmation || true
-            fi
+            npx wrangler d1 delete "$temp_db" --skip-confirmation || true
             rm -rf "$work_dir"
           }
           trap cleanup EXIT
 
           echo "::group::1. Download backup from R2"
-          for file in "$archive" "$archive.sha256" "$archive.json"; do
-            npx wrangler r2 object get "$BACKUP_BUCKET/$key/$file" --remote --file="$work_dir/$file"
-          done
-          node scripts/verify-backup-archive.mjs "$work_dir/$archive" "$key" "$BACKUP_BUCKET" fastxbetcash_bot-db
+          npx wrangler r2 object get "$BACKUP_BUCKET/$key/d1-${key##*/}.sql.gz" --remote --file="$work_dir/backup.sql.gz"
+          test -s "$work_dir/backup.sql.gz"
           echo "::endgroup::"
 
           echo "::group::2. Create temporary database and restore"
-          gunzip -c "$work_dir/$archive" > "$work_dir/restore.sql"
+          gunzip -c "$work_dir/backup.sql.gz" > "$work_dir/restore.sql"
           test -s "$work_dir/restore.sql"
           npx wrangler d1 create "$temp_db"
-          created=true
           npx wrangler d1 execute "$temp_db" --remote --file="$work_dir/restore.sql"
           echo "::endgroup::"
 

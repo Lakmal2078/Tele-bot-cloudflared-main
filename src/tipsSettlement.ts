@@ -276,11 +276,11 @@ export async function updateTelegramMessageWithResults(
     });
     const data = (await resp.json()) as { ok: boolean; description?: string };
     if (!data.ok) {
-      console.warn("[Tips Settlement] editMessageText returned not ok: (details omitted)");
+      console.warn(`[Tips Settlement] editMessageText returned not ok: ${data.description}`);
     }
     return data.ok;
-  } catch {
-    console.error("[Tips Settlement] Failed to edit Telegram message: (details omitted)");
+  } catch (err) {
+    console.error("[Tips Settlement] Failed to edit Telegram message:", err);
     return false;
   }
 }
@@ -733,8 +733,8 @@ export async function getTipsPerformanceStats(
       : "N/A";
 
     return { total, won, lost, partial, winRate, weeklyRoi };
-  } catch {
-    console.error("[Tips Settlement] Failed to calculate performance stats: (details omitted)");
+  } catch (error) {
+    console.error("[Tips Settlement] Failed to calculate performance stats:", error);
     return empty;
   }
 }

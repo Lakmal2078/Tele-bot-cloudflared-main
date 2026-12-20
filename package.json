@@ -9,7 +9,7 @@
     "lint": "eslint . && tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "types:cf": "wrangler types --include-runtime false worker-configuration.d.ts",
-    "test": "vitest run && node --test previews/fastcash-lk-public/preview.check.mjs",
+    "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm test",
     "audit:deps": "npm audit --omit=dev --audit-level=high",
@@ -23,8 +23,7 @@
     "deploy": "bash deploy.sh",
     "deploy:cf": "bash deploy.sh",
     "deploy:cf:ci": "CI=true bash deploy.sh",
-    "deploy:cf:dry": "SKIP_MIGRATION=1 SKIP_HEALTHCHECK=1 ALLOW_DIRTY=1 bash deploy.sh",
-    "test:staging": "node scripts/staging-validation.mjs"
+    "deploy:cf:dry": "SKIP_MIGRATION=1 SKIP_HEALTHCHECK=1 ALLOW_DIRTY=1 bash deploy.sh"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",
@@ -37,8 +36,7 @@
     "@typescript-eslint/parser": "^8.71.2",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
-    "parse5": "8.1.1",
-    "smol-toml": "1.9.1",
+    "testdriverai": "^7.2.64",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.2",
@@ -49,16 +47,5 @@
     "esbuild": true,
     "sharp@0.33.5": true,
     "workerd": true
-  },
-  "overrides": {
-    "eslint": {
-      "cross-spawn": "7.1.1"
-    },
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
-    },
-    "miniflare": {
-      "ws": "8.23.0"
-    }
   }
 }

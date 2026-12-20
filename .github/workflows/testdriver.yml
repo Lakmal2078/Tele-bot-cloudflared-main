@@ -1,11 +1,44 @@
-name: External TestDriver review (paused)
-on: workflow_dispatch
-permissions:
-  contents: read
+name: TestDriver.ai Tests
+
+on:
+  # Requires an active TestDriver account; run manually so external billing outages do not block PR CI.
+  workflow_dispatch:
+
 jobs:
-  review:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    permissions:
+      id-token: write   # required to mint the OIDC token for auth
+      contents: read
+
     steps:
-      - name: External test authorization pending
-        run: echo "External tests paused pending immutable action pin, permission review and synthetic-data isolation."
+    - uses: actions/checkout@v7
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    # Authenticate to TestDriver via GitHub OIDC (no stored secret needed once the
+    # TestDriver GitHub App is authorized for your org). Falls back to a TD_API_KEY
+    # secret if you set one. Exports TD_API_KEY for the test step below.
+    - name: Authenticate to TestDriver
+      uses: testdriverai/action@canary
+      with:
+        channel: canary
+        api-key: ${{ secrets.TD_API_KEY }}
+
+    - name: Run TestDriver.ai tests
+      run: npx vitest run --config vitest.testdriver.config.js
+
+    - name: Upload test results
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-results
+        path: test-results/
+        retention-days: 30

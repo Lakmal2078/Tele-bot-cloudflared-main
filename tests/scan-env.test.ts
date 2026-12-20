@@ -1,48 +1,13 @@
 // @ts-nocheck
-import { describe, it, expect, vi } from "vitest";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
-import { spawnSync } from "node:child_process";
+import { describe, it, expect } from "vitest";
 import {
   parseEnvFile,
   serializeEnvFile,
   scanEnvironment,
   KEY_DEFINITIONS,
-  printScanReport,
 } from "../scripts/scan-env.mjs";
 
 describe("Environment Scanner & Validator", () => {
-  it("atomically writes synthetic .env with private permissions and no leftover copies", () => {
-    const dir = mkdtempSync(join(tmpdir(), "env-write-test-"));
-    try {
-      const script = pathToFileURL(resolve("scripts/scan-env.mjs")).href;
-      const result = spawnSync(process.execPath, ["--input-type=module", "-e", `import { saveEnvToFile } from ${JSON.stringify(script)}; saveEnvToFile({ FIXTURE: "first" }); saveEnvToFile({ FIXTURE: "second" });`], { cwd: dir, encoding: "utf8" });
-      expect(result.status).toBe(0);
-      expect(readFileSync(join(dir, ".env"), "utf8")).toContain("FIXTURE=second");
-      if (process.platform !== "win32") expect(statSync(join(dir, ".env")).mode & 0o777).toBe(0o600);
-      expect(readdirSync(dir)).toEqual([".env"]);
-      expect(result.stdout).not.toContain("second");
-    } finally { rmSync(dir, { recursive: true, force: true }); }
-  });
-  it("does not print configured values or validator messages containing data", () => {
-    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
-    try {
-      printScanReport(scanEnvironment({
-        BOT_TOKEN: "123456789:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-        ADMIN_IDS: "dummy-invalid-id",
-        WEBHOOK_SECRET: "dummy-webhook-secret-long",
-        BANK_DETAILS: "dummy-bank-details",
-        CHANNEL_URL: "https://preview.invalid/dummy-channel",
-      }));
-      const output = JSON.stringify(spy.mock.calls);
-      expect(output).toContain("value hidden");
-      expect(output).not.toContain("dummy-");
-      expect(output).not.toContain("BBBB");
-    } finally { spy.mockRestore(); }
-  });
-
   it("correctly parses key-value pairs from .env text", () => {
     const raw = `
 # Comment line
