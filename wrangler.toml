@@ -19,20 +19,15 @@ redact_query_string = true
   enabled = true
   head_sampling_rate = 0.05
 
-# Cloudflare Workers Static Assets.
-# public/og-image.jpg is the canonical OpenGraph image asset.
-# Assets are served before Worker code by default, so /og-image.jpg is
-# delivered directly from Cloudflare's asset layer.
 [assets]
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/bot-description-640x360.jpg"]
 
 [vars]
-CASHIER_ENABLED = "false"
+CASHIER_ENABLED = "true"
 PUBLIC_BRANDING_MODE = "neutral"
 BOT_MODE = "production"
-# Trusted public HTTPS origin used for canonical and absolute SEO URLs.
 PUBLIC_BASE_URL = "https://xbet-telegram-bot.lakmal-gamage.workers.dev"
 BOT_USERNAME = "fast_1xbetcash_bot"
 CHANNEL_URL = "https://t.me/fast_xbet_official_tips"
@@ -42,21 +37,7 @@ MAX_TRANSACTION_LKR = "500000"
 MIN_TRANSACTION_LKR = "1000"
 R2_BUCKET_NAME = "chat-media"
 USE_POLLING = "false"
-# Affiliate / payment contact values are environment-specific operational data.
-# Prefer setting them via `wrangler secret put` or per-environment [vars] rather
-# than committing live phone numbers and affiliate tags to public source.
-#EZCASH_NUMBER = ""
-#MCASH_NUMBER = ""
-#FRIMI_NUMBER = ""
-#IPAY_NUMBER = ""
-#WHATSAPP_NUMBER = ""
 
-# Automated Free Tips — Sri Lanka time (UTC+05:30)
-# 08:00 = 02:30 UTC, 12:00 = 06:30 UTC, 18:00 = 12:30 UTC.
-# Free-plan budget (supports 2 x 500-credit keys via ODDS_API_KEY + ODDS_API_KEY_2):
-#   Max 3 feeds/slot (early-stops at 2 when 3 diverse picks are found) = ~220-279/mo.
-#   /sports discovery is 0 credits; hourly settlement (:37, 95m kickoff gate) = ~150-240/mo.
-#   1 market (h2h) x 1 region (eu) = 1 credit per sport feed.
 TIPS_CHANNEL_ID = ""
 TIPS_CHANNEL_URL = "https://t.me/fast_xbet_official_tips"
 TIPS_PER_SLOT = "3"
@@ -81,7 +62,4 @@ binding = "CHAT_MEDIA"
 bucket_name = "chat-media"
 
 [triggers]
-# 02:00 UTC = R2 cleanup; 02:30/06:30/12:30 UTC = 08:00/12:00/18:00 SL free tips.
-# One combined cron entry respects the Free plan's five-trigger account limit.
-# Settlement runs every five minutes; health checks additionally run at :07/:22/:37/:52.
 crons = ["0 2 * * *", "30 2 * * *", "30 6 * * *", "30 12 * * *", "*/5,7,22,37,52 * * * *"]
