@@ -5,7 +5,7 @@ import type { MonthlyCreditSummary } from "./oddsCreditManager";
 import type { ValueAlertRecord } from "./bestOdds";
 import type { DetailedPerformanceReport } from "./tipsPerformance";
 import { renderTrendsChartSvg } from "./adminChart";
-import { BRAND_LOGO_SVG_COMPACT, BRAND_LOGO_FAVICON_DATA_URI } from "./brandLogo";
+import { ADMIN_BRAND, ADMIN_MARK, ADMIN_FAVICON } from "./adminBrand";
 
 function escapeAttribute(value: string): string {
   return value
@@ -72,43 +72,43 @@ export function renderAdminLoginPage(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Admin Login — Fast xBet Cash</title>
+  <title>Admin Login — Operations</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0C1F1A">
-  <link rel="icon" type="image/svg+xml" href="${BRAND_LOGO_FAVICON_DATA_URI}">
+  <meta name="theme-color" content="${ADMIN_BRAND.background}">
+  <link rel="icon" type="image/svg+xml" href="${ADMIN_FAVICON}">
   <style${nonceAttr}>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: #0C1F1A; color: #F4F0E6;
+      background: ${ADMIN_BRAND.background}; color: ${ADMIN_BRAND.text};
       font-family: "Noto Sans Sinhala", "Iskoola Pota", "Segoe UI", system-ui, sans-serif;
       line-height: 1.6; padding: 24px 16px; min-height: 100vh;
       display: flex; align-items: center; justify-content: center;
     }
     .login-card {
-      width: 100%; max-width: 380px; background: #132E27;
+      width: 100%; max-width: 380px; background: ${ADMIN_BRAND.panel};
       border: 1px solid rgba(244,240,230,.12); border-radius: 10px; padding: 28px;
     }
     .login-card h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
     .login-card p { color: #8FA59B; font-size: 14px; margin-bottom: 18px; }
     .auth-input {
       width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 6px;
-      border: 1px solid rgba(244,240,230,.22); background: #0C1F1A; color: #F4F0E6; font: inherit; font-size: 14px;
+      border: 1px solid rgba(244,240,230,.22); background: ${ADMIN_BRAND.background}; color: ${ADMIN_BRAND.text}; font: inherit; font-size: 14px;
     }
-    .auth-input:focus { outline: 2px solid #F5B700; outline-offset: 2px; }
+    .auth-input:focus { outline: 2px solid ${ADMIN_BRAND.accent}; outline-offset: 2px; }
     .login-card button {
       width: 100%; min-height: 44px; margin-top: 12px; border-radius: 6px; border: 0;
-      background: #F5B700; color: #1A1206; font: inherit; font-weight: 700; cursor: pointer;
+      background: ${ADMIN_BRAND.accent}; color: ${ADMIN_BRAND.background}; font: inherit; font-weight: 700; cursor: pointer;
     }
     .login-card a {
       display: inline-flex; align-items: center; justify-content: center; margin-top: 16px;
       font-size: 12px; color: #8FA59B; text-decoration: none; min-height: 44px; padding: 10px 4px;
     }
-    .login-card a:hover { color: #F5B700; }
+    .login-card a:hover { color: ${ADMIN_BRAND.accent}; }
 </style>
 </head>
 <body>
   <div class="login-card">
-    <span style="width:40px; height:40px; display:inline-flex; border-radius:10px; overflow:hidden;">${BRAND_LOGO_SVG_COMPACT}</span>
+    <span style="width:40px; height:40px; display:inline-flex; border-radius:10px; overflow:hidden;">${ADMIN_MARK}</span>
     <h1>Admin Login</h1>
     <p>Enter the admin secret to view the dashboard.</p>
     ${options.error ? `<p style="color:#f87171; font-size:13px;">${escapeAttribute(options.error)}</p>` : ""}
@@ -196,32 +196,31 @@ export function renderAdminPage(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Admin Dashboard — Fast xBet Cash</title>
-  <meta name="description" content="Operational admin panel and financial trend monitoring for Fast xBet Cash Telegram bot.">
+  <title>${ADMIN_BRAND.heading}</title>
+  <meta name="description" content="Internal operations and historical financial review.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0C1F1A">
-  <link rel="icon" type="image/svg+xml" href="${BRAND_LOGO_FAVICON_DATA_URI}">
-  <link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.ico">
-  <link rel="apple-touch-icon" sizes="192x192" href="/logo.png">
+  <meta name="theme-color" content="${ADMIN_BRAND.background}">
+  <link rel="icon" type="image/svg+xml" href="${ADMIN_FAVICON}">
   <style${nonceAttr}>
     /* ==========================================================
-       Fast xBet Cash — Admin Ledger
-       Direction: a dark pitch-green trading ledger. Gold marks
-       actions, red marks losses, numbers sit in tabular columns.
+       FastCash LK — Internal Review
+       Direction: slate and emerald; red marks exceptions,
+       numbers sit in tabular columns.
        ========================================================== */
     :root {
-      --pitch: #0C1F1A;
-      --pitch-2: #102A23;
-      --card: #132E27;
-      --card-2: #0F2620;
-      --chalk: #F4F0E6;
-      --chalk-2: #CFC9BA;
-      --faint: #8FA59B;
+      --pitch: ${ADMIN_BRAND.background};
+      --pitch-2: #101824;
+      --card: ${ADMIN_BRAND.panel};
+      --card-2: #0D1520;
+      --chalk: ${ADMIN_BRAND.text};
+      --chalk-2: #CBD5E1;
+      --faint: ${ADMIN_BRAND.muted};
       --line: rgba(244, 240, 230, 0.12);
       --line-strong: rgba(244, 240, 230, 0.22);
-      --gold: #F5B700;
-      --gold-ink: #1A1206;
-      --win: #7BD389;
+      --accent: ${ADMIN_BRAND.accent};
+      --accent-ink: ${ADMIN_BRAND.background};
+      --gold: ${ADMIN_BRAND.warning};
+      --win: #86EFAC;
       --loss: #E4572E;
       --info: #7FB7E0;
       --radius: 6px;
@@ -235,7 +234,7 @@ export function renderAdminPage(
     html { scroll-padding-top: 16px; }
     body {
       background: var(--pitch);
-      background-image: radial-gradient(1200px 500px at 85% -10%, rgba(245, 183, 0, 0.06), transparent 60%);
+      background-image: radial-gradient(1200px 500px at 85% -10%, rgba(0, 229, 160, 0.05), transparent 60%);
       color: var(--chalk);
       font-family: var(--sans);
       font-size: 15px;
@@ -243,7 +242,7 @@ export function renderAdminPage(
       padding: 28px 18px 48px;
       min-height: 100vh;
     }
-    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
@@ -265,6 +264,21 @@ export function renderAdminPage(
       color: var(--chalk);
       letter-spacing: 0;
     }
+
+    .review-status { border-left: 3px solid var(--gold); }
+    .review-status h2 { margin-bottom: 8px; }
+    .review-status p + p { margin-top: 8px; }
+    .review-status [role="status"] { color: var(--gold); font-weight: 600; }
+    #finance-review { margin: 0 0 20px; }
+    #finance-review h2 { font-size: 18px; margin-bottom: 10px; }
+    #finance-review p + p { margin-top: 8px; }
+    #finance-review .finance-balances { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin: 16px 0 12px; }
+    #finance-review .finance-balances label { display: grid; gap: 6px; min-width: 0; color: var(--chalk-2); font-size: 13px; }
+    #finance-review .finance-balances input { width: 100%; min-height: 44px; min-width: 0; padding: 8px 12px; color: var(--chalk); background: var(--pitch); border: 1px solid var(--line-strong); border-radius: var(--radius); font: inherit; color-scheme: dark; }
+    #finance-review .finance-balances input:focus-visible { outline: 2px solid var(--accent); }
+    #finance-review #coverage { color: var(--muted); }
+
+    .login-card p { overflow-wrap: anywhere; }
 
     /* ---------- Header ---------- */
     .header-bar {
@@ -326,12 +340,12 @@ export function renderAdminPage(
       transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .btn-primary {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: var(--gold-ink);
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
     }
-    .btn-primary:hover { background: #FFC927; border-color: #FFC927; }
-    .btn-secondary:hover, .btn:hover, .btn-tab:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-primary:hover { background: #73F7C9; border-color: #73F7C9; color: var(--accent-ink); }
+    .btn-secondary:hover, .btn-tab:hover { border-color: var(--accent); color: var(--accent); }
     .btn-tab.active {
       background: var(--chalk);
       border-color: var(--chalk);
@@ -473,7 +487,7 @@ export function renderAdminPage(
       font: inherit;
       font-size: 12px;
     }
-    .polling-select:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .polling-select:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
     .spinning { display: inline-block; animation: admin-spin 1s linear infinite; }
     @keyframes admin-spin { to { transform: rotate(360deg); } }
     .flash-highlight { animation: admin-flash 1.2s ease-out; }
@@ -614,7 +628,7 @@ export function renderAdminPage(
         font-size: 13px;
         text-decoration: none;
       }
-      .mobile-dashboard-nav a:focus-visible { outline: 2px solid var(--gold); }
+      .mobile-dashboard-nav a:focus-visible { outline: 2px solid var(--accent); }
       .btn, .btn-tab, .polling-select { min-height: 44px; }
     }
     /* ---------- Tablet and phone refinements ---------- */
@@ -639,9 +653,9 @@ export function renderAdminPage(
     <header class="header-bar" id="admin-header">
       <div>
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-          <span style="width:32px; height:32px; display:inline-flex; border-radius:8px; overflow:hidden; box-shadow:0 0 10px rgba(0,180,248,0.35); flex-shrink:0;">${BRAND_LOGO_SVG_COMPACT}</span>
-          <h1 style="font-size: 22px; font-weight: 800; color: #f8fafc;">Fast xBet Cash — Admin Panel</h1>
-          <span class="badge" id="sys-badge"><span class="badge-dot"></span> System Live</span>
+          <span style="width:32px; height:32px; display:inline-flex; border-radius:8px; overflow:hidden; box-shadow:0 0 10px rgba(0,229,160,0.18); flex-shrink:0;">${ADMIN_MARK}</span>
+          <h1 style="font-weight: 800; color: #f8fafc;">${ADMIN_BRAND.heading}</h1>
+          <span class="badge" id="sys-badge" style="color:var(--gold)"><span class="badge-dot" style="background:var(--gold)"></span> Internal review</span>
           <span class="badge" id="admin-bot-badge" style="background:rgba(250,204,21,0.12); color:#facc15; border-color:rgba(250,204,21,0.3); cursor:pointer;" title="Click to test Telegram Bot API ping"><span class="badge-dot" id="admin-bot-dot" style="background:#facc15;"></span> <span id="admin-bot-text">Bot: Checking...</span></span>
         </div>
         <p style="font-size: 13px; color: #94a3b8;">Financial integrity monitor, Telegram agent stats &amp; D3.js trend analytics</p>
@@ -665,6 +679,12 @@ export function renderAdminPage(
       </form>
     </div>
 
+    ${isAuthorized ? `<section class="card review-status" aria-labelledby="compliance-review-title">
+      <h2 id="compliance-review-title">Launch status: approval pending</h2>
+      <p>Internal review only. Customer-facing promotion and cashier operation must remain on hold pending documented legal, partner and payment approvals.</p>
+      <p role="status">${env.CASHIER_ENABLED?.trim().toLowerCase() === "true" ? "Warning: cashier configuration is enabled; this is not evidence of authorization. Review the configuration." : "Cashier is not enabled in the supplied configuration."}</p>
+      <p>Historical figures and commission estimates are not verified available funds.</p>
+    </section>` : ""}
     <!-- KPI Grid -->
     <div class="kpi-grid">
       <div class="kpi-card" id="kpi-users">
@@ -1637,7 +1657,7 @@ Independent support in Sinhala, English and Tamil. Service availability varies. 
         }
       })
       .catch(function(err) {
-        console.warn("[R2 Polling Warning]:", err);
+        console.warn("[R2 Polling Warning] Details omitted.");
         if (pollIntervalMs > 0) {
           setPollingUI("error");
         }

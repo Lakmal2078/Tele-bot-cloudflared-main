@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderTrendsChartSvg } from "../src/adminChart";
-import { renderAdminPage } from "../src/adminPage";
+import { renderAdminPage, renderAdminLoginPage } from "../src/adminPage";
+import { ADMIN_BRAND, ADMIN_FAVICON } from "../src/adminBrand";
 import { handleApiRequest } from "../src/apiRoutes";
 import type { DailyTrendItem, Env, SystemStats } from "../src/types";
 
@@ -115,6 +116,15 @@ describe("D3 Trends Chart Generation", () => {
 });
 
 describe("Admin Page Renderer", () => {
+  it("uses a neutral, consistent operations identity on the login page", () => {
+    const html = renderAdminLoginPage(mockEnv);
+    expect(html).toContain("Admin Login — Operations");
+    expect(html).toContain(ADMIN_BRAND.background);
+    expect(html).toContain(ADMIN_FAVICON);
+    expect(html).not.toContain("FastCash LK");
+    expect(html).not.toContain("Launch status: approval pending");
+  });
+
   it("renders complete HTML with D3 chart and KPI summary", () => {
     const req = new Request("http://localhost/admin");
     const html = renderAdminPage(
@@ -131,7 +141,9 @@ describe("Admin Page Renderer", () => {
     );
 
     expect(html).toContain("<!doctype html>");
-    expect(html).toContain("Fast xBet Cash — Admin Panel");
+    expect(html).toContain("FastCash LK — Internal Review");
+    expect(html).toContain("Launch status: approval pending");
+    expect(html).toContain("Cashier is not enabled in the supplied configuration.");
     expect(html).toContain('nonce="testnonce123"');
     expect(html).toContain("d3-trends-svg");
     expect(html).toContain("425,000"); // Approved deposit volume
@@ -141,6 +153,16 @@ describe("Admin Page Renderer", () => {
     expect(html).toContain("toggle-window-7d");
     expect(html).toContain("toggle-window-14d");
     expect(html).toContain("toggle-window-30d");
+  });
+
+  it("warns when configuration enables the cashier", () => {
+    const html = renderAdminPage(
+      { ...mockEnv, CASHIER_ENABLED: "true" },
+      new Request("http://localhost/admin"),
+      { stats: mockStats, trends: mockTrends, days: 7, metric: "volume", isAuthorized: true }
+    );
+    expect(html).toContain("Warning: cashier configuration is enabled");
+    expect(html).toContain("Launch status: approval pending");
   });
 
   it("includes responsive CSS media queries for single-column mobile layout", () => {
@@ -196,7 +218,8 @@ describe("Admin Trends & Panel Routes", () => {
     expect(res).not.toBeNull();
     expect(res?.status).toBe(200);
     const text = await res?.text();
-    expect(text).toContain("Admin Panel");
+    expect(text).toContain("FastCash LK — Internal Review");
+    expect(text).toContain("Launch status: approval pending");
     expect(text).toContain("d3-trends-svg");
   });
 

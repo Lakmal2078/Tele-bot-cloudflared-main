@@ -129,7 +129,7 @@ import {
   hasValidAdminSession,
 } from "./adminSession";
 import { getStats, getOperationsDashboard, getDailyFinancialTrends, getSupportTickets, updateSupportTicket, createScheduledChannelPost, recordAnalyticsEvent, getAttributionFunnelStats, getChannelGrowthAnalytics, saveTrackedChannelInvite, consumeRateLimitBuckets, getRateLimitBucket, recordRateLimitFailure, clearRateLimitBucket } from "./db";
-import { cleanupOldR2Logs, getLastCleanupResult } from "./logCleanup";
+import { cleanupOldR2Logs, getLastCleanupResult, isValidRetentionDays } from "./logCleanup";
 import { getObject, putObject, deleteObjects, isR2Configured } from "./storage";
 import { getR2StorageAnalytics, R2AnalyticsContinuationError } from "./r2";
 import { settlePendingTips, overrideTipSettlement, getTipsPerformanceStats } from "./tipsSettlement";
@@ -598,8 +598,8 @@ export async function handleApiRequest(
           if (method === "HEAD") return new Response(null, { status: 200, headers });
           return new Response(customObj.body, { status: 200, headers });
         }
-      } catch (err) {
-        console.warn("[Bot Description Photo] R2 lookup failed, falling back to default:", err);
+      } catch {
+        console.warn("[Bot Description Photo] R2 lookup failed, falling back to default: (details omitted)");
       }
     }
     if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
@@ -796,8 +796,8 @@ export async function handleApiRequest(
             userAgent,
           });
         }
-      } catch (err) {
-        console.error("[Analytics Beacon] Failed to persist event:", err);
+      } catch {
+        console.error("[Analytics Beacon] Failed to persist event: (details omitted)");
       }
     };
 
@@ -1048,8 +1048,8 @@ ${guideEntries}
         userAgent.slice(0, 500) || null,
         referer.slice(0, 500) || null,
         ipHash
-      ).run().catch((err) => {
-        console.warn("[Tip Click Log Error]:", err);
+      ).run().catch((_err) => {
+        console.warn("[Tip Click Log Error]: (details omitted)");
       });
 
       if (options?.executionContext) {
@@ -1118,8 +1118,8 @@ ${guideEntries}
           source: "default",
           url: `/bot-description-640x360.jpg?v=${Date.now()}`,
         });
-      } catch (err) {
-        console.error("[Admin Description Photo Reset]", err);
+      } catch {
+        console.error("[Admin Description Photo Reset] (details omitted)");
         return json({ ok: false, error: "Failed to reset description photo" }, 500);
       }
     }
@@ -1154,8 +1154,8 @@ ${guideEntries}
         sizeBytes: bytes.byteLength,
         url: `/bot-description-640x360.jpg?v=${Date.now()}`,
       });
-    } catch (err) {
-      console.error("[Admin Description Photo Upload]", err);
+    } catch {
+      console.error("[Admin Description Photo Upload] (details omitted)");
       return json({ ok: false, error: "Failed to store description photo" }, 500);
     }
   }
@@ -1175,8 +1175,8 @@ ${guideEntries}
       }
       const { fetchedScoreEvents: _evs, ...publicSummary } = summary;
       return json({ ok: true, summary: publicSummary });
-    } catch (error) {
-      console.error("[Admin Settlement Sweep]", error);
+    } catch {
+      console.error("[Admin Settlement Sweep] (details omitted)");
       return json({ ok: false, error: "Settlement sweep failed" }, 500);
     }
   }
@@ -1209,8 +1209,8 @@ ${guideEntries}
         liveScoresCount: liveScores.items.length,
         monitor,
       });
-    } catch (error) {
-      console.error("[Admin Odds Budget]", error);
+    } catch {
+      console.error("[Admin Odds Budget] (details omitted)");
       return json({ ok: false, error: "Odds budget telemetry unavailable" }, 500);
     }
   }
@@ -1245,8 +1245,8 @@ ${guideEntries}
         notice: res.notice,
         budget,
       });
-    } catch (error) {
-      console.error("[Admin Odds Refresh]", error);
+    } catch {
+      console.error("[Admin Odds Refresh] (details omitted)");
       return json({ ok: false, error: "Odds refresh failed" }, 500);
     }
   }
@@ -1272,8 +1272,8 @@ ${guideEntries}
         note: body.note, adminId, scoreHome: body.scoreHome, scoreAway: body.scoreAway,
       });
       return json({ ok: applied }, applied ? 200 : 404);
-    } catch (error) {
-      console.error("[Admin Settlement Override]", error);
+    } catch {
+      console.error("[Admin Settlement Override] (details omitted)");
       return json({ ok: false, error: "Override failed" }, 500);
     }
   }
@@ -1292,7 +1292,8 @@ ${guideEntries}
     return json({
       status: "ok",
       retentionPolicyDays: 30,
-      schedule: "Daily at 02:00 UTC",
+      schedule: "Paused pending retention-policy approval",
+      dryRun: true,
       lastCleanup: last,
     });
   }
@@ -1305,9 +1306,11 @@ ${guideEntries}
     }
     let days = 30;
     try {
-      const body = (await request.json()) as { retentionDays?: number };
-      if (body?.retentionDays && body.retentionDays > 0 && body.retentionDays <= 3650) {
-        days = Math.floor(body.retentionDays);
+      const body: unknown = await request.json();
+      if (!body || typeof body !== "object" || Array.isArray(body)) return json({ ok: false, error: "Invalid JSON body" }, 400);
+      if ("retentionDays" in body && body.retentionDays !== undefined) {
+        if (!isValidRetentionDays(body.retentionDays)) return json({ ok: false, error: "Retention days must be an integer between 30 and 3650" }, 400);
+        days = body.retentionDays;
       }
     } catch {
       return json({ ok: false, error: "Invalid JSON body" }, 400);
@@ -1315,9 +1318,9 @@ ${guideEntries}
 
     try {
       const summary = await cleanupOldR2Logs(env, days);
-      return json({ ok: true, summary });
-    } catch (err) {
-      console.error("[Cleanup API Error]:", err);
+      return json({ ok: summary.success, summary }, summary.success ? 200 : 503);
+    } catch {
+      console.error("[Cleanup API Error]: (details omitted)");
       return json({ ok: false, error: "Cleanup failed" }, 500);
     }
   }
@@ -1367,8 +1370,8 @@ ${guideEntries}
         if (result.ok && Number.isFinite(result.result)) telegramMemberCount = Number(result.result);
       }
       return json({ ok: true, analytics, telegramMemberCount, channelConfigured: Boolean(channel) });
-    } catch (error) {
-      console.error("[Channel Growth] analytics failed", error);
+    } catch {
+      console.error("[Channel Growth] analytics failed (details omitted)");
       return json({ ok: false, error: "Channel analytics unavailable" }, 503);
     }
   }
@@ -1394,8 +1397,8 @@ ${guideEntries}
       }
       await saveTrackedChannelInvite(env.DB, { chatId: channel, inviteLink: tgResult.result.invite_link, title, source, campaign });
       return json({ ok: true, inviteLink: tgResult.result.invite_link });
-    } catch (error) {
-      console.error("[Channel Growth] invite creation failed", error);
+    } catch {
+      console.error("[Channel Growth] invite creation failed (details omitted)");
       return json({ ok: false, error: "Could not create tracked invite link" }, 500);
     }
   }
@@ -1419,8 +1422,8 @@ ${guideEntries}
         getAttributionFunnelStats(env.DB).catch(() => null),
       ]);
       return json({ ok: true, r2, funnel, ...dashboard });
-    } catch (error) {
-      console.error("[Admin Dashboard] query failed", error);
+    } catch {
+      console.error("[Admin Dashboard] query failed (details omitted)");
       return json({ ok: false, error: "Dashboard data unavailable" }, 503);
     }
   }
@@ -1486,7 +1489,7 @@ ${guideEntries}
       if (error instanceof R2AnalyticsContinuationError) {
         return json({ ok: false, error: "Invalid analytics continuation" }, 400);
       }
-      console.error("[Admin R2 Analytics] query failed", error);
+      console.error("[Admin R2 Analytics] query failed (details omitted)");
       return json({ ok: false, error: "Analytics data unavailable" }, 503);
     }
   }
@@ -1527,8 +1530,8 @@ ${guideEntries}
           totalWithdrawalCount: totalWdCnt,
         },
       });
-    } catch (error) {
-      console.error("[Admin Trends] query failed", error);
+    } catch {
+      console.error("[Admin Trends] query failed (details omitted)");
       return json({ ok: false, error: "Trends data unavailable" }, 503);
     }
   }
@@ -1661,8 +1664,8 @@ ${guideEntries}
 
       if (method === "HEAD") return new Response(null, { status: 200, headers });
       return new Response(html, { status: 200, headers });
-    } catch (err) {
-      console.error("[Admin Panel] render error", err);
+    } catch {
+      console.error("[Admin Panel] render error (details omitted)");
       return json({ ok: false, error: "Admin panel error" }, 500);
     }
   }
@@ -1785,25 +1788,18 @@ ${guideEntries}
       return json({ ok: false, error: "Receipt not found in storage" }, 404);
     }
 
-    if (method === "HEAD") {
-      return new Response(null, {
-        status: 200,
-        headers: {
-          "Content-Type": obj.contentType,
-          "Content-Security-Policy": "default-src 'none'",
-          "X-Content-Type-Options": "nosniff",
-          "Cache-Control": "no-store",
-        },
-      });
+    // Stored metadata is not trusted to select an active browser document type.
+    const contentType = obj.contentType.trim().toLowerCase();
+    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(contentType)) {
+      return json({ ok: false, error: "Unsupported receipt type" }, 415);
     }
-
-    return new Response(obj.body, {
+    return new Response(method === "HEAD" ? null : obj.body, {
       status: 200,
       headers: {
-        "Content-Type": obj.contentType,
-        "Content-Security-Policy": "default-src 'none'",
-        "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "no-store",
+        ...securityHeaders(),
+        "Content-Type": contentType,
+        "Content-Security-Policy": "default-src 'none'; sandbox; frame-ancestors 'none'",
+        ...(contentType === "application/pdf" ? { "Content-Disposition": "attachment" } : {}),
       },
     });
   }

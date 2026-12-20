@@ -108,7 +108,7 @@ const env: Env = {
 
 const envErrors = validateEnv(env);
 if (envErrors.length > 0) {
-  console.warn(`[XBet Bot Server] Environment note:\n- ${envErrors.join("\n- ")}`);
+  console.warn("[XBet Bot Server] Environment note:\n- (details omitted)");
   console.warn("[XBet Bot Server] Running in preview showcase mode. Provide credentials in environment settings to enable live bot polling.");
 }
 
@@ -127,19 +127,19 @@ if (env.BOT_TOKEN && env.BOT_TOKEN.trim().length > 0) {
       bot.api
         .deleteWebhook({ drop_pending_updates: false })
         .then(() => console.log("[Bot] Cleared existing webhook; Telegram updates will be received via Long Polling."))
-        .catch((err) => console.warn("[Bot] Notice deleting webhook:", err?.message || err))
+        .catch((_err) => console.warn("[Bot] Notice deleting webhook: (details omitted)"))
         .finally(() => {
           if (!bot) return;
           bot.start({
             drop_pending_updates: false,
             onStart: (botInfo) => console.log(`[Bot] Long Polling started successfully as @${botInfo.username}`),
-          }).catch((err) => console.error("[Bot] Long Polling error:", err));
+          }).catch((_err) => console.error("[Bot] Long Polling error: (details omitted)"));
         });
     } else {
       webhookHandler = webhookCallback(bot, "http", { secretToken: env.WEBHOOK_SECRET });
     }
-  } catch (err) {
-    console.error("[Bot] Could not initialize bot with provided token:", err);
+  } catch {
+    console.error("[Bot] Could not initialize bot with provided token: (details omitted)");
   }
 } else {
   console.log("[Bot] BOT_TOKEN not configured. Live Telegram bot polling is standby; Web showcase and APIs active.");
@@ -238,7 +238,7 @@ const server = http.createServer(async (req, res) => {
       try {
         await webhookHandler(req, res);
       } catch (err) {
-        console.error("[Webhook Error]:", err);
+        console.error("[Webhook Error]: (details omitted)");
         logBotError(env, { source: "NodeWebhookServer", message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined, context: { flow: "node_http_webhook" } });
         if (!res.writableEnded) writeJson(res, { ok: true });
       }
@@ -264,8 +264,8 @@ const server = http.createServer(async (req, res) => {
 
     res.writeHead(404, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
     res.end("Not Found");
-  } catch (err) {
-    console.error("[Server Error]:", err);
+  } catch {
+    console.error("[Server Error]: (details omitted)");
     if (!res.writableEnded) {
       res.writeHead(500, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: false, error: "Internal Server Error" }));

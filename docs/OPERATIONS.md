@@ -2,7 +2,7 @@
 
 ## Deploy
 
-Production deployment is performed by GitHub Actions after quality gates. A push to `main` (including a merge) triggers the production workflow. The workflow uses `npm run deploy:cf:ci`; do not run that production deployment command as a local validation step.
+Production deployment is currently held. When explicitly enabled after approval, deployment is performed by GitHub Actions after quality gates. A push to `main` (including a merge) triggers the production workflow. The workflow uses `npm run deploy:cf:ci`; do not run that production deployment command as a local validation step.
 
 For local secret provisioning, use `npm run secrets:cf`. The script prompts without echoing entered values and can generate secure secrets. Alternatively, provision an individual value with `npx wrangler secret put SECRET_NAME`. Never place secret values in source control, command-line arguments, or issue comments.
 
@@ -22,6 +22,8 @@ npm run audit:deps
 The CI deployment workflow performs the quality gates and migration validation before deployment. Review its result and the deployment health-check result after merging; a successful merge alone is not evidence that production operations were manually verified.
 
 ## D1 backups
+
+**Review hold:** Both remote backup and restore jobs are unconditionally disabled. Manual dispatch does not create or validate a backup. The following procedures are reference only until explicit approval lifts the holds.
 
 The `.github/workflows/d1-backup.yml` workflow is a **manual-only production D1 export**. It is intentionally not scheduled: Cloudflare documents that a remote D1 export can make the database unavailable to serve queries while the export runs. Trigger it only during an approved low-traffic maintenance window.
 
@@ -46,7 +48,7 @@ The workflow does not delete older backups and no retention period is configured
 
 ### Restore drill
 
-A backup is not considered recoverable until it has been restored and validated in the isolated staging D1 database. Do not restore a production dump into the production database as a test. The staging database is currently a separate empty resource; migration/schema preparation and a controlled restore validation remain outstanding.
+A backup is not considered recoverable until it has been restored and validated in the isolated staging D1 database. Do not restore a production dump into the production database as a test. The restore workflow downloads all three export files, checks the expected source identity and SHA-256, then creates an isolated temporary database. The remote workflow is not exercised by offline unit tests. An authorized, controlled restore drill and record-count/integrity checks remain outstanding. Archive hashes detect corruption, not an attacker who can replace the entire bundle; restrict bucket writes and review access.
 
 ## Health checks
 

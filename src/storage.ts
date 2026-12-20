@@ -222,15 +222,3 @@ export async function deleteObjects(env: Env, keys: string[]): Promise<string[]>
   }
   return failed;
 }
-
-/** Build a public URL for a stored object. */
-export function buildPublicUrl(env: Env, key: string): string {
-  if (env.R2_PUBLIC_DOMAIN && env.R2_PUBLIC_DOMAIN.trim() !== "") {
-    const domain = env.R2_PUBLIC_DOMAIN.trim().replace(/\/$/, "");
-    return `${domain}/${key}`;
-  }
-  if (env.R2_ACCOUNT_ID && env.R2_BUCKET_NAME) {
-    return `https://${env.R2_BUCKET_NAME}.${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${key}`;
-  }
-  return `r2://${getBucketName(env)}/${key}`;
-}
