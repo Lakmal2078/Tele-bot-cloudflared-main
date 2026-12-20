@@ -113,7 +113,7 @@ export async function cleanupOldR2Logs(
       if (toDelete.length > 0) {
         const failedKeys = await deleteObjects(env, toDelete.map((o) => o.key));
         const failedSet = new Set(failedKeys);
-        for (const key of failedKeys) errors.push(`Failed to delete ${key}`);
+        if (failedKeys.length) errors.push(`Failed to delete ${failedKeys.length} log object(s).`);
         for (const obj of toDelete) {
           if (!failedSet.has(obj.key)) {
             totalDeleted++;
@@ -148,10 +148,10 @@ export async function cleanupOldR2Logs(
 
     lastCleanupResult = result;
     return result;
-  } catch (err: any) {
+  } catch {
     const durationMs = Date.now() - startTime;
-    const msg = err?.message || String(err);
-    console.error("[R2 Cleanup] Error executing log cleanup:", err);
+    const msg = "Log cleanup failed; details omitted.";
+    console.error("[R2 Cleanup] Error executing log cleanup: (details omitted)");
     errors.push(msg);
 
     const result: CleanupResult = {

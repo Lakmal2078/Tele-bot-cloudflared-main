@@ -1,13 +1,31 @@
 // @ts-nocheck
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   parseEnvFile,
   serializeEnvFile,
   scanEnvironment,
   KEY_DEFINITIONS,
+  printScanReport,
 } from "../scripts/scan-env.mjs";
 
 describe("Environment Scanner & Validator", () => {
+  it("does not print configured values or validator messages containing data", () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      printScanReport(scanEnvironment({
+        BOT_TOKEN: "123456789:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+        ADMIN_IDS: "dummy-invalid-id",
+        WEBHOOK_SECRET: "dummy-webhook-secret-long",
+        BANK_DETAILS: "dummy-bank-details",
+        CHANNEL_URL: "https://preview.invalid/dummy-channel",
+      }));
+      const output = JSON.stringify(spy.mock.calls);
+      expect(output).toContain("value hidden");
+      expect(output).not.toContain("dummy-");
+      expect(output).not.toContain("BBBB");
+    } finally { spy.mockRestore(); }
+  });
+
   it("correctly parses key-value pairs from .env text", () => {
     const raw = `
 # Comment line

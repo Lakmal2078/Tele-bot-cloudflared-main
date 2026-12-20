@@ -1657,7 +1657,7 @@ Independent support in Sinhala, English and Tamil. Service availability varies. 
         }
       })
       .catch(function(err) {
-        console.warn("[R2 Polling Warning]:", err);
+        console.warn("[R2 Polling Warning] Details omitted.");
         if (pollIntervalMs > 0) {
           setPollingUI("error");
         }

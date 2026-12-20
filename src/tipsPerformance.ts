@@ -234,8 +234,8 @@ async function queryWindowStats(
       roiPct,
       avgOdds,
     };
-  } catch (err) {
-    console.warn(`[TipsPerformance] Window query failed (${label}):`, err instanceof Error ? err.message : err);
+  } catch {
+    console.warn("[TipsPerformance] Window query failed ( (details omitted)");
     return emptyWindowStats(label);
   }
 }
@@ -310,8 +310,8 @@ export async function getDetailedPerformanceReport(
           roiPct: decisive > 0 ? round1((netUnits / decisive) * 100) : 0,
         };
       });
-  } catch (err) {
-    console.warn("[TipsPerformance] bySport query skipped:", err instanceof Error ? err.message : err);
+  } catch {
+    console.warn("[TipsPerformance] bySport query skipped: (details omitted)");
   }
 
   try {

@@ -51,6 +51,9 @@ done
 
 # Compliance review is blocked: reject enabled or unreviewed deployment configurations.
 node scripts/check-compliance-gate.mjs "$WRANGLER_CONFIG" "$WRANGLER_ENV" || die "Compliance configuration rejected."
+# A disabled cashier is not approval to release any public production service.
+# This hold requires an independently approved, separately reviewed change.
+die "Production release is on hold pending documented approvals; use offline validation only."
 
 # ── Required-file checks ─────────────────────────────────────────────────
 for file in package.json package-lock.json "$WRANGLER_CONFIG" src/worker.ts validate-migrations.mjs; do

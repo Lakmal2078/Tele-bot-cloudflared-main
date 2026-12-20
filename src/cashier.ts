@@ -561,8 +561,8 @@ export async function processDepositSubmission(params: ProcessDepositParams): Pr
         r2Url = backup.r2Url;
         await db.updateDepositR2Url(env.DB, depositId, backup.r2Url);
       }
-    } catch (r2Err) {
-      console.error("[Cashier] Async receipt backup failed:", r2Err);
+    } catch {
+      console.error("[Cashier] Async receipt backup failed: (details omitted)");
     }
   }
 

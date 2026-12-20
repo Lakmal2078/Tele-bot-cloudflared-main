@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
+import { Writable } from "node:stream";
 import crypto from "node:crypto";
 
 const ENV_FILE = path.resolve(process.cwd(), ".env");
@@ -488,17 +489,12 @@ export function printScanReport(scanResults) {
     }
 
     if (item.status === "ok") {
-      const displayVal =
-        item.key.includes("TOKEN") || item.key.includes("SECRET") || item.key.includes("KEY")
-          ? item.val.length > 8
-            ? `${item.val.slice(0, 4)}...${item.val.slice(-4)}`
-            : "••••••••"
-          : item.val;
+      const displayVal = "[configured; value hidden]";
       console.log(`  ${c.green}✅ ${item.key.padEnd(22)}${c.reset} : ${c.dim}${displayVal}${c.reset}`);
     } else if (item.status === "missing_mandatory") {
-      console.log(`  ${c.red}❌ ${item.key.padEnd(22)}${c.reset} : ${c.red}${c.bold}MISSING (MANDATORY)${c.reset} - ${item.message}`);
+      console.log(`  ${c.red}❌ ${item.key.padEnd(22)}${c.reset} : ${c.red}${c.bold}MISSING (MANDATORY)${c.reset}`);
     } else if (item.status === "format_error") {
-      console.log(`  ${c.yellow}⚠️  ${item.key.padEnd(22)}${c.reset} : ${c.yellow}${c.bold}FORMAT ISSUE${c.reset} - ${item.message}`);
+      console.log(`  ${c.yellow}⚠️  ${item.key.padEnd(22)}${c.reset} : ${c.yellow}${c.bold}FORMAT ISSUE${c.reset}`);
     } else {
       console.log(`  ${c.dim}⚪ ${item.key.padEnd(22)} : [Not configured (optional)]${c.reset}`);
     }
@@ -522,7 +518,9 @@ export function printScanReport(scanResults) {
  */
 function askQuestion(rl, query) {
   return new Promise((resolve) => {
-    rl.question(query, (answer) => {
+    process.stdout.write(query);
+    rl.question("", (answer) => {
+      process.stdout.write("\n");
       resolve(answer.trim());
     });
   });
@@ -532,9 +530,13 @@ function askQuestion(rl, query) {
  * Interactive prompt loop to fill in missing or invalid variables
  */
 export async function promptToFillMissing(env, scanResults) {
+  if (!process.stdin.isTTY) throw new Error("Interactive setup requires a private terminal.");
+  // Write prompts separately and suppress terminal echo for all entered values.
+  const silentOutput = new Writable({ write(_chunk, _encoding, callback) { callback(); } });
   const rl = readline.createInterface({
     input: process.stdin,
-    output: process.stdout,
+    output: silentOutput,
+    terminal: true,
   });
 
   console.log(`${c.bold}${c.magenta}────────────────────────────────────────────────────────────────${c.reset}`);
@@ -589,13 +591,13 @@ export async function promptToFillMissing(env, scanResults) {
     let suggested = "";
     if (typeof def.defaultGenerator === "function") {
       suggested = def.defaultGenerator();
-      console.log(`   ${c.cyan}Generated default:${c.reset} ${suggested}`);
+      console.log(`   ${c.cyan}Generated default available (hidden).${c.reset}`);
     } else if (def.defaultVal) {
       suggested = def.defaultVal;
-      console.log(`   ${c.cyan}Default value:${c.reset} ${suggested}`);
+      console.log(`   ${c.cyan}Default value available (hidden).${c.reset}`);
     } else if (env[def.key]) {
       suggested = env[def.key];
-      console.log(`   ${c.cyan}Current value:${c.reset} ${suggested}`);
+      console.log(`   ${c.cyan}Current value available (hidden).${c.reset}`);
     }
 
     let accepted = false;
@@ -615,14 +617,14 @@ export async function promptToFillMissing(env, scanResults) {
       if (def.validate) {
         const error = def.validate(finalVal, updatedEnv);
         if (error) {
-          console.log(`   ${c.red}⚠️  ${error}. Please try again.${c.reset}`);
+          console.log(`   ${c.red}⚠️  Invalid value. Please try again.${c.reset}`);
           continue;
         }
       }
 
       if (finalVal) {
         updatedEnv[def.key] = finalVal;
-        console.log(`   ${c.green}✓ ${def.key} set to: ${finalVal.length > 25 ? finalVal.slice(0, 10) + "..." : finalVal}${c.reset}`);
+        console.log(`   ${c.green}✓ ${def.key} configured (hidden)${c.reset}`);
       } else if (!def.mandatory) {
         console.log(`   ${c.dim}Skipped.${c.reset}`);
       }
@@ -638,24 +640,17 @@ export async function promptToFillMissing(env, scanResults) {
   return updatedEnv;
 }
 
-/**
- * Backup and write new .env file
- */
+/** Atomically save without creating extra credential copies; owner-only permissions. */
 export function saveEnvToFile(env) {
   const content = serializeEnvFile(env);
-
-  if (fs.existsSync(ENV_FILE)) {
-    const backupPath = `${ENV_FILE}.backup`;
-    try {
-      fs.copyFileSync(ENV_FILE, backupPath);
-      console.log(`\n${c.dim}📦 Created backup at ${backupPath}${c.reset}`);
-    } catch {
-      // ignore backup error
-    }
+  const temporary = ENV_FILE + ".tmp-" + crypto.randomBytes(12).toString("hex");
+  try {
+    fs.writeFileSync(temporary, content, { encoding: "utf8", mode: 0o600, flag: "wx" });
+    fs.renameSync(temporary, ENV_FILE);
+    console.log(`${c.bold}${c.green}💾 Saved environment variables (values hidden).${c.reset}`);
+  } finally {
+    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
   }
-
-  fs.writeFileSync(ENV_FILE, content, "utf8");
-  console.log(`${c.bold}${c.green}💾 Saved updated environment variables to .env successfully!${c.reset}\n`);
 }
 
 /**
@@ -678,7 +673,7 @@ export async function main() {
   let env = parseEnvFile(rawContent);
 
   // If --generate-secrets flag is given, auto-fill any missing secrets
-  if (isAutoGenerate) {
+  if (isAutoGenerate && !isCheckMode) {
     if (!env.WEBHOOK_SECRET || env.WEBHOOK_SECRET.length < 16) {
       env.WEBHOOK_SECRET = crypto.randomBytes(16).toString("hex");
       console.log(`${c.green}✓ Generated secure WEBHOOK_SECRET${c.reset}`);
@@ -719,8 +714,8 @@ export async function main() {
 
 // Auto-run if executed directly
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch((err) => {
-    console.error("Fatal error during scan:", err);
+  main().catch(() => {
+    console.error("Fatal error during environment scan; details omitted.");
     process.exit(1);
   });
 }
