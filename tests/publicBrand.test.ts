@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderLandingPage } from "../src/landingPage";
 import { createBot } from "../src/bot";
+import { BotError } from "grammy";
 import { neutralBotReply, neutralBrandingEnabled, neutralCommands, neutralLandingHeaders, renderNeutralLanding } from "../src/publicBrand";
 import type { Env } from "../src/types";
 import { createMockD1 } from "./helpers/mockD1";
@@ -93,4 +94,44 @@ describe("integrated neutral customer brand", () => {
     expect(JSON.stringify(api.mock.calls[0][2])).toContain("FastCash LK");
     expect(JSON.stringify(api.mock.calls[0][2])).not.toContain("1XBet");
   });
+  it.each(["/status", "/privacy"])("supports advertised admin command %s in neutral mode", async (text) => {
+    const bot = createBot(env);
+    bot.botInfo = { id: 1, first_name: "Synthetic", username: "synthetic_bot", is_bot: true } as typeof bot.botInfo;
+    const api = vi.fn(async (_prev, _method, _payload) => ({ ok: true, result: true }) as any);
+    bot.api.config.use(api);
+    await bot.handleUpdate({ update_id: 124, message: {
+      message_id: 2, date: 1, chat: { id: 123456789, type: "private", first_name: "Synthetic" },
+      from: { id: 123456789, first_name: "Synthetic", is_bot: false, language_code: "en" },
+      text, entities: [{ type: "bot_command", offset: 0, length: text.length }],
+    } });
+    const sent = JSON.stringify(api.mock.calls);
+    expect(sent).toContain(text === "/status" ? "Please do not send money" : "Do not share");
+    expect(sent).toContain("fc:en:status");
+    expect(sent).not.toContain("1XBet");
+  });
+
+  it("keeps recovery after a synthetic send error neutral", async () => {
+    const bot = createBot(env);
+    bot.botInfo = { id: 1, first_name: "Synthetic", username: "synthetic_bot", is_bot: true } as typeof bot.botInfo;
+    const api = vi.fn(async (_prev, _method, _payload) => ({ ok: true, result: true }) as any);
+    api.mockRejectedValueOnce(new Error("synthetic failure"));
+    bot.api.config.use(api);
+    const update = { update_id: 125, message: {
+      message_id: 3, date: 1, chat: { id: 456, type: "private" as const, first_name: "Synthetic" },
+      from: { id: 456, first_name: "Synthetic", is_bot: false, language_code: "en" },
+      text: "/start", entities: [{ type: "bot_command" as const, offset: 0, length: 6 }],
+    } };
+    try {
+      await bot.handleUpdate(update);
+      throw new Error("expected synthetic bot error");
+    } catch (err) {
+      if (!(err instanceof BotError)) throw err;
+      await bot.errorHandler(err);
+    }
+    const recovery = JSON.stringify(api.mock.calls.at(-1));
+    expect(recovery).toContain("fc:en:status");
+    expect(recovery).not.toContain("1XBet");
+    expect(recovery).not.toContain('"callback_data":"deposit"');
+  });
+
 });
