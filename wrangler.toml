@@ -27,7 +27,7 @@ run_worker_first = ["/bot-description-640x360.jpg"]
 
 [vars]
 BOT_MODE = "production"
-CASHIER_ENABLED = "false"
+CASHIER_ENABLED = "true"
 # Trusted public HTTPS origin used for canonical and absolute SEO URLs.
 PUBLIC_BASE_URL = "https://xbet-telegram-bot.lakmal-gamage.workers.dev"
 BOT_USERNAME = "fast_1xbetcash_bot"
