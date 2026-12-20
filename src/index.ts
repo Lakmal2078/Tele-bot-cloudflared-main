@@ -8,6 +8,7 @@ import { logBotError } from "./logger";
 import { validateEnv } from "./config";
 import { landingPageSecurityHeaders } from "./security";
 import { renderLandingPage } from "./landingPage";
+import { neutralBrandingEnabled, neutralLandingHeaders } from "./publicBrand";
 import { handleApiRequest } from "./apiRoutes";
 import { getPublicStatus } from "./publicStatus";
 import type { Env } from "./types";
@@ -68,6 +69,7 @@ const env: Env = {
   DB: db,
   ASSETS: localAssetsFetcher,
   BOT_TOKEN: process.env.BOT_TOKEN || "",
+  PUBLIC_BRANDING_MODE: process.env.PUBLIC_BRANDING_MODE,
   ADMIN_IDS: process.env.ADMIN_IDS || "",
   ADMIN_CHANNEL_ID: (process.env.ADMIN_CHANNEL_ID || "").replace(/^id:\s*/i, "").trim(),
   WEBHOOK_SECRET: process.env.WEBHOOK_SECRET || "",
@@ -247,16 +249,19 @@ const server = http.createServer(async (req, res) => {
 
     // 3. HTML landing page with CSP cryptographic nonce (root only).
     if (method === "GET" || method === "HEAD") {
-      if (url.pathname !== "/") {
+      if (url.pathname !== "/" && !(neutralBrandingEnabled(env) && /^\/(si|en|ta)\/?$/.test(url.pathname))) {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
         res.end(method === "HEAD" ? undefined : "Not Found");
         return;
       }
       const nonce = crypto.randomUUID().replace(/-/g, "");
       const html = renderLandingPage(env, webReq, nonce);
-      const headers = landingPageSecurityHeaders(nonce, { isHttps: webReq.url.startsWith("https://") });
-      delete headers["X-Frame-Options"];
-      headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/;\s*frame-ancestors\s+'none'/, "");
+      const neutral = neutralBrandingEnabled(env);
+      const headers = neutral ? neutralLandingHeaders(nonce) : landingPageSecurityHeaders(nonce, { isHttps: webReq.url.startsWith("https://") });
+      if (!neutral) {
+        delete headers["X-Frame-Options"];
+        headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/;\s*frame-ancestors\s+'none'/, "");
+      }
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", ...headers });
       if (method === "HEAD") res.end(); else res.end(html);
       return;

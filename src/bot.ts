@@ -14,6 +14,7 @@ import { getLiveScoresOnDemand, type LiveScoreRecord } from "./liveScores";
 import { refreshBestOddsOnDemand, type BestOddsSnapshot } from "./bestOdds";
 import { getDetailedPerformanceReport } from "./tipsPerformance";
 import * as cashier from "./cashier";
+import { neutralBrandingEnabled, neutralBotReply } from "./publicBrand";
 
 export const executionContextStorage = new AsyncLocalStorage<{
   waitUntil?: (promise: Promise<unknown>) => void;
@@ -326,6 +327,25 @@ export function createBot(env: Env) {
       }
     };
     await next();
+  });
+
+  // Neutral customer mode: informational responses only, after existing rate limiting.
+  // Enforce this before the legacy customer handlers, including stale inline buttons.
+  bot.use(async (ctx, next) => {
+    if (!neutralBrandingEnabled(ctx.env)) return next();
+    // Administrators retain legacy tools, but the advertised information commands
+    // and their neutral inline buttons must also work for administrators.
+    const isAdmin = Boolean(ctx.from && adminIds.has(ctx.from.id));
+    const neutralAdminAction = ctx.hasCommand(["status", "privacy"])
+      || /^fc:(si|en|ta):(menu|status|privacy|support)$/.test(ctx.callbackQuery?.data || "");
+    if (isAdmin && !neutralAdminAction) return next();
+    if (ctx.chat?.type !== "private" || !ctx.from) {
+      if (ctx.callbackQuery) await ctx.answerCallbackQuery();
+      return;
+    }
+    const reply = neutralBotReply(ctx.from.language_code, ctx.callbackQuery?.data, ctx.message?.text);
+    if (ctx.callbackQuery) await ctx.answerCallbackQuery();
+    await ctx.reply(reply.text, { reply_markup: reply.keyboard });
   });
 
   // The cashier is fail-closed unless it is explicitly enabled in runtime config.
@@ -3527,6 +3547,15 @@ export function createBot(env: Env) {
     try {
       const userId = ctx.from?.id;
       if (userId && ctx.chat?.id) {
+        // The fallback must never leak legacy payment or registration buttons to
+        // a neutral customer, including errors before the context was attached.
+        if (neutralBrandingEnabled(executionContextStorage.getStore()?.env ?? ctx.env ?? env) && !adminIds.has(userId)) {
+          if (ctx.chat.type === "private") {
+            const reply = neutralBotReply(ctx.from?.language_code);
+            await ctx.reply(reply.text, { reply_markup: reply.keyboard });
+          }
+          return;
+        }
         let lang: Language = "si";
         try {
           lang = await getUserLang(env.DB, userId);

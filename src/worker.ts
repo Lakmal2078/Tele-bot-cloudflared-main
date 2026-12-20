@@ -11,6 +11,7 @@ import { landingPageSecurityHeaders, securityHeaders, webhookRequestAllowed } fr
 import { renderLandingPage, trustedPublicBaseUrl } from "./landingPage";
 import { handleApiRequest, json } from "./apiRoutes";
 import { getPublicStatus } from "./publicStatus";
+import { neutralBrandingEnabled, neutralCommands, neutralLandingHeaders } from "./publicBrand";
 import { buildSeoGuideSitemapEntries, renderSeoContentPage, resolveSeoGuidePath } from "./seoContentPages";
 import { cleanupExpiredRateLimitBuckets } from "./db";
 import { logEvent, requestId, withRequestId } from "./observability";
@@ -62,7 +63,15 @@ const tamilCommands = [
   { command: "help", description: "உதவி மற்றும் Support திறக்கவும்" }, { command: "cancel", description: "தற்போதைய செயல்முறையை ரத்து செய்யவும்" },
 ];
 
-async function registerBotCommands(bot: ReturnType<typeof createBot>): Promise<void> {
+async function registerBotCommands(bot: ReturnType<typeof createBot>, env: Env): Promise<void> {
+  if (neutralBrandingEnabled(env)) {
+    await Promise.all([
+      bot.api.setMyCommands(neutralCommands("en")),
+      bot.api.setMyCommands(neutralCommands("si"), { language_code: "si" }),
+      bot.api.setMyCommands(neutralCommands("ta"), { language_code: "ta" }),
+    ]);
+    return;
+  }
   await Promise.all([
     bot.api.setMyCommands(publicCommands),
     bot.api.setMyCommands(sinhalaCommands, { language_code: "si" }),
@@ -296,12 +305,15 @@ ${guideEntries}
           return finish(new Response("Service configuration error", { status: 503, headers: securityHeaders() }));
         }
         const nonce = crypto.randomUUID().replace(/-/g, "");
-        const html = renderLandingPage(env, request, nonce).replace(
+        const landingHtml = renderLandingPage(env, request, nonce);
+        const html = neutralBrandingEnabled(env) ? landingHtml : landingHtml.replace(
           "</body>",
           publicTipsClientScript(nonce) + "</body>"
         );
-        return finish(new Response(html, {
-          headers: { "Content-Type": "text/html; charset=utf-8", ...landingPageSecurityHeaders(nonce, { isHttps: new URL(request.url).protocol === "https:" }) },
+        return finish(new Response(method === "HEAD" ? null : html, {
+          headers: { "Content-Type": "text/html; charset=utf-8", ...(neutralBrandingEnabled(env)
+            ? neutralLandingHeaders(nonce)
+            : landingPageSecurityHeaders(nonce, { isHttps: new URL(request.url).protocol === "https:" })) },
         }));
       }
 
@@ -324,7 +336,7 @@ ${guideEntries}
         botInstance = createBot(env);
         cachedToken = env.BOT_TOKEN;
         webhookHandler = webhookCallback(botInstance, "cloudflare-mod", { timeoutMilliseconds: 25000 }) as (request: Request) => Promise<Response>;
-        const commandRegistration = registerBotCommands(botInstance).catch((_err) => { console.error("[Telegram Commands] Registration failed: (details omitted)"); });
+        const commandRegistration = registerBotCommands(botInstance, env).catch((_err) => { console.error("[Telegram Commands] Registration failed: (details omitted)"); });
         if (ctx?.waitUntil) ctx.waitUntil(commandRegistration);
       }
 

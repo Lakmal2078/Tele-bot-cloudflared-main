@@ -9,7 +9,7 @@
     "lint": "eslint . && tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "types:cf": "wrangler types --include-runtime false worker-configuration.d.ts",
-    "test": "vitest run",
+    "test": "vitest run && node --test previews/fastcash-lk-public/preview.check.mjs",
     "test:watch": "vitest",
     "check": "npm run lint && npm test",
     "audit:deps": "npm audit --omit=dev --audit-level=high",
