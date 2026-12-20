@@ -32,7 +32,7 @@ export function financePanel(review: Review | undefined, nonceAttr: string) {
     <p><strong>Estimated commission ${money(review.estimate)}</strong> · Unverified. Exclude from available funds until paid. Compare with the monthly statement.</p>
     <p>All open requests · Deposits ${money(review.deposits.pending)} · Withdrawals ${money(review.withdrawals.pending)}</p>
     <p>Snapshot at page load. Reload to refresh. Enter verified balances in LKR below. Values stay on this page.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:12px">
+    <div class="finance-balances">
       <label>Agent balance <input id="agent-funds" type="number" min="0" step="0.01" autocomplete="off"></label>
       <label>Available bank funds <input id="bank-funds" type="number" min="0" step="0.01" autocomplete="off"></label>
     </div>

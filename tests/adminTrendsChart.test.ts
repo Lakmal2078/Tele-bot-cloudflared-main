@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderTrendsChartSvg } from "../src/adminChart";
-import { renderAdminPage } from "../src/adminPage";
+import { renderAdminPage, renderAdminLoginPage } from "../src/adminPage";
+import { ADMIN_BRAND, ADMIN_FAVICON } from "../src/adminBrand";
 import { handleApiRequest } from "../src/apiRoutes";
 import type { DailyTrendItem, Env, SystemStats } from "../src/types";
 
@@ -115,6 +116,15 @@ describe("D3 Trends Chart Generation", () => {
 });
 
 describe("Admin Page Renderer", () => {
+  it("uses a neutral, consistent operations identity on the login page", () => {
+    const html = renderAdminLoginPage(mockEnv);
+    expect(html).toContain("Admin Login — Operations");
+    expect(html).toContain(ADMIN_BRAND.background);
+    expect(html).toContain(ADMIN_FAVICON);
+    expect(html).not.toContain("FastCash LK");
+    expect(html).not.toContain("Launch status: approval pending");
+  });
+
   it("renders complete HTML with D3 chart and KPI summary", () => {
     const req = new Request("http://localhost/admin");
     const html = renderAdminPage(
