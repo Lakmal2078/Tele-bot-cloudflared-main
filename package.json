@@ -23,7 +23,8 @@
     "deploy": "bash deploy.sh",
     "deploy:cf": "bash deploy.sh",
     "deploy:cf:ci": "CI=true bash deploy.sh",
-    "deploy:cf:dry": "SKIP_MIGRATION=1 SKIP_HEALTHCHECK=1 ALLOW_DIRTY=1 bash deploy.sh"
+    "deploy:cf:dry": "SKIP_MIGRATION=1 SKIP_HEALTHCHECK=1 ALLOW_DIRTY=1 bash deploy.sh",
+    "test:staging": "node scripts/staging-validation.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",
