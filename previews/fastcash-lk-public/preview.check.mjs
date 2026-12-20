@@ -17,8 +17,12 @@ for(const [page,html] of [["website.html",websiteHtml],["telegram.html",telegram
   assert.ok(html.includes("connect-src 'none'"));
   assert.ok(html.includes("form-action 'none'"));
   assert.ok(html.includes("noindex,nofollow"));
-  for(const [type,pattern] of [["style",/<style>([\s\S]*?)<\/style>/],["script",/<script>([\s\S]*?)<\/script>/]]){
-    const content=html.match(pattern)?.[1];
+  // Exact generated fixture markers, not a general HTML filter or sanitizer.
+  for(const [type,open,close] of [["style","<style>","</style>"],["script","<script>","</script>"]]){
+    const start=html.indexOf(open);
+    const end=html.indexOf(close,start+open.length);
+    assert.ok(start>=0 && end>start+open.length);
+    const content=html.slice(start+open.length,end);
     assert.ok(content);
     const h=createHash("sha256").update(content).digest("base64");
     assert.ok(html.includes(type+"-src 'sha256-"+h+"'"));

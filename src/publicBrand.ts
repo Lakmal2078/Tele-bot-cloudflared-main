@@ -83,8 +83,10 @@ export function neutralBotReply(userLang?: string, callback?: string, message?: 
   const c = localeCopy(lang);
   // Split the first command token and validate a bounded optional bot mention.
   const token = message?.trimStart().slice(0, 128).split(/\s/, 1)[0] ?? "";
-  const [rawCommand, mention, ...extra] = token.toLowerCase().split("@");
-  const command = !extra.length && (mention === undefined || /^[a-z0-9_]{1,32}$/.test(mention))
+  const parts = token.toLowerCase().split("@");
+  const rawCommand = parts.shift() ?? "";
+  const mention = parts.shift();
+  const command = !parts.length && (mention === undefined || /^[a-z0-9_]{1,32}$/.test(mention))
     && ["/start", "/menu", "/status", "/privacy", "/support", "/language", "/help"].includes(rawCommand)
     ? rawCommand.slice(1) : undefined;
   const key = action?.[2] ?? command;
