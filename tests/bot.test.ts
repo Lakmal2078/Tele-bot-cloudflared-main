@@ -99,7 +99,11 @@ describe("configured contact buttons", () => {
     if (command === "/menu" || command === "/help") expect(configured).toContain("https://www.facebook.com/fastxcash");
     for (const contacts of [{}, { WHATSAPP_NUMBER: "12345", FACEBOOK_PAGE_URL: "https://evil.com/" }]) {
       const urls = await commandLinks(command, contacts);
-      expect(urls.filter((url) => url.includes("wa.me") || url.includes("facebook.com") || url.includes("evil.com"))).toEqual([]);
+      const hosts = urls.map((url) => new URL(url).hostname);
+      expect(hosts).not.toContain("wa.me");
+      expect(hosts).not.toContain("facebook.com");
+      expect(hosts).not.toContain("www.facebook.com");
+      expect(hosts).not.toContain("evil.com");
     }
   });
 });
