@@ -1,6 +1,6 @@
 # FastCash LK — offline public branding review
 
-**Internal design fixture only. Not a public service or deployment.** The standalone HTML files are outside `public/`, so the Worker does not serve them. No production routes, bot handlers, bindings, or credentials have been changed.
+**Internal design fixture only. Not a public service or deployment.** The standalone HTML files are outside `public/`, so the Worker does not serve them. The standalone fixtures do not invoke production routes, bot handlers, bindings, or credentials.
 
 - Open `website.html` locally for service-status website design.
 - Open `telegram.html` locally for a **simulated**, visually distinct bot conversation; no messages are sent to Telegram.
@@ -11,7 +11,7 @@
 
 Regenerate: `node previews/fastcash-lk-public/build.mjs`
 
-Validate: `node --test previews/fastcash-lk-public/preview.test.mjs`
+Validate: `node --test previews/fastcash-lk-public/preview.check.mjs`
 
 Never publish or deploy these previews automatically. Production hold remains in force.
 

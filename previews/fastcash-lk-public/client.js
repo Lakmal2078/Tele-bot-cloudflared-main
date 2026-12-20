@@ -2,6 +2,10 @@
 (() => {
 const table = window.PREVIEW_COPY;
 const supported = ["si", "en", "ta"];
+function translation(lang, key) {
+  const locale = lang === "en" ? table.en : lang === "ta" ? table.ta : table.si;
+  return Object.hasOwn(locale, key) && typeof locale[key] === "string" ? locale[key] : "";
+}
 let current = new URLSearchParams(location.search).get("lang");
 if (!supported.includes(current)) current = "si";
 const transcript = document.querySelector("#conversation");
@@ -13,7 +17,7 @@ function renderChat() {
   for (const m of messages) {
     const el = document.createElement("div");
     el.className = "bubble"+(m.kind==="user"?" user":"");
-    el.textContent = table[current][m.key];
+    el.textContent = translation(current, m.key);
     transcript.append(el);
   }
   transcript.scrollTop = transcript.scrollHeight;
@@ -21,12 +25,14 @@ function renderChat() {
 function setLanguage(lang) {
   if (!supported.includes(lang)) return;
   current = lang;
-  const t = table[lang];
-  document.documentElement.lang = t.lang;
-  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t[el.dataset.i18n];
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = translation(lang, el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-lang]")) el.setAttribute("aria-pressed", String(el.dataset.lang === lang));
-  for (const el of document.querySelectorAll("a[data-page]")) el.href = el.dataset.page + "?lang=" + lang;
-  document.title = "FastCash LK — " + t[document.body.dataset.page === "bot"?"botTitle":"website"];
+  for (const el of document.querySelectorAll("a[data-page]")) {
+    if (el.dataset.page === "website.html") el.href = "website.html?lang=" + lang;
+    else if (el.dataset.page === "telegram.html") el.href = "telegram.html?lang=" + lang;
+  }
+  document.title = "FastCash LK — " + translation(lang, document.body.dataset.page === "bot" ? "botTitle" : "website");
   renderChat();
 }
 for (const btn of document.querySelectorAll("[data-lang]")) btn.addEventListener("click",()=>setLanguage(btn.dataset.lang));

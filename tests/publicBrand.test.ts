@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderLandingPage } from "../src/landingPage";
 import { createBot } from "../src/bot";
-import { neutralBotReply, neutralBrandingEnabled, neutralCommands } from "../src/publicBrand";
+import { neutralBotReply, neutralBrandingEnabled, neutralCommands, neutralLandingHeaders, renderNeutralLanding } from "../src/publicBrand";
 import type { Env } from "../src/types";
 import { createMockD1 } from "./helpers/mockD1";
 
@@ -62,6 +62,18 @@ describe("integrated neutral customer brand", () => {
     expect(callbacks.every(button => "callback_data" in button && button.callback_data.startsWith("fc:"))).toBe(true);
     expect(neutralBotReply("en", "deposit").text).toContain("paused");
     expect(neutralBotReply("en", undefined, "/deposit").text).toContain("paused");
+  });
+
+  it("rejects malformed callbacks, unrecognized commands and unsafe CSP nonce values", () => {
+    expect(neutralBotReply("en", "fc:__proto__:status").text).toContain("paused");
+    expect(neutralBotReply("en", undefined, "/status@synthetic_bot").text).toContain("Please do not send money");
+    expect(neutralBotReply("en", undefined, "/status@a@b").text).toContain("paused");
+    expect(neutralBotReply("en", undefined, "/status@" + "a".repeat(2000)).text).toContain("paused");
+    expect(() => neutralLandingHeaders("bad'; script-src *")).toThrow("Invalid CSP nonce");
+    const markup = renderNeutralLanding(new Request("https://example.test/?lang=__proto__"), '"><script>');
+    expect(markup).toContain('<html lang="si">');
+    expect(markup).not.toContain("<script>");
+    expect(markup).toContain("&quot;&gt;&lt;script&gt;");
   });
 
   it("routes a synthetic /start through the actual grammY bot without external API calls", async () => {
