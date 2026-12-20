@@ -37,4 +37,11 @@ describe("release review guards", () => {
     }
   });
 
+  it("keeps the retired external browser integration out of the install graph", () => {
+    const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+    const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+    expect(manifest.devDependencies).not.toHaveProperty("testdriverai");
+    expect(Object.keys(lock.packages).some((name) => name.endsWith("/testdriverai"))).toBe(false);
+  });
+
 });

@@ -36,7 +36,6 @@
     "@typescript-eslint/parser": "^8.71.2",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
-    "testdriverai": "^7.2.64",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.2",
@@ -47,5 +46,16 @@
     "esbuild": true,
     "sharp@0.33.5": true,
     "workerd": true
+  },
+  "overrides": {
+    "eslint": {
+      "cross-spawn": "7.1.1"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.10"
+    },
+    "miniflare": {
+      "ws": "8.23.0"
+    }
   }
 }
