@@ -21,6 +21,12 @@ npm run audit:deps
 
 The CI deployment workflow performs the quality gates and migration validation before deployment. Review its result and the deployment health-check result after merging; a successful merge alone is not evidence that production operations were manually verified.
 
+## Contact-channel post-deploy verification
+
+- Open the bot's `/start`, `/menu`, `/help` and `/ticket` commands; verify the configured WhatsApp contact is reachable and Facebook is available in the menu and help.
+- Open `/`, `/en/` and `/ta/` on mobile and desktop; verify the WhatsApp and Facebook links open the intended business contact and stable page.
+- Confirm the cashier remains disabled and no payment destinations have changed.
+
 ## D1 backups
 
 The `.github/workflows/d1-backup.yml` workflow is a **manual-only production D1 export**. It is intentionally not scheduled: Cloudflare documents that a remote D1 export can make the database unavailable to serve queries while the export runs. Trigger it only during an approved low-traffic maintenance window.

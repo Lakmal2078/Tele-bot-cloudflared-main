@@ -1,6 +1,8 @@
 import type { Env } from "./types";
 import { trustedPublicBaseUrl } from "./landingPage";
 import { getTransactionLimits } from "./utils";
+import { getContactConfig } from "./config";
+import { contactLinkStyles, renderContactLinks } from "./contactLinks";
 
 export const SEO_GUIDE_SLUGS = ["deposit-guide", "withdrawal-guide", "free-sports-tips"] as const;
 export type SeoGuideSlug = (typeof SEO_GUIDE_SLUGS)[number];
@@ -16,8 +18,8 @@ type Guide = {
 const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
   en: {
     "deposit-guide": {
-      title: "Sri Lanka Deposit Guide | Fast xBet Cash Telegram Help",
-      description: "Learn how to submit a deposit request through the Fast xBet Cash Telegram bot in Sri Lanka. Check payment details, limits and receipt steps. 18+ only.",
+      title: "Sri Lanka Deposit Guide | Fast X Cash Telegram Help",
+      description: "Learn how to submit a deposit request through the Fast X Cash Telegram bot in Sri Lanka. Check payment details, limits and receipt steps. 18+ only.",
       h1: "How to Submit a Deposit Request",
       intro: "This guide explains the deposit-assistance workflow available through our Telegram bot. Payment methods and cashier instructions can change, so always follow the current details shown inside the official bot before transferring money.",
       sections: [
@@ -28,7 +30,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
           "Only continue if the payment method you intend to use is currently shown as available."
         ]},
         { heading: "Deposit request: step by step", list: "steps", body: [
-          "Open the Fast xBet Cash Telegram bot and choose Deposit from its main menu.",
+          "Open the Fast X Cash Telegram bot and choose Deposit from its main menu.",
           "Select a payment method currently offered in the bot, such as a supported bank transfer or mobile payment option.",
           "Read the cashier instructions carefully. Verify the recipient and destination details in the official bot before making a transfer.",
           "Complete the transfer using your own payment app or bank. Keep the original receipt or transaction confirmation.",
@@ -63,8 +65,8 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
       cta: "Open the official Telegram bot", related: "Related guides", faqLabel: "Frequently asked questions"
     },
     "withdrawal-guide": {
-      title: "Sri Lanka Withdrawal Guide | Fast xBet Cash Telegram Help",
-      description: "Learn how to submit a withdrawal request through the Fast xBet Cash Telegram bot, check destination details and protect your account. 18+ only.",
+      title: "Sri Lanka Withdrawal Guide | Fast X Cash Telegram Help",
+      description: "Learn how to submit a withdrawal request through the Fast X Cash Telegram bot, check destination details and protect your account. 18+ only.",
       h1: "How to Submit a Withdrawal Request",
       intro: "This guide explains the withdrawal-request steps handled by the Telegram bot. Processing and verification times can vary. Confirm current requirements in the official bot and your player account before submitting a request.",
       sections: [
@@ -75,7 +77,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
           "Use only the official Telegram bot. Never send account details to an impersonator or an unverified support contact."
         ]},
         { heading: "Withdrawal request: step by step", list: "steps", body: [
-          "Open the Fast xBet Cash Telegram bot and choose Withdraw.",
+          "Open the Fast X Cash Telegram bot and choose Withdraw.",
           "Select a currently available receiving method from the bot's menu.",
           "Enter the destination bank account details and bank name, or the mobile-wallet number requested for that method. Check every digit carefully.",
           "Enter your numeric player ID when prompted.",
@@ -109,7 +111,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
       cta: "Open the official Telegram bot", related: "Related guides", faqLabel: "Frequently asked questions"
     },
     "free-sports-tips": {
-      title: "Free Sports Tips & Match Analysis | Fast xBet Cash",
+      title: "Free Sports Tips & Match Analysis | Fast X Cash",
       description: "Understand how to read free football and cricket tips, odds and markets. Learn about uncertainty, record keeping and responsible betting. 18+ only.",
       h1: "Free Sports Tips: Read the Analysis, Understand the Risk",
       intro: "This guide explains how to interpret football and cricket tips shared through our Telegram channel and bot. A tip is an opinion based on available information—not a prediction with a guaranteed result.",
@@ -153,8 +155,8 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
   },
   si: {
     "deposit-guide": {
-      title: "ශ්‍රී ලංකාවේ Deposit Guide | Fast xBet Cash Telegram සහාය",
-      description: "Fast xBet Cash Telegram Bot හරහා Deposit ඉල්ලීමක් යොමු කරන ආකාරය, ගෙවීම් තොරතුරු සහ රිසිට්පත් පියවර දැනගන්න. 18+ පමණි.",
+      title: "ශ්‍රී ලංකාවේ Deposit Guide | Fast X Cash Telegram සහාය",
+      description: "Fast X Cash Telegram Bot හරහා Deposit ඉල්ලීමක් යොමු කරන ආකාරය, ගෙවීම් තොරතුරු සහ රිසිට්පත් පියවර දැනගන්න. 18+ පමණි.",
       h1: "Deposit ඉල්ලීමක් යොමු කරන්නේ කෙසේද?",
       intro: "Telegram bot එකේ ඇති Deposit සහාය ක්‍රියාවලිය තේරුම් ගැනීමට මෙම මාර්ගෝපදේශය භාවිතා කරන්න. ගෙවීම් ක්‍රම සහ cashier උපදෙස් වෙනස් විය හැකි බැවින් මුදල් යැවීමට පෙර නිල bot එකේ වර්තමාන තොරතුරු පමණක් අනුගමනය කරන්න.",
       sections: [
@@ -165,7 +167,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
           "දැනට ලබාගත හැකි ලෙස bot එකේ පෙන්වන ගෙවීම් ක්‍රමයක් පමණක් තෝරන්න."
         ]},
         { heading: "Deposit ඉල්ලීම: පියවරෙන් පියවර", list: "steps", body: [
-          "Fast xBet Cash Telegram bot එක විවෘත කර ප්‍රධාන මෙනුවෙන් Deposit තෝරන්න.",
+          "Fast X Cash Telegram bot එක විවෘත කර ප්‍රධාන මෙනුවෙන් Deposit තෝරන්න.",
           "Bot එකේ දැනට පෙන්වන බැංකු හෝ mobile payment ක්‍රමවලින් එකක් තෝරන්න.",
           "Cashier උපදෙස් කියවා ලබන්නාගේ සහ ගෙවීම් ගමනාන්තයේ තොරතුරු නිල bot එක තුළම පරීක්ෂා කරන්න.",
           "ඔබගේම බැංකු හෝ payment app එක භාවිතයෙන් මුදල් යවා මුල් රිසිට්පත හෝ transaction confirmation එක තබාගන්න.",
@@ -200,8 +202,8 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
       cta: "නිල Telegram Bot එක විවෘත කරන්න", related: "අදාළ මාර්ගෝපදේශ", faqLabel: "නිතර අසන ප්‍රශ්න"
     },
     "withdrawal-guide": {
-      title: "ශ්‍රී ලංකාවේ Withdrawal Guide | Fast xBet Cash Telegram සහාය",
-      description: "Fast xBet Cash Telegram Bot හරහා Withdrawal ඉල්ලීමක් යොමු කිරීම, මුදල් ලබන ගිණුම් තොරතුරු සහ ආරක්ෂාව ගැන දැනගන්න. 18+ පමණි.",
+      title: "ශ්‍රී ලංකාවේ Withdrawal Guide | Fast X Cash Telegram සහාය",
+      description: "Fast X Cash Telegram Bot හරහා Withdrawal ඉල්ලීමක් යොමු කිරීම, මුදල් ලබන ගිණුම් තොරතුරු සහ ආරක්ෂාව ගැන දැනගන්න. 18+ පමණි.",
       h1: "Withdrawal ඉල්ලීමක් යොමු කරන්නේ කෙසේද?",
       intro: "Telegram bot එක හරහා සිදුකරන withdrawal ඉල්ලීමේ පියවර මෙම මාර්ගෝපදේශයෙන් පැහැදිලි කරයි. පරීක්ෂා කිරීමේ සහ ගෙවීම් කාලය වෙනස් විය හැක. ඉල්ලීමක් යොමු කිරීමට පෙර නිල bot එකේ සහ player account එකේ වර්තමාන අවශ්‍යතා තහවුරු කරන්න.",
       sections: [
@@ -212,7 +214,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
           "නිල Telegram bot එක පමණක් භාවිතා කරන්න. වෙනත් අයෙකු ලෙස පෙනී සිටින ගිණුම්වලට තොරතුරු යවන්න එපා."
         ]},
         { heading: "Withdrawal ඉල්ලීම: පියවරෙන් පියවර", list: "steps", body: [
-          "Fast xBet Cash Telegram bot එක විවෘත කර Withdraw තෝරන්න.",
+          "Fast X Cash Telegram bot එක විවෘත කර Withdraw තෝරන්න.",
           "Bot මෙනුවේ දැනට ලබාගත හැකි මුදල් ලබාගැනීමේ ක්‍රමයක් තෝරන්න.",
           "බැංකු ගිණුම් අංකය සහ බැංකුවේ නම හෝ තෝරාගත් mobile-wallet අංකය ඇතුළත් කර සෑම අංකයක්ම පරීක්ෂා කරන්න.",
           "ඉල්ලා සිටින විට සංඛ්‍යාත්මක Player ID එක ඇතුළත් කරන්න.",
@@ -246,7 +248,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
       cta: "නිල Telegram Bot එක විවෘත කරන්න", related: "අදාළ මාර්ගෝපදේශ", faqLabel: "නිතර අසන ප්‍රශ්න"
     },
     "free-sports-tips": {
-      title: "නොමිලේ Sports Tips සහ තරග විශ්ලේෂණය | Fast xBet Cash",
+      title: "නොමිලේ Sports Tips සහ තරග විශ්ලේෂණය | Fast X Cash",
       description: "නොමිලේ පාපන්දු සහ ක්‍රිකට් tips, odds සහ betting markets කියවන ආකාරය ඉගෙන ගන්න. අවදානම සහ වගකීම් සහගත ක්‍රීඩාව දැනගන්න. 18+ පමණි.",
       h1: "නොමිලේ Sports Tips: විශ්ලේෂණය කියවන්න, අවදානම තේරුම් ගන්න",
       intro: "අපගේ Telegram channel සහ bot හරහා බෙදාගන්නා පාපන්දු සහ ක්‍රිකට් tips තේරුම් ගැනීමට මෙම මාර්ගෝපදේශය උපකාරී වේ. Tip එකක් යනු තොරතුරු මත පදනම් වූ අදහසක් පමණි—ජයග්‍රහණයක් සහතික කරන අනාවැකියක් නොවේ.",
@@ -290,8 +292,8 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
   },
   ta: {
     "deposit-guide": {
-      title: "இலங்கையில் Deposit வழிகாட்டி | Fast xBet Cash Telegram உதவி",
-      description: "Fast xBet Cash Telegram Bot மூலம் deposit கோரிக்கையை சமர்ப்பிப்பது, கட்டண விவரங்கள் மற்றும் ரசீது படிகளை அறியுங்கள். 18+ மட்டும்.",
+      title: "இலங்கையில் Deposit வழிகாட்டி | Fast X Cash Telegram உதவி",
+      description: "Fast X Cash Telegram Bot மூலம் deposit கோரிக்கையை சமர்ப்பிப்பது, கட்டண விவரங்கள் மற்றும் ரசீது படிகளை அறியுங்கள். 18+ மட்டும்.",
       h1: "Deposit கோரிக்கையை எவ்வாறு சமர்ப்பிப்பது?",
       intro: "Telegram bot வழங்கும் deposit உதவி செயல்முறையைப் புரிந்துகொள்ள இந்த வழிகாட்டியைப் பயன்படுத்துங்கள். கட்டண முறைகளும் cashier வழிமுறைகளும் மாறலாம்; பணம் அனுப்புவதற்கு முன் அதிகாரப்பூர்வ bot-இல் தற்போது காட்டப்படும் விவரங்களையே பின்பற்றுங்கள்.",
       sections: [
@@ -302,7 +304,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
           "தற்போது கிடைக்கிறது என்று bot காட்டும் கட்டண முறையை மட்டுமே தேர்ந்தெடுக்கவும்."
         ]},
         { heading: "Deposit கோரிக்கை: படிப்படியாக", list: "steps", body: [
-          "Fast xBet Cash Telegram bot-ஐத் திறந்து முதன்மை மெனுவில் Deposit என்பதைத் தேர்ந்தெடுக்கவும்.",
+          "Fast X Cash Telegram bot-ஐத் திறந்து முதன்மை மெனுவில் Deposit என்பதைத் தேர்ந்தெடுக்கவும்.",
           "Bot-இல் தற்போது வழங்கப்படும் வங்கி அல்லது மொபைல் கட்டண முறைகளில் ஒன்றைத் தேர்ந்தெடுக்கவும்.",
           "Cashier வழிமுறைகளைப் படித்து, அதிகாரப்பூர்வ bot-இல் பெறுநர் மற்றும் இலக்கு விவரங்களைச் சரிபார்க்கவும்.",
           "உங்கள் சொந்த வங்கி அல்லது கட்டண செயலியைப் பயன்படுத்தி பணம் அனுப்பி, அசல் ரசீது அல்லது பரிவர்த்தனை உறுதிப்படுத்தலை வைத்திருக்கவும்.",
@@ -337,8 +339,8 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
       cta: "அதிகாரப்பூர்வ Telegram bot-ஐத் திறக்கவும்", related: "தொடர்புடைய வழிகாட்டிகள்", faqLabel: "அடிக்கடி கேட்கப்படும் கேள்விகள்"
     },
     "withdrawal-guide": {
-      title: "இலங்கையில் Withdrawal வழிகாட்டி | Fast xBet Cash Telegram உதவி",
-      description: "Fast xBet Cash Telegram Bot மூலம் withdrawal கோரிக்கையைச் சமர்ப்பிப்பது, பெறும் கணக்கு விவரங்கள் மற்றும் பாதுகாப்பைப் பற்றி அறியுங்கள். 18+ மட்டும்.",
+      title: "இலங்கையில் Withdrawal வழிகாட்டி | Fast X Cash Telegram உதவி",
+      description: "Fast X Cash Telegram Bot மூலம் withdrawal கோரிக்கையைச் சமர்ப்பிப்பது, பெறும் கணக்கு விவரங்கள் மற்றும் பாதுகாப்பைப் பற்றி அறியுங்கள். 18+ மட்டும்.",
       h1: "Withdrawal கோரிக்கையை எவ்வாறு சமர்ப்பிப்பது?",
       intro: "Telegram bot கையாளும் withdrawal கோரிக்கை படிகளை இந்த வழிகாட்டி விளக்குகிறது. சரிபார்ப்பு மற்றும் செயலாக்க நேரம் மாறலாம். சமர்ப்பிப்பதற்கு முன் அதிகாரப்பூர்வ bot மற்றும் player கணக்கில் தற்போதைய தேவைகளை உறுதிப்படுத்துங்கள்.",
       sections: [
@@ -349,7 +351,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
           "அதிகாரப்பூர்வ Telegram bot-ஐ மட்டுமே பயன்படுத்துங்கள். போலியான கணக்குகளுக்கு விவரங்களை அனுப்ப வேண்டாம்."
         ]},
         { heading: "Withdrawal கோரிக்கை: படிப்படியாக", list: "steps", body: [
-          "Fast xBet Cash Telegram bot-ஐத் திறந்து Withdraw என்பதைத் தேர்ந்தெடுக்கவும்.",
+          "Fast X Cash Telegram bot-ஐத் திறந்து Withdraw என்பதைத் தேர்ந்தெடுக்கவும்.",
           "Bot மெனுவில் தற்போது கிடைக்கும் பெறும் முறையைத் தேர்ந்தெடுக்கவும்.",
           "வங்கி கணக்கு எண் மற்றும் வங்கி பெயர் அல்லது தேர்ந்தெடுத்த mobile-wallet எண்ணை உள்ளிட்டு ஒவ்வொரு இலக்கத்தையும் சரிபார்க்கவும்.",
           "கேட்கப்படும் போது உங்கள் Player ID-ஐ உள்ளிடவும்.",
@@ -383,7 +385,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
       cta: "அதிகாரப்பூர்வ Telegram bot-ஐத் திறக்கவும்", related: "தொடர்புடைய வழிகாட்டிகள்", faqLabel: "அடிக்கடி கேட்கப்படும் கேள்விகள்"
     },
     "free-sports-tips": {
-      title: "இலவச Sports Tips மற்றும் போட்டி பகுப்பாய்வு | Fast xBet Cash",
+      title: "இலவச Sports Tips மற்றும் போட்டி பகுப்பாய்வு | Fast X Cash",
       description: "இலவச கால்பந்து மற்றும் கிரிக்கெட் tips, odds மற்றும் betting markets-ஐப் புரிந்துகொள்ளுங்கள். ஆபத்து மற்றும் பொறுப்பான பந்தயத்தை அறியுங்கள். 18+ மட்டும்.",
       h1: "இலவச Sports Tips: பகுப்பாய்வைப் படித்து ஆபத்தைப் புரிந்துகொள்ளுங்கள்",
       intro: "எங்கள் Telegram channel மற்றும் bot-இல் பகிரப்படும் கால்பந்து மற்றும் கிரிக்கெட் tips-ஐப் புரிந்துகொள்ள இந்த வழிகாட்டி உதவும். ஒரு tip என்பது கிடைக்கும் தகவலின் அடிப்படையிலான கருத்து மட்டுமே; உறுதியான முடிவு கணிப்பு அல்ல.",
@@ -461,6 +463,8 @@ export function renderSeoContentPage(env: Env, request: Request, nonce?: string)
   const botName = env.BOT_USERNAME?.trim().replace(/^@/, "") || "fast_1xbetcash_bot";
   const botUrl = "https://t.me/" + botName + "?start=" + slug.replace(/-/g, "_");
   const limits = getTransactionLimits(env);
+  const config = getContactConfig(env);
+  const contacts = renderContactLinks(config, lang);
 
   const sectionHtml = guide.sections.map((section, index) => {
     const body = section.body.map((item) => "<li>" + escapeHtml(item) + "</li>").join("");
@@ -497,7 +501,7 @@ export function renderSeoContentPage(env: Env, request: Request, nonce?: string)
   const schema = JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Article", headline: guide.h1, description: guide.description, inLanguage: lang, mainEntityOfPage: canonical, publisher: { "@type": "Organization", name: "Fast xBet Cash", url: base || canonical } },
+      { "@type": "Article", headline: guide.h1, description: guide.description, inLanguage: lang, mainEntityOfPage: canonical, publisher: { "@type": "Organization", name: "Fast X Cash", url: base || canonical, ...(base ? { logo: base + "/brand/fastxcash-logo.png" } : {}), sameAs: [config.facebookPageUrl, config.whatsappUrl].filter(Boolean) } },
       { "@type": "BreadcrumbList", itemListElement: [
         { "@type": "ListItem", position: 1, name: labels.home, item: base ? base + (lang === "si" ? "/" : "/" + lang + "/") : (lang === "si" ? "/" : "/" + lang + "/") },
         { "@type": "ListItem", position: 2, name: guide.h1, item: canonical }
@@ -515,8 +519,8 @@ export function renderSeoContentPage(env: Env, request: Request, nonce?: string)
     '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' +
     "<title>" + escapeHtml(guide.title) + "</title>\n" +
     '<meta name="description" content="' + escapeHtml(guide.description) + '">\n' +
-    '<meta name="robots" content="index,follow">\n<meta name="theme-color" content="#0b1220">\n' +
-    '<meta property="og:type" content="article">\n<meta property="og:site_name" content="Fast xBet Cash">\n' +
+    '<meta name="robots" content="index,follow">\n<meta name="theme-color" content="#050914">\n' +
+    '<meta property="og:type" content="article">\n<meta property="og:site_name" content="Fast X Cash">\n' +
     '<meta property="og:title" content="' + escapeHtml(guide.title) + '">\n' +
     '<meta property="og:description" content="' + escapeHtml(guide.description) + '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="' + escapeHtml(guide.title) + '">\n' +
@@ -525,7 +529,7 @@ export function renderSeoContentPage(env: Env, request: Request, nonce?: string)
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">\n' +
     '<script type="application/ld+json"' + nonceAttr + ">" + schema + "</script>\n" +
-    '<style' + nonceAttr + '>\n:root{color-scheme:dark;--bg:#0b1220;--panel:#142238;--text:#f8fafc;--muted:#bac7d8;--accent:#34d399;--line:#ffffff1c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#34d39912,transparent 30%),var(--bg);color:var(--text);font:16px/1.75 "Plus Jakarta Sans","Noto Sans Sinhala","Noto Sans Tamil",system-ui,sans-serif}a{color:#6ee7b7;text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(900px,calc(100% - 36px));margin:auto}header{border-bottom:1px solid var(--line);background:#0b1220ed}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;color:var(--text)}.brand span{color:var(--accent)}.languages{display:flex;gap:8px}.languages a{padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px}.languages a[aria-current=page]{background:#34d3991c;color:#d1fae5}main{padding:46px 0 64px}.crumb{font-size:13px;color:var(--muted)}.eyebrow{margin:22px 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.16;letter-spacing:-.04em;margin:0 0 18px}h2{font-size:1.45rem;line-height:1.3;margin:0 0 14px;letter-spacing:-.02em}p{margin:0 0 14px;color:var(--muted)}.intro{font-size:1.08rem;color:#e2e8f0;max-width:78ch}.guide-section{padding:28px;margin:22px 0;background:linear-gradient(145deg,#142238,#101c2e);border:1px solid var(--line);border-radius:18px}.guide-section p:last-child,.guide-section ul:last-child,.guide-section ol:last-child{margin-bottom:0}li{padding-left:5px;margin:8px 0;color:var(--muted)}li::marker{color:var(--accent)}.limits{padding:12px 14px;border-left:3px solid var(--accent);background:#34d3990d;border-radius:0 10px 10px 0}.limits strong{color:#d1fae5}.notice{margin:26px 0;padding:18px;border:1px solid #fbbf2440;background:#fbbf240c;border-radius:14px;color:#fde68a;font-size:14px}.cta{display:inline-flex;margin:8px 0 28px;padding:13px 20px;border-radius:12px;background:var(--accent);color:#052e22;font-weight:800}.faq{padding:28px;margin:22px 0;background:#101c2e;border:1px solid var(--line);border-radius:18px}.faq details{border-top:1px solid var(--line);padding:13px 0}.faq summary{cursor:pointer;font-weight:700}.faq details p{margin:10px 0 0}.related{display:grid;gap:10px;margin:20px 0}.related a{display:block;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}.related h2{margin-bottom:14px}footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:13px}.footerlinks{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}@media(max-width:600px){.top{align-items:flex-start;padding:14px 0;flex-direction:column}.languages{align-self:flex-start}.guide-section,.faq{padding:20px}main{padding-top:28px}}\n</style>\n</head>\n<body>\n<header><div class="wrap top"><a class="brand" href="' + homePath + '">Fast xBet <span>Cash</span></a><nav class="languages" aria-label="' + escapeHtml(labels.language) + '">' + localeHtml + '</nav></div></header>\n<main class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a> / ' + escapeHtml(guide.h1) + '</nav>\n<p class="eyebrow">' + escapeHtml(guide.title) + ' · Sri Lanka</p><h1>' + escapeHtml(guide.h1) + '</h1><p class="intro">' + escapeHtml(guide.intro) + '</p>\n<a class="cta" href="' + escapeHtml(botUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(guide.cta) + ' ↗</a>\n' + sectionHtml + '<aside class="notice">' + warning + '</aside>\n<section class="faq"><h2>' + escapeHtml(guide.faqLabel) + '</h2>' + faqHtml + '</section>\n<section class="related"><h2>' + escapeHtml(guide.related) + '</h2>' + relatedHtml + '</section></main>\n<footer><div class="wrap"><strong>Fast xBet Cash</strong><p>' + note + '</p><div class="footerlinks"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a><a href="/privacy">Privacy Policy</a><a href="https://t.me/' + escapeHtml(botName) + '" rel="noopener noreferrer">Telegram support</a></div></div></footer>\n</body>\n</html>';
+    '<style' + nonceAttr + '>\n:root{color-scheme:dark;--bg:#050914;--panel:#111F34;--text:#FFFFFF;--muted:#bac7d8;--accent:#7CFF2B;--line:#ffffff1c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#7CFF2B12,transparent 30%),var(--bg);color:var(--text);font:16px/1.75 "Plus Jakarta Sans","Noto Sans Sinhala","Noto Sans Tamil",system-ui,sans-serif}a{color:#3BA9FF;text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(900px,calc(100% - 36px));margin:auto}header{border-bottom:1px solid var(--line);background:#050914ed}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;color:var(--text)}.brand span{color:var(--accent)}.languages{display:flex;gap:8px}.languages a{padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px}.languages a[aria-current=page]{background:#7CFF2B1c;color:#d1fae5}main{padding:46px 0 64px}.crumb{font-size:13px;color:var(--muted)}.eyebrow{margin:22px 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.16;letter-spacing:-.04em;margin:0 0 18px}h2{font-size:1.45rem;line-height:1.3;margin:0 0 14px;letter-spacing:-.02em}p{margin:0 0 14px;color:var(--muted)}.intro{font-size:1.08rem;color:#e2e8f0;max-width:78ch}.guide-section{padding:28px;margin:22px 0;background:linear-gradient(145deg,#111F34,#101c2e);border:1px solid var(--line);border-radius:18px}.guide-section p:last-child,.guide-section ul:last-child,.guide-section ol:last-child{margin-bottom:0}li{padding-left:5px;margin:8px 0;color:var(--muted)}li::marker{color:var(--accent)}.limits{padding:12px 14px;border-left:3px solid var(--accent);background:#7CFF2B0d;border-radius:0 10px 10px 0}.limits strong{color:#d1fae5}.notice{margin:26px 0;padding:18px;border:1px solid #fbbf2440;background:#fbbf240c;border-radius:14px;color:#fde68a;font-size:14px}.cta{display:inline-flex;margin:8px 0 28px;padding:13px 20px;border-radius:12px;background:var(--accent);color:#052e22;font-weight:800}.faq{padding:28px;margin:22px 0;background:#101c2e;border:1px solid var(--line);border-radius:18px}.faq details{border-top:1px solid var(--line);padding:13px 0}.faq summary{cursor:pointer;font-weight:700}.faq details p{margin:10px 0 0}.related{display:grid;gap:10px;margin:20px 0}.related a{display:block;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}.related h2{margin-bottom:14px}footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:13px}.footerlinks{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}@media(max-width:600px){.top{align-items:flex-start;padding:14px 0;flex-direction:column}.languages{align-self:flex-start}.guide-section,.faq{padding:20px}main{padding-top:28px}}a[target="_blank"]{display:inline-flex;align-items:center;min-width:44px;min-height:44px}a:focus-visible{outline:3px solid #7CFF2B;outline-offset:2px}' + contactLinkStyles + '\n</style>\n</head>\n<body>\n<header><div class="wrap top"><a class="brand" href="' + homePath + '">Fast <span>X</span> Cash</a><nav class="languages" aria-label="' + escapeHtml(labels.language) + '">' + localeHtml + '</nav>' + contacts + '</div></header>\n<main class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a> / ' + escapeHtml(guide.h1) + '</nav>\n<p class="eyebrow">' + escapeHtml(guide.title) + ' · Sri Lanka</p><h1>' + escapeHtml(guide.h1) + '</h1><p class="intro">' + escapeHtml(guide.intro) + '</p>\n<a class="cta" href="' + escapeHtml(botUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(guide.cta) + '">' + escapeHtml(guide.cta) + ' ↗</a>\n' + sectionHtml + '<aside class="notice">' + warning + '</aside>\n<section class="faq"><h2>' + escapeHtml(guide.faqLabel) + '</h2>' + faqHtml + '</section>\n<section class="related"><h2>' + escapeHtml(guide.related) + '</h2>' + relatedHtml + '</section></main>\n<footer><div class="wrap"><strong>Fast X Cash</strong><p>' + note + '</p><div class="footerlinks"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a><a href="/privacy">Privacy Policy</a><a href="https://t.me/' + escapeHtml(botName) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(guide.cta) + '">Telegram support</a>' + contacts + '</div></div></footer>\n</body>\n</html>';
 }
 
 export function buildSeoGuideSitemapEntries(baseUrl: string): string {

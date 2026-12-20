@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { hasOddsApiKeys } from "./oddsKeys";
+import { logConfigWarning } from "./logger";
 import type { Env } from "./types";
 
 const MIN_SECRET_LENGTH = 16;
@@ -50,8 +51,52 @@ export function getTipQualityConfig(env: Partial<Env>): TipQualityConfig {
   return { minConsensus, minValue, minBookmakers, maxStaleHours };
 }
 
+/** Normalize a Sri Lankan mobile number without accepting arbitrary characters. */
+export function normalizeWhatsAppNumber(raw: string | undefined): string | null {
+  let digits = (raw || "").replace(/[\s()[\]{}-]/g, "").replace(/^(?:\+|00)/, "");
+  if (/^07\d{8}$/.test(digits)) digits = "94" + digits.slice(1);
+  return /^947\d{8}$/.test(digits) ? digits : null;
+}
+
+/** Accept stable public Facebook page URLs, never redirect/share URLs. */
+export function normalizeFacebookPageUrl(raw: string | undefined): string | null {
+  if (!raw?.trim()) return null;
+  try {
+    const url = new URL(raw.trim());
+    if (url.protocol !== "https:" || !["facebook.com", "www.facebook.com"].includes(url.hostname) ||
+        url.port || url.username || url.password) return null;
+    const path = url.pathname.replace(/\/$/, "");
+    if (path === "/profile.php") {
+      const id = url.searchParams.get("id");
+      return id && /^\d+$/.test(id) ? "https://www.facebook.com/profile.php?id=" + id : null;
+    }
+    if (!/^\/[A-Za-z0-9.-]+$/.test(path) || /^\/(?:share(?:[./-]|$)|sharer)/i.test(path)) return null;
+    return "https://www.facebook.com" + path;
+  } catch {
+    return null;
+  }
+}
+
+export function getContactConfig(env: Partial<Env>) {
+  const whatsappNumber = normalizeWhatsAppNumber(env.WHATSAPP_NUMBER);
+  return {
+    whatsappNumber,
+    whatsappUrl: whatsappNumber ? "https://wa.me/" + whatsappNumber : null,
+    facebookPageUrl: normalizeFacebookPageUrl(env.FACEBOOK_PAGE_URL),
+  };
+}
+
 export function validateEnv(env: Partial<Env>): string[] {
   const errors: string[] = [];
+  const config = getContactConfig(env);
+  if (env.WHATSAPP_NUMBER?.trim() && !config.whatsappNumber) {
+    const digits = env.WHATSAPP_NUMBER.replace(/\D/g, "");
+    const masked = "****" + (digits.length > 3 ? digits.slice(-3) : "");
+    logConfigWarning("WHATSAPP_NUMBER is invalid; ignoring (" + masked + ")");
+  }
+  if (env.FACEBOOK_PAGE_URL?.trim() && !config.facebookPageUrl) {
+    logConfigWarning("FACEBOOK_PAGE_URL is invalid; ignoring");
+  }
 
   for (const name of ["BOT_TOKEN", "ADMIN_IDS", "WEBHOOK_SECRET"] as const) {
     if (!nonEmpty(env[name])) errors.push(`${name} is required`);
@@ -114,7 +159,7 @@ export function validateEnv(env: Partial<Env>): string[] {
     nonEmpty(env.MCASH_NUMBER) ||
     nonEmpty(env.FRIMI_NUMBER) ||
     nonEmpty(env.IPAY_NUMBER) ||
-    nonEmpty(env.WHATSAPP_NUMBER) ||
+    config.whatsappNumber !== null ||
     nonEmpty(env.DEPOSIT_INSTRUCTIONS);
   if (!hasPaymentMethod) {
     errors.push(

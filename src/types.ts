@@ -97,6 +97,7 @@ export interface Env {
   MAX_TRANSACTION_LKR: string;
   DEPOSIT_INSTRUCTIONS: string;
   WHATSAPP_NUMBER?: string;
+  FACEBOOK_PAGE_URL?: string;
   // Cloudflare R2
   R2_ACCOUNT_ID?: string;
   R2_ACCESS_KEY_ID?: string;

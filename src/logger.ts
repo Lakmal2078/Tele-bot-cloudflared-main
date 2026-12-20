@@ -214,3 +214,8 @@ export async function logBotError(
 
   return key;
 }
+
+/** Log a configuration warning without persisting operational contact details. */
+export function logConfigWarning(message: string): void {
+  console.warn("[CONFIG] " + message);
+}

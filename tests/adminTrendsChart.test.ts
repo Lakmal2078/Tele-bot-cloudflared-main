@@ -131,7 +131,7 @@ describe("Admin Page Renderer", () => {
     );
 
     expect(html).toContain("<!doctype html>");
-    expect(html).toContain("Fast xBet Cash — Admin Panel");
+    expect(html).toContain("Fast X Cash — Admin Panel");
     expect(html).toContain('nonce="testnonce123"');
     expect(html).toContain("d3-trends-svg");
     expect(html).toContain("425,000"); // Approved deposit volume

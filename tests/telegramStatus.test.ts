@@ -52,7 +52,7 @@ describe("Telegram Bot API Status & Ping Indicator", () => {
         result: {
           id: 123456789,
           is_bot: true,
-          first_name: "Fast xBet Cash Bot",
+          first_name: "Fast X Cash Bot",
           username: "fast_1xbetcash_bot",
           can_join_groups: true,
         },
@@ -64,7 +64,7 @@ describe("Telegram Bot API Status & Ping Indicator", () => {
     expect(res.ok).toBe(true);
     expect(res.status).toBe("connected");
     expect(res.bot?.username).toBe("fast_1xbetcash_bot");
-    expect(res.bot?.firstName).toBe("Fast xBet Cash Bot");
+    expect(res.bot?.firstName).toBe("Fast X Cash Bot");
     expect(res.pingMs).toBeGreaterThanOrEqual(0);
     expect(res.message).toContain("Connected to @fast_1xbetcash_bot");
   });
@@ -106,7 +106,7 @@ describe("Telegram Bot API Status & Ping Indicator", () => {
         result: {
           id: 123456789,
           is_bot: true,
-          first_name: "Fast xBet Cash Bot",
+          first_name: "Fast X Cash Bot",
           username: "fast_1xbetcash_bot",
         },
       }),

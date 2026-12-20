@@ -288,22 +288,22 @@ export function renderOgImageSvg(env: Env): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#070b12"/>
+      <stop offset="0%" stop-color="#050914"/>
       <stop offset="60%" stop-color="#0c1424"/>
-      <stop offset="100%" stop-color="#070b12"/>
+      <stop offset="100%" stop-color="#050914"/>
     </linearGradient>
     <radialGradient id="glow-green" cx="20%" cy="30%" r="60%">
-      <stop offset="0%" stop-color="#00e676" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#00e676" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#7CFF2B" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#7CFF2B" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="glow-blue" cx="80%" cy="40%" r="50%">
-      <stop offset="0%" stop-color="#00b0ff" stop-opacity="0.15"/>
-      <stop offset="100%" stop-color="#00b0ff" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#1E90FF" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#1E90FF" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="title-grad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="65%" stop-color="#00e676"/>
-      <stop offset="100%" stop-color="#00b0ff"/>
+      <stop offset="65%" stop-color="#7CFF2B"/>
+      <stop offset="100%" stop-color="#1E90FF"/>
     </linearGradient>
     <linearGradient id="card-grad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#162032" stop-opacity="0.8"/>
@@ -320,9 +320,9 @@ export function renderOgImageSvg(env: Env): string {
 
   <!-- Top Badge -->
   <g transform="translate(60, 60)">
-    <rect width="440" height="42" rx="21" fill="rgba(0, 230, 118, 0.12)" stroke="rgba(0, 230, 118, 0.3)" stroke-width="1.5"/>
-    <circle cx="24" cy="21" r="5" fill="#00e676"/>
-    <text x="40" y="27" fill="#00e676" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" letter-spacing="1">🇱🇰 SRI LANKA'S #1 CASH AGENT &amp; TIPS</text>
+    <rect width="440" height="42" rx="21" fill="rgba(124, 255, 43, 0.12)" stroke="rgba(124, 255, 43, 0.3)" stroke-width="1.5"/>
+    <circle cx="24" cy="21" r="5" fill="#7CFF2B"/>
+    <text x="40" y="27" fill="#7CFF2B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" letter-spacing="1">🇱🇰 SRI LANKA · TELEGRAM SUPPORT</text>
   </g>
 
   <!-- 18+ Badge -->
@@ -333,11 +333,11 @@ export function renderOgImageSvg(env: Env): string {
 
   <!-- Main Headline -->
   <text x="60" y="195" fill="url(#title-grad)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="64" font-weight="900" letter-spacing="-1">
-    Fast xBet Cash 🇱🇰
+    Fast X Cash 🇱🇰
   </text>
   
   <text x="60" y="255" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="700">
-    Instant Deposit &amp; Withdraw · 24/7 Automated Free Tips
+    Guided deposit and withdrawal support · Sports previews
   </text>
 
   <text x="60" y="295" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="500">
@@ -347,14 +347,14 @@ export function renderOgImageSvg(env: Env): string {
   <!-- Key Metrics / Feature Cards -->
   <g transform="translate(60, 345)">
     <!-- Card 1 -->
-    <rect x="0" y="0" width="250" height="120" rx="16" fill="url(#card-grad)" stroke="rgba(0,230,118,0.25)" stroke-width="1"/>
-    <text x="24" y="44" fill="#00e676" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800">⚡ 2–5 Min</text>
+    <rect x="0" y="0" width="250" height="120" rx="16" fill="url(#card-grad)" stroke="rgba(124,255,43,0.25)" stroke-width="1"/>
+    <text x="24" y="44" fill="#7CFF2B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800">⚡ 2–5 Min</text>
     <text x="24" y="78" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600">Average Processing</text>
     <text x="24" y="100" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">ඉක්මන් ගනුදෙනු</text>
 
     <!-- Card 2 -->
-    <rect x="275" y="0" width="250" height="120" rx="16" fill="url(#card-grad)" stroke="rgba(0,176,255,0.25)" stroke-width="1"/>
-    <text x="299" y="44" fill="#00b0ff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800">👥 10,000+</text>
+    <rect x="275" y="0" width="250" height="120" rx="16" fill="url(#card-grad)" stroke="rgba(30,144,255,0.25)" stroke-width="1"/>
+    <text x="299" y="44" fill="#1E90FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800">👥 10,000+</text>
     <text x="299" y="78" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600">Active Telegram Users</text>
     <text x="299" y="100" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">විශ්වාසනීය පිරිසක්</text>
 
@@ -365,8 +365,8 @@ export function renderOgImageSvg(env: Env): string {
     <text x="574" y="100" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">දිනකට 3 වතාවක්</text>
 
     <!-- Card 4 -->
-    <rect x="825" y="0" width="255" height="120" rx="16" fill="url(#card-grad)" stroke="rgba(0,230,118,0.25)" stroke-width="1"/>
-    <text x="849" y="44" fill="#00e676" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800">🛡️ 0% Fee</text>
+    <rect x="825" y="0" width="255" height="120" rx="16" fill="url(#card-grad)" stroke="rgba(124,255,43,0.25)" stroke-width="1"/>
+    <text x="849" y="44" fill="#7CFF2B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800">🛡️ 0% Fee</text>
     <text x="849" y="78" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600">Zero Extra Charges</text>
     <text x="849" y="100" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">අමතර ගාස්තු නැත</text>
   </g>
@@ -376,7 +376,7 @@ export function renderOgImageSvg(env: Env): string {
     <text x="0" y="32" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="600">
       💳 Supported: eZ Cash · mCash · FriMi · Bank Transfer (Commercial, Sampath, BOC, HNB)
     </text>
-    <text x="1080" y="32" text-anchor="end" fill="#00b0ff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700">
+    <text x="1080" y="32" text-anchor="end" fill="#1E90FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17" font-weight="700">
       ${botUsername} · ${channelName}
     </text>
   </g>
@@ -676,17 +676,17 @@ export async function handleApiRequest(
       } catch {}
     }
     const manifest = JSON.stringify({
-      name: "Fast xBet Cash 🇱🇰",
-      short_name: "Fast xBet",
+      name: "Fast X Cash 🇱🇰",
+      short_name: "Fast X Cash",
       description: "Telegram-first sports previews, guided support and multilingual assistance",
       start_url: "/?source=pwa",
       display: "standalone",
-      background_color: "#070B12",
-      theme_color: "#070B12",
+      background_color: "#050914",
+      theme_color: "#050914",
       icons: [
         {
           src: "/favicon.png",
-          sizes: "192x192 512x512",
+          sizes: "192x192",
           type: "image/png",
           purpose: "any maskable"
         }

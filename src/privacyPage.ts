@@ -27,16 +27,16 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy | Fast xBet Cash Telegram Bot 🇱🇰</title>
-  <meta name="description" content="Official Privacy Policy and Data Protection guidelines for the Fast xBet Cash Telegram Bot (@${escapeHtml(rawBot)}) and 1xBet Sri Lanka Cash Desk.">
+  <title>Privacy Policy | Fast X Cash Telegram Bot 🇱🇰</title>
+  <meta name="description" content="Official Privacy Policy and Data Protection guidelines for the Fast X Cash Telegram Bot (@${escapeHtml(rawBot)}) and 1xBet Sri Lanka Cash Desk.">
   <meta name="robots" content="index, follow">
-  <link rel="icon" type="image/jpeg" href="${BRAND_LOGO_FAVICON_DATA_URI}">
+  <link rel="icon" type="image/png" href="${BRAND_LOGO_FAVICON_DATA_URI}">
   <link rel="canonical" href="${escapeHtml(privacyUrl)}">
 
   <!-- OpenGraph Metadata -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Privacy Policy | Fast xBet Cash Telegram Bot 🇱🇰">
-  <meta property="og:description" content="Official Privacy Policy and Data Protection terms for Fast xBet Cash Telegram Bot (@${escapeHtml(rawBot)}).">
+  <meta property="og:title" content="Privacy Policy | Fast X Cash Telegram Bot 🇱🇰">
+  <meta property="og:description" content="Official Privacy Policy and Data Protection terms for Fast X Cash Telegram Bot (@${escapeHtml(rawBot)}).">
   <meta property="og:url" content="${escapeHtml(privacyUrl)}">
   <meta property="og:image" content="${escapeHtml(origin)}/og-image.jpg">
   <meta property="og:image:secure_url" content="${escapeHtml(origin)}/og-image.jpg">
@@ -370,7 +370,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
     <div class="nav-container">
       <a href="/" class="brand-link">
         ${BRAND_LOGO_SVG_COMPACT}
-        <span>Fast <span>xBet</span> Cash 🇱🇰</span>
+        <span>Fast <span>X</span> Cash 🇱🇰</span>
       </a>
       <div class="nav-actions">
         <a href="/" class="btn btn-secondary">🏠 Home</a>
@@ -404,7 +404,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
     <div class="header-card">
       <h1 class="header-title">Privacy Policy &amp; Data Protection</h1>
       <p style="color: var(--text-muted); font-size: 15px;">
-        Fast xBet Cash Telegram Bot (<strong>@${escapeHtml(rawBot)}</strong>) &amp; Sri Lanka Cash Desk.
+        Fast X Cash Telegram Bot (<strong>@${escapeHtml(rawBot)}</strong>) &amp; Sri Lanka Cash Desk.
       </p>
       <div class="header-meta">
         <span>📅 Effective Date: September 2026</span>
@@ -429,7 +429,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
       <div class="section-block">
         <h2 class="section-title">1. Introduction &amp; Scope</h2>
         <p>
-          This Privacy Policy outlines how Fast xBet Cash (operated via the Telegram Bot <strong>@${escapeHtml(rawBot)}</strong> and associated web services) collects, uses, protects, and handles your information. By utilizing our Telegram Bot, Web Cash Desk, or VIP channel previews, you acknowledge and agree to the practices described in this document.
+          This Privacy Policy outlines how Fast X Cash (operated via the Telegram Bot <strong>@${escapeHtml(rawBot)}</strong> and associated web services) collects, uses, protects, and handles your information. By utilizing our Telegram Bot, Web Cash Desk, or VIP channel previews, you acknowledge and agree to the practices described in this document.
         </p>
         <p>
           We operate strictly as an independent intermediary cash desk and sports preview provider for adult clients in Sri Lanka. We take the privacy and confidentiality of our community with the highest standard of technical and operational diligence.
@@ -456,7 +456,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
         <ul>
           <li>We will <strong>NEVER</strong> ask for your personal bank account login password or SMS OTP codes.</li>
           <li>We will <strong>NEVER</strong> ask for your 1xBet account password.</li>
-          <li>Any individual claiming to represent Fast xBet Cash who requests your account passwords, OTP codes, or card PINs is fraudulent and should be immediately reported to our administration.</li>
+          <li>Any individual claiming to represent Fast X Cash who requests your account passwords, OTP codes, or card PINs is fraudulent and should be immediately reported to our administration.</li>
         </ul>
       </div>
 
@@ -521,7 +521,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
       <div class="section-block">
         <h2 class="section-title">9. Age Restriction &amp; Responsible Gaming (18+)</h2>
         <div class="alert-box alert-warning">
-          <strong>🔞 Strictly 18+ Only:</strong> All services provided by Fast xBet Cash are strictly intended for individuals who are at least eighteen (18) years of age or the legal age of majority in their jurisdiction.
+          <strong>🔞 Strictly 18+ Only:</strong> All services provided by Fast X Cash are strictly intended for individuals who are at least eighteen (18) years of age or the legal age of majority in their jurisdiction.
         </div>
         <p>
           We do not knowingly collect data from or conduct business with minors. If we discover that a user under 18 years of age has registered or initiated transactions, their account will be terminated immediately and all associated records permanently purged.
@@ -544,7 +544,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
       <div class="section-block">
         <h2 class="section-title">1. හැඳින්වීම සහ අරමුණ</h2>
         <p>
-          Fast xBet Cash (<strong>@${escapeHtml(rawBot)}</strong> ටෙලිග්‍රෑම් බොට්) සේවාව භාවිතා කරන සියලුම ශ්‍රී ලාංකික පරිශීලකයින්ගේ පෞද්ගලික දත්ත සහ රහස්‍යභාවය සුරැකීම අපගේ ප්‍රමුඛතම වගකීම වේ. මෙම ප්‍රතිපත්තිය මඟින් අප රැස්කරන දත්ත, ඒවා ආරක්ෂා කරන ආකාරය සහ ඔබේ අයිතිවාසිකම් විස්තර කෙරේ.
+          Fast X Cash (<strong>@${escapeHtml(rawBot)}</strong> ටෙලිග්‍රෑම් බොට්) සේවාව භාවිතා කරන සියලුම ශ්‍රී ලාංකික පරිශීලකයින්ගේ පෞද්ගලික දත්ත සහ රහස්‍යභාවය සුරැකීම අපගේ ප්‍රමුඛතම වගකීම වේ. මෙම ප්‍රතිපත්තිය මඟින් අප රැස්කරන දත්ත, ඒවා ආරක්ෂා කරන ආකාරය සහ ඔබේ අයිතිවාසිකම් විස්තර කෙරේ.
         </p>
       </div>
 
@@ -565,7 +565,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
           <strong>⚠️ දැඩි අවවාදයයි:</strong> ඔබගේ කිසිදු බැංකු මුරපදයක් (Passwords), Online Banking PIN, OTP කේත හෝ Debit/Credit Card CVV අංක අප කිසි විටෙකත් ඉල්ලා නොසිටිමු.
         </div>
         <p>
-          Fast xBet Cash නියෝජිතයෙකු ලෙස පෙනී සිටිමින් කිසිවෙකු ඔබගේ බැංකු OTP හෝ Password ඉල්ලා සිටියහොත් එය වංචනික ක්‍රියාවකි. කිසිදු හේතුවක් මත එවැනි රහස්‍ය තොරතුරු කිසිවෙකුට ලබා නොදෙන්න.
+          Fast X Cash නියෝජිතයෙකු ලෙස පෙනී සිටිමින් කිසිවෙකු ඔබගේ බැංකු OTP හෝ Password ඉල්ලා සිටියහොත් එය වංචනික ක්‍රියාවකි. කිසිදු හේතුවක් මත එවැනි රහස්‍ය තොරතුරු කිසිවෙකුට ලබා නොදෙන්න.
         </p>
       </div>
 
@@ -597,7 +597,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
     </article>
 
     <div class="footer-note">
-      <p>© ${new Date().getFullYear()} Fast xBet Cash 🇱🇰 | Official Telegram Bot Cash Desk &amp; Sports Previews.</p>
+      <p>© ${new Date().getFullYear()} Fast X Cash 🇱🇰 | Official Telegram Bot Cash Desk &amp; Sports Previews.</p>
       <p style="margin-top: 4px; font-size: 12px;">All rights reserved. Strictly 18+ only. Gamble responsibly.</p>
     </div>
   </main>
