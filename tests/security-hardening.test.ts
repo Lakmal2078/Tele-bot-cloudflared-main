@@ -78,6 +78,21 @@ describe("redactSensitiveFields", () => {
     expect(out.amount).toBe(500);
   });
 
+  it("redacts camel case, headers, and keys inside nested arrays without mutating the input", () => {
+    const input = { records: [{ destinationAccount: "dummy-account", photoFileId: "dummy-file",
+      headers: [{ Authorization: "dummy-auth", apiKey: "dummy-key" }], amount: 20 }] };
+    const result = redactSensitiveFields(input);
+    expect(result.records[0]).toEqual({ destinationAccount: "[REDACTED]", photoFileId: "[REDACTED]",
+      headers: [{ Authorization: "[REDACTED]", apiKey: "[REDACTED]" }], amount: 20 });
+    expect(input.records[0].destinationAccount).toBe("dummy-account");
+  });
+
+  it("omits cycles safely", () => {
+    const input: Record<string, unknown> = { token: "dummy" };
+    input.self = input;
+    expect(redactSensitiveFields(input)).toEqual({ token: "[REDACTED]", self: "[OMITTED]" });
+  });
+
   it("leaves non-objects and arrays of primitives intact", () => {
     expect(redactSensitiveFields(null as unknown as object)).toBe(null);
     expect(redactSensitiveFields("x" as unknown as object)).toBe("x");

@@ -1,27 +1,33 @@
 import { isR2Configured, putObject } from "./storage";
 import type { Env } from "./types";
 
-/** Keys that must never appear in logs in cleartext. */
-const SENSITIVE_KEY_RE = /^(security_code|password|token|secret|destination_account|account_number|otp|pin)$/i;
+/** Normalize field names so snake_case, camelCase and header spelling agree. */
+const SENSITIVE_KEYS = new Set([
+  "securitycode", "securitycodepepper", "password", "token", "bottoken",
+  "secret", "webhooksecret", "adminapisecret", "apikey", "authorization",
+  "destinationaccount", "accountnumber", "bankaccount", "otp", "pin",
+  "phonenumber", "phone", "whatsappnumber", "email", "photofileid", "fileid",
+  "idempotencykey", "playerid", "username", "adminusername", "fraudflags", "r2url", "receipturl",
+]);
 
-/**
- * Shallow redaction of sensitive fields before serialization.
- * Nested objects are walked one level; arrays are left intact.
- */
+/** Redact nested objects and arrays with bounded traversal and cycle handling. */
 export function redactSensitiveFields<T>(input: T): T {
-  if (input == null || typeof input !== "object") return input;
-  if (Array.isArray(input)) return input.map((item) => redactSensitiveFields(item)) as T;
-  const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(input as Record<string, unknown>)) {
-    if (SENSITIVE_KEY_RE.test(key)) {
-      out[key] = "[REDACTED]";
-    } else if (value && typeof value === "object" && !Array.isArray(value)) {
-      out[key] = redactSensitiveFields(value);
-    } else {
-      out[key] = value;
+  const seen = new WeakSet<object>();
+  function walk(value: unknown, depth: number): unknown {
+    if (value === null || typeof value !== "object") return value;
+    if (depth >= 32 || seen.has(value)) return "[OMITTED]";
+    seen.add(value);
+    try {
+      if (Array.isArray(value)) return value.map(item => walk(item, depth + 1));
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+        key,
+        SENSITIVE_KEYS.has(key.toLowerCase().replace(/[^a-z0-9]/g, "")) ? "[REDACTED]" : walk(item, depth + 1),
+      ]));
+    } finally {
+      seen.delete(value);
     }
   }
-  return out as T;
+  return walk(input, 0) as T;
 }
 
 export type TransactionCategory = "DEPOSIT" | "WITHDRAWAL";
@@ -134,7 +140,7 @@ export async function logTransactionAudit(
   // Structured console log for local / container monitoring (no sensitive fields).
   console.log(
     `[AUDIT_TRANSACTION] ${fullRecord.category} ${fullRecord.action} #${fullRecord.transactionId} ` +
-      `User:${fullRecord.userId} Player:${fullRecord.playerId} LKR:${fullRecord.amount} Method:${fullRecord.method}`
+      `Status:${fullRecord.status}`
   );
 
   if (!isR2Configured(env)) {
@@ -147,8 +153,8 @@ export async function logTransactionAudit(
     try {
       await putObject(env, key, JSON.stringify(fullRecord, null, 2), "application/json; charset=utf-8");
       return key;
-    } catch (err) {
-      console.error(`[R2 Logger] Failed to upload transaction audit log ${key}:`, err);
+    } catch {
+      console.error("[R2 Logger] Failed to upload transaction audit log.");
       return null;
     }
   })();
@@ -181,13 +187,15 @@ export async function logBotError(
     timestamp: now.toISOString(),
     colomboTime: getColomboTime(now),
     severity: data.severity || "ERROR",
-    ...data,
+    source: data.source,
+    message: "Error details omitted to protect customer data and credentials.",
+    context: data.context?.updateId !== undefined ? { updateId: data.context.updateId } : undefined,
   });
 
-  // Structured error log for local / container monitoring
+  // Do not copy arbitrary error text, stack, or raw request data to the audit log.
   console.error(
     `[AUDIT_ERROR] Source:${fullRecord.source} Severity:${fullRecord.severity} ` +
-      `User:${fullRecord.context?.userId || "N/A"} Message:${fullRecord.message}`
+      `Event:${eventId}`
   );
 
   if (!isR2Configured(env)) {
@@ -200,8 +208,8 @@ export async function logBotError(
     try {
       await putObject(env, key, JSON.stringify(fullRecord, null, 2), "application/json; charset=utf-8");
       return key;
-    } catch (err) {
-      console.error(`[R2 Logger] Failed to upload error audit log ${key}:`, err);
+    } catch {
+      console.error("[R2 Logger] Failed to upload error audit log.");
       return null;
     }
   })();

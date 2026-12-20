@@ -1785,25 +1785,18 @@ ${guideEntries}
       return json({ ok: false, error: "Receipt not found in storage" }, 404);
     }
 
-    if (method === "HEAD") {
-      return new Response(null, {
-        status: 200,
-        headers: {
-          "Content-Type": obj.contentType,
-          "Content-Security-Policy": "default-src 'none'",
-          "X-Content-Type-Options": "nosniff",
-          "Cache-Control": "no-store",
-        },
-      });
+    // Stored metadata is not trusted to select an active browser document type.
+    const contentType = obj.contentType.trim().toLowerCase();
+    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(contentType)) {
+      return json({ ok: false, error: "Unsupported receipt type" }, 415);
     }
-
-    return new Response(obj.body, {
+    return new Response(method === "HEAD" ? null : obj.body, {
       status: 200,
       headers: {
-        "Content-Type": obj.contentType,
-        "Content-Security-Policy": "default-src 'none'",
-        "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "no-store",
+        ...securityHeaders(),
+        "Content-Type": contentType,
+        "Content-Security-Policy": "default-src 'none'; sandbox; frame-ancestors 'none'",
+        ...(contentType === "application/pdf" ? { "Content-Disposition": "attachment" } : {}),
       },
     });
   }

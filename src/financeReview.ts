@@ -7,13 +7,15 @@ export async function getFinanceReview(db: D1Database, now = new Date()) {
     const row = await db.prepare(`
       SELECT COALESCE(SUM(CASE WHEN status='PENDING' THEN amount ELSE 0 END),0) AS pending,
         COALESCE(SUM(CASE WHEN status='APPROVED'
-          AND strftime('%Y-%m',created_at,'+330 minutes')=? THEN amount ELSE 0 END),0) AS approved
+          AND strftime('%Y-%m',created_at,'+330 minutes')=? THEN amount ELSE 0 END),0) AS approved,
+        COALESCE(SUM(CASE WHEN typeof(amount) <> 'integer' OR amount <= 0
+          OR strftime('%Y-%m',created_at,'+330 minutes') IS NULL THEN 1 ELSE 0 END),0) AS invalid
       FROM ${table} WHERE deleted_at IS NULL AND status IN ('PENDING','APPROVED')
-    `).bind(month).first<{pending:number; approved:number}>();
-    if (!row || ![row.pending, row.approved].every(n => Number.isSafeInteger(n) && n >= 0)) {
+    `).bind(month).first<{pending:number; approved:number; invalid:number}>();
+    if (!row || row.invalid !== 0 || ![row.pending, row.approved].every(n => Number.isSafeInteger(n) && n >= 0)) {
       throw new Error("Invalid finance totals");
     }
-    return row;
+    return { pending: row.pending, approved: row.approved };
   };
   const [deposits, withdrawals] = await Promise.all([totals("deposits"), totals("withdrawals")]);
   const weighted = deposits.approved * 5 + withdrawals.approved * 2;

@@ -21,6 +21,9 @@ describe("finance review", () => {
     expect(review).toEqual({month:"2026-03", deposits:{approved:1000000,pending:100},
       withdrawals:{approved:600000,pending:100}, estimate:62000});
     expect(financePanel(review, '')).toContain("LKR 620.00");
+    await db.exec("INSERT INTO deposits VALUES (-1,'APPROVED','2026-03-01',NULL)");
+    await expect(getFinanceReview(db, new Date("2026-03-05"))).rejects.toThrow();
+    await db.exec("DELETE FROM deposits WHERE amount = -1");
     await db.exec("UPDATE deposits SET amount = -1 WHERE status = 'APPROVED'");
     await expect(getFinanceReview(db, new Date("2026-03-05"))).rejects.toThrow();
     expect(financePanel(undefined, '')).toContain("unavailable");

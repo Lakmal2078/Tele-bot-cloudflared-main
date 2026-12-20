@@ -52,24 +52,32 @@ jobs:
 
           work_dir="$RUNNER_TEMP/d1-restore"
           mkdir -p "$work_dir"
-          temp_db="restore-test-${GITHUB_RUN_ID}"
+          temp_db="restore-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           key="$BACKUP_KEY"
+          [[ "$key" =~ ^backups/d1/[0-9]{8}T[0-9]{6}Z$ ]] || { echo "Invalid backup prefix"; exit 1; }
+          archive="d1-${key##*/}.sql.gz"
+          created=false
 
           cleanup() {
-            npx wrangler d1 delete "$temp_db" --skip-confirmation || true
+            if [[ "$created" == true ]]; then
+              npx wrangler d1 delete "$temp_db" --skip-confirmation || true
+            fi
             rm -rf "$work_dir"
           }
           trap cleanup EXIT
 
           echo "::group::1. Download backup from R2"
-          npx wrangler r2 object get "$BACKUP_BUCKET/$key/d1-${key##*/}.sql.gz" --remote --file="$work_dir/backup.sql.gz"
-          test -s "$work_dir/backup.sql.gz"
+          for file in "$archive" "$archive.sha256" "$archive.json"; do
+            npx wrangler r2 object get "$BACKUP_BUCKET/$key/$file" --remote --file="$work_dir/$file"
+          done
+          node scripts/verify-backup-archive.mjs "$work_dir/$archive" "$key" "$BACKUP_BUCKET" fastxbetcash_bot-db
           echo "::endgroup::"
 
           echo "::group::2. Create temporary database and restore"
-          gunzip -c "$work_dir/backup.sql.gz" > "$work_dir/restore.sql"
+          gunzip -c "$work_dir/$archive" > "$work_dir/restore.sql"
           test -s "$work_dir/restore.sql"
           npx wrangler d1 create "$temp_db"
+          created=true
           npx wrangler d1 execute "$temp_db" --remote --file="$work_dir/restore.sql"
           echo "::endgroup::"
 

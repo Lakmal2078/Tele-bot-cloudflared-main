@@ -46,7 +46,7 @@ The workflow does not delete older backups and no retention period is configured
 
 ### Restore drill
 
-A backup is not considered recoverable until it has been restored and validated in the isolated staging D1 database. Do not restore a production dump into the production database as a test. The staging database is currently a separate empty resource; migration/schema preparation and a controlled restore validation remain outstanding.
+A backup is not considered recoverable until it has been restored and validated in the isolated staging D1 database. Do not restore a production dump into the production database as a test. The restore workflow downloads all three export files, checks the expected source identity and SHA-256, then creates an isolated temporary database. The remote workflow is not exercised by offline unit tests. An authorized, controlled restore drill and record-count/integrity checks remain outstanding. Archive hashes detect corruption, not an attacker who can replace the entire bundle; restrict bucket writes and review access.
 
 ## Health checks
 

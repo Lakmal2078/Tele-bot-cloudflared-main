@@ -214,6 +214,24 @@ describe("handleApiRequest", () => {
     await Promise.all(scheduled);
   });
 
+  it("rejects active document types and downloads PDFs rather than serving inline", async () => {
+    for (const [contentType, expected] of [["text/html", 415], ["image/svg+xml", 415], ["application/pdf", 200]] as const) {
+      const receiptEnv = { ...mockEnv, CHAT_MEDIA: {
+        put: async () => ({}), get: async () => ({
+          body: new Uint8Array([1,2,3]), httpMetadata: { contentType },
+        }),
+      }} as unknown as Env;
+      const response = await handleApiRequest(new Request("https://worker.test/api/admin/receipts?key=receipts/test", {
+        headers: { Authorization: `Bearer ${mockEnv.ADMIN_API_SECRET}` },
+      }), receiptEnv);
+      expect(response?.status).toBe(expected);
+      expect(response?.headers.get("Cache-Control")).toBe("no-store");
+      if (expected === 200) {
+        expect(response?.headers.get("Content-Disposition")).toBe("attachment");
+        expect(response?.headers.get("X-Frame-Options")).toBe("DENY");
+      }
+    }
+  });
   it("marks receipt responses as non-cacheable for GET and HEAD", async () => {
     const receiptEnv = {
       ...mockEnv,
