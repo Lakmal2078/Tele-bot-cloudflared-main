@@ -19,7 +19,7 @@ const env = {
 } as unknown as Env;
 
 function renderHtml(): string {
-  return renderLandingPage(env, new Request("https://fast-xbet.lk/"), "testnonce");
+  return renderLandingPage(env, new Request("https://fast-xbet.lk/si/"), "testnonce");
 }
 
 describe("landing page accessibility markup", () => {
@@ -86,7 +86,7 @@ describe("landing page accessibility markup", () => {
 });
 
 it("renders accessible contact links with nonce and no inline handlers", () => {
-  for (const path of ["/", "/en/", "/ta/"]) {
+  for (const path of ["/", "/si/", "/ta/"]) {
     const html = renderLandingPage({ ...env, WHATSAPP_NUMBER: "94770000000", FACEBOOK_PAGE_URL: "https://facebook.com/fastxcash" }, new Request("https://fast-xbet.lk" + path), "contact-nonce");
     const links = html.match(/<a class="contactLink[^>]+>/g) || [];
     expect(links.length).toBeGreaterThanOrEqual(4);

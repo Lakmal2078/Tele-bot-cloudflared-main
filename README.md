@@ -26,7 +26,7 @@ Fast X Cash is a production Telegram bot running on **Cloudflare Workers + TypeS
 ## Features
 
 - Telegram webhook bot built with [grammY](https://grammy.dev/).
-- Languages: **Sinhala (SI)**, **English (EN)**, and **Tamil (TA)** across both the Telegram bot and localized web pages (`/`, `/en/`, `/ta/`).
+- Languages: **Sinhala (SI)**, **English (EN)**, and **Tamil (TA)** across both the Telegram bot and localized web pages (`/si/`, `/`, `/ta/`).
 - Public commands: `/start`, `/menu`, `/tips`, `/scores`, `/odds`, `/roi`, `/deposit`, `/confirm_deposit`, `/withdraw`, `/register`, `/referrals`, `/history`, `/dashboard`, `/ticket`, `/safety`, `/id`, `/language`, `/help`, `/cancel`.
 - Free sports tips with configurable feeds, quality thresholds, freshness limits, publishing caps, and dynamic sport filter tabs.
 - **1,000-Credit Odds API Governance (`src/oddsCreditManager.ts`):** Tracks two 500-credit keys (`ODDS_API_KEY` + `ODDS_API_KEY_2`) together across feature buckets (`tips: 519`, `scores: 160`, `odds_refresh: 160`, `on_demand: 80`, `reserve: 81`) with automatic `800 / 900 / 950 / 1,000` protection tiers and one-time Admin Telegram alerts.
@@ -251,7 +251,7 @@ Further provider notes are in [`docs/free-tips.md`](./docs/free-tips.md).
 
 | Method | Path | Description |
 |---|---|---|
-| GET, HEAD | `/`, `/en/`, `/ta/` | Localized landing pages (Sinhala default, English, Tamil) |
+| GET, HEAD | `/`, `/si/`, `/ta/` | Localized landing pages (English default, Sinhala, Tamil; legacy `/en/` redirects to `/`) |
 | GET, HEAD | `/privacy`, `/privacy-policy`, `/legal/privacy` | Privacy policy |
 | GET, HEAD | `/robots.txt` | Robots policy generated from `PUBLIC_BASE_URL` |
 | GET, HEAD | `/sitemap.xml` | XML sitemap with `hreflang` alternates and SEO guides |

@@ -6,9 +6,9 @@ This implementation adds three server-rendered, indexable guide pages in Sinhala
 
 | Guide | Sinhala | English | Tamil |
 |---|---|---|---|
-| Deposit | `/deposit-guide` | `/en/deposit-guide` | `/ta/deposit-guide` |
-| Withdrawal | `/withdrawal-guide` | `/en/withdrawal-guide` | `/ta/withdrawal-guide` |
-| Free sports tips | `/free-sports-tips` | `/en/free-sports-tips` | `/ta/free-sports-tips` |
+| Deposit | `/si/deposit-guide` | `/deposit-guide` | `/ta/deposit-guide` |
+| Withdrawal | `/si/withdrawal-guide` | `/withdrawal-guide` | `/ta/withdrawal-guide` |
+| Free sports tips | `/si/free-sports-tips` | `/free-sports-tips` | `/ta/free-sports-tips` |
 
 The canonical form omits a trailing slash; slash variants receive a permanent redirect. Each localized version emits a self-canonical URL, reciprocal `hreflang` alternates (`si`, `en`, `ta`, `x-default`), Open Graph/Twitter metadata, and Article, BreadcrumbList and FAQPage JSON-LD. The nine guide URLs are included in both sitemap response paths.
 

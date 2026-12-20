@@ -24,7 +24,7 @@ The CI deployment workflow performs the quality gates and migration validation b
 ## Contact-channel post-deploy verification
 
 - Open the bot's `/start`, `/menu`, `/help` and `/ticket` commands; verify the configured WhatsApp contact is reachable and Facebook is available in the menu and help.
-- Open `/`, `/en/` and `/ta/` on mobile and desktop; verify the WhatsApp and Facebook links open the intended business contact and stable page.
+- Open `/`, `/si/` and `/ta/` on mobile and desktop; verify the WhatsApp and Facebook links open the intended business contact and stable page.
 - Confirm the cashier remains disabled and no payment destinations have changed.
 
 ## D1 backups

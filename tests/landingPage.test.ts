@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { renderLandingPage } from "../src/landingPage";
+import { describe, expect, it, vi } from "vitest";
+import { runInNewContext } from "node:vm";
+import { makeLangUrl, renderLandingPage } from "../src/landingPage";
 import { handleApiRequest } from "../src/apiRoutes";
 import type { Env, D1Database } from "../src/types";
 import { createMockD1 } from "./helpers/mockD1";
@@ -36,7 +37,8 @@ describe("Landing Page Render & SEO", () => {
     const nonce = "testnonce123456";
     const html = renderLandingPage(mockEnv, req, nonce);
 
-    expect(html).toContain('<html lang="si">');
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('<link rel="canonical" href="https://fast-xbet.lk/">');
     expect(html).toContain(`nonce="${nonce}"`);
     expect(html).toContain('<link rel="icon" type="image/png" href="/favicon.png">');
     expect(html).toContain('<link rel="apple-touch-icon" href="/favicon.png">');
@@ -46,8 +48,8 @@ describe("Landing Page Render & SEO", () => {
   it("uses PUBLIC_BASE_URL and ignores attacker-controlled host headers", () => {
     const req = new Request("https://attacker.example/?lang=en", { headers: { Host: "attacker.example", "X-Forwarded-Host": "attacker.example" } });
     const html = renderLandingPage(mockEnv, req);
-    expect(html).toContain('<link rel="canonical" href="https://fast-xbet.lk/en/">');
-    expect(html).toContain('property="og:url" content="https://fast-xbet.lk/en/"');
+    expect(html).toContain('<link rel="canonical" href="https://fast-xbet.lk/">');
+    expect(html).toContain('property="og:url" content="https://fast-xbet.lk/"');
     expect(html).not.toContain("attacker.example");
   });
 
@@ -58,7 +60,7 @@ describe("Landing Page Render & SEO", () => {
   });
 
   it("detects language from ?lang=en query parameter", () => {
-    const req = new Request("https://fast-xbet.lk/en/");
+    const req = new Request("https://fast-xbet.lk/?lang=en");
     const html = renderLandingPage(mockEnv, req);
     expect(html).toContain('<html lang="en">');
     expect(html).toContain("Open Telegram Bot");
@@ -71,8 +73,8 @@ describe("Landing Page Render & SEO", () => {
   });
 
   it("localizes content throughout the page for Sinhala, English, and Tamil", () => {
-    const si = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/"));
-    const en = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/en/"));
+    const si = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/si/"));
+    const en = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/"));
     const ta = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/ta/"));
 
     expect(si).toContain("තැන්පතු සහ Bonus ගණකය");
@@ -125,13 +127,13 @@ describe("Landing Page Render & SEO", () => {
 
   it("self-canonicalizes explicit language URLs while keeping the root stable", () => {
     const si = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/?lang=si"));
-    const en = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/en/"));
+    const en = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/"));
     const ta = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/?lang=ta"));
-    const negotiated = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/", { headers: { "Accept-Language": "en-US,en;q=0.9" } }));
-    expect(si).toContain('<link rel="canonical" href="https://fast-xbet.lk/">');
-    expect(en).toContain('<link rel="canonical" href="https://fast-xbet.lk/en/">');
+    const negotiated = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/", { headers: { "Accept-Language": "si-LK,si;q=0.9" } }));
+    expect(si).toContain('<link rel="canonical" href="https://fast-xbet.lk/si/">');
+    expect(en).toContain('<link rel="canonical" href="https://fast-xbet.lk/">');
     expect(ta).toContain('<link rel="canonical" href="https://fast-xbet.lk/ta/">');
-    expect(negotiated).toContain('<html lang="si">');
+    expect(negotiated).toContain('<html lang="en">');
     expect(negotiated).toContain('<link rel="canonical" href="https://fast-xbet.lk/">');
   });
 
@@ -143,36 +145,40 @@ describe("Landing Page Render & SEO", () => {
     expect(html).toContain('hreflang="en"');
     expect(html).toContain('hreflang="ta"');
     expect(html).toContain('hreflang="x-default" href="https://fast-xbet.lk/"');
-    expect(html).toContain('hreflang="si" href="https://fast-xbet.lk/"');
-    expect(html).toContain('hreflang="en" href="https://fast-xbet.lk/en/"');
+    expect(html).toContain('hreflang="si" href="https://fast-xbet.lk/si/"');
+    expect(html).toContain('hreflang="en" href="https://fast-xbet.lk/"');
     expect(html).toContain('hreflang="ta" href="https://fast-xbet.lk/ta/"');
   });
 
   it("serves clean localized landing routes with matching canonical URLs", async () => {
     const workerModule = await import("../src/worker");
-    const en = await workerModule.default.fetch(new Request("https://fast-xbet.lk/en/"), mockEnv);
-    const ta = await workerModule.default.fetch(new Request("https://fast-xbet.lk/ta/"), mockEnv);
-    expect(en.status).toBe(200);
-    expect(await en.text()).toContain('<html lang="en">');
-    expect(ta.status).toBe(200);
-    expect(await ta.text()).toContain('<html lang="ta">');
+    for (const [lang, path] of [["en", "/"], ["si", "/si/"], ["ta", "/ta/"]]) {
+      const res = await workerModule.default.fetch(new Request("https://fast-xbet.lk" + path), mockEnv);
+      expect(res.status).toBe(200);
+      const html = await res.text();
+      expect(html).toContain('<html lang="' + lang + '">');
+      expect(html).toContain('<link rel="canonical" href="https://fast-xbet.lk' + path + '">');
+    }
   });
 
-  it("normalizes locale route trailing slashes", async () => {
+  it("normalizes locale aliases and preserves query strings", async () => {
     const workerModule = await import("../src/worker");
-    const en = await workerModule.default.fetch(new Request("https://fast-xbet.lk/en"), mockEnv);
-    const si = await workerModule.default.fetch(new Request("https://fast-xbet.lk/si/"), mockEnv);
-    expect(en.status).toBe(301);
-    expect(en.headers.get("Location")).toBe("https://fast-xbet.lk/en/");
-    expect(si.status).toBe(301);
-    expect(si.headers.get("Location")).toBe("https://fast-xbet.lk/");
+    for (const [from, to] of [["/en", "/"], ["/en/", "/"], ["/si", "/si/"], ["/ta", "/ta/"]]) {
+      for (const method of ["GET", "HEAD"]) {
+        const res = await workerModule.default.fetch(new Request("https://fast-xbet.lk" + from + "?utm_source=test", { method }), mockEnv);
+        expect(res.status).toBe(301);
+        expect(res.headers.get("Location")).toBe("https://fast-xbet.lk" + to + "?utm_source=test");
+      }
+    }
   });
 
-  it("permanently redirects legacy locale query URLs to clean paths", async () => {
+  it("renders legacy query locale URLs directly", async () => {
     const workerModule = await import("../src/worker");
-    const res = await workerModule.default.fetch(new Request("https://fast-xbet.lk/?lang=en&utm_source=test"), mockEnv);
-    expect(res.status).toBe(301);
-    expect(res.headers.get("Location")).toBe("https://fast-xbet.lk/en/?utm_source=test");
+    for (const lang of ["si", "en", "ta"]) {
+      const res = await workerModule.default.fetch(new Request("https://fast-xbet.lk/?lang=" + lang + "&utm_source=test"), mockEnv);
+      expect(res.status).toBe(200);
+      expect(await res.text()).toContain('<html lang="' + lang + '">');
+    }
   });
 
   it("redirects privacy aliases to the canonical privacy route", async () => {
@@ -194,7 +200,7 @@ describe("Landing Page Render & SEO", () => {
   });
 
   it("renders 18+ Responsible Gaming notices and badges", () => {
-    const req = new Request("https://fast-xbet.lk/");
+    const req = new Request("https://fast-xbet.lk/si/");
     const html = renderLandingPage(mockEnv, req);
     expect(html).toContain("18+");
     expect(html).toContain("වගකීමෙන් ක්‍රීඩා කරන්න");
@@ -207,18 +213,16 @@ describe("Landing Page Render & SEO", () => {
     expect(html).toContain("start=landing");
   });
 
-  it("renders contact links only when configured in each locale", () => {
-    for (const path of ["/", "/en/", "/ta/"]) {
-      const req = new Request("https://fast-xbet.lk" + path);
-      const configured = renderLandingPage({ ...mockEnv, WHATSAPP_NUMBER: "077-000-0000", FACEBOOK_PAGE_URL: "https://facebook.com/fastxcash/" }, req, "nonce-contact");
-      expect(configured).toContain('href="https://wa.me/94770000000"');
-      expect(configured).toContain('href="https://www.facebook.com/fastxcash"');
-      expect(configured).toContain('nonce="nonce-contact"');
-      for (const settings of [{}, { WHATSAPP_NUMBER: "12345", FACEBOOK_PAGE_URL: "https://evil.com/" }]) {
-        const html = renderLandingPage({ ...mockEnv, ...settings }, req);
-        expect(html).not.toContain('href="https://wa.me/');
-        expect(html).not.toContain('href="https://www.facebook.com/');
-      }
+  it.each(["/", "/si/", "/ta/"])("renders contact links only when configured at %s", (path) => {
+    const req = new Request("https://fast-xbet.lk" + path);
+    const configured = renderLandingPage({ ...mockEnv, WHATSAPP_NUMBER: "077-000-0000", FACEBOOK_PAGE_URL: "https://facebook.com/fastxcash/" }, req, "nonce-contact");
+    expect(configured).toContain('href="https://wa.me/94770000000"');
+    expect(configured).toContain('href="https://www.facebook.com/fastxcash"');
+    expect(configured).toContain('nonce="nonce-contact"');
+    for (const settings of [{}, { WHATSAPP_NUMBER: "12345", FACEBOOK_PAGE_URL: "https://evil.com/" }]) {
+      const html = renderLandingPage({ ...mockEnv, ...settings }, req);
+      expect(html).not.toContain('href="https://wa.me/');
+      expect(html).not.toContain('href="https://www.facebook.com/');
     }
   });
 
@@ -266,7 +270,7 @@ describe("Landing Page Render & SEO", () => {
   });
 
   it("renders all 6 landing page enhancements (promo copy, payment UX, chat simulation, fonts, calculator, tips tabs)", () => {
-    const req = new Request("https://fast-xbet.lk/");
+    const req = new Request("https://fast-xbet.lk/si/");
     const html = renderLandingPage(mockEnv, req, "testnonce123");
 
     // 1. Live tips feed with filter tabs and live badge
@@ -438,13 +442,17 @@ describe("Landing Page Render & SEO", () => {
     expect(sitemapRes.headers.get("Content-Type")).toContain("application/xml");
     const sitemapXml = await sitemapRes.text();
     expect(sitemapXml).toContain("<loc>https://fast-xbet.lk/</loc>");
-    expect(sitemapXml).toContain("<loc>https://fast-xbet.lk/en/</loc>");
+    expect(sitemapXml).toContain("<loc>https://fast-xbet.lk/si/</loc>");
     expect(sitemapXml).toContain("<loc>https://fast-xbet.lk/ta/</loc>");
     expect(sitemapXml).toContain("<loc>https://fast-xbet.lk/deposit-guide</loc>");
-    expect(sitemapXml).toContain("<loc>https://fast-xbet.lk/en/withdrawal-guide</loc>");
+    expect(sitemapXml).toContain("<loc>https://fast-xbet.lk/si/withdrawal-guide</loc>");
     expect(sitemapXml).toContain("<loc>https://fast-xbet.lk/ta/free-sports-tips</loc>");
     expect(sitemapXml.match(/<loc>/g)).toHaveLength(13);
-    expect(sitemapXml).toContain('hreflang="si" href="https://fast-xbet.lk/"');
+    expect(sitemapXml).toContain('hreflang="si" href="https://fast-xbet.lk/si/"');
+    expect(sitemapXml).toContain('hreflang="en" href="https://fast-xbet.lk/"');
+    expect(sitemapXml).toContain('hreflang="x-default" href="https://fast-xbet.lk/"');
+    expect(sitemapXml).toContain("<lastmod>2026-12-21</lastmod>");
+    expect(sitemapXml).not.toContain("https://fast-xbet.lk/en/");
   });
 
   it("returns a real 404 for unknown routes instead of the homepage", async () => {
@@ -487,13 +495,17 @@ describe("Landing Page Render & SEO", () => {
     const xml = await res!.text();
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
     expect(xml).toContain("<loc>https://fast-xbet.lk/</loc>");
-    expect(xml).toContain("<loc>https://fast-xbet.lk/en/</loc>");
+    expect(xml).toContain("<loc>https://fast-xbet.lk/si/</loc>");
     expect(xml).toContain("<loc>https://fast-xbet.lk/ta/</loc>");
     expect(xml).toContain("<loc>https://fast-xbet.lk/deposit-guide</loc>");
-    expect(xml).toContain("<loc>https://fast-xbet.lk/en/withdrawal-guide</loc>");
+    expect(xml).toContain("<loc>https://fast-xbet.lk/si/withdrawal-guide</loc>");
     expect(xml).toContain("<loc>https://fast-xbet.lk/ta/free-sports-tips</loc>");
     expect(xml.match(/<loc>/g)).toHaveLength(13);
-    expect(xml).toContain('hreflang="si" href="https://fast-xbet.lk/"');
+    expect(xml).toContain('hreflang="si" href="https://fast-xbet.lk/si/"');
+    expect(xml).toContain('hreflang="en" href="https://fast-xbet.lk/"');
+    expect(xml).toContain('hreflang="x-default" href="https://fast-xbet.lk/"');
+    expect(xml).toContain("<lastmod>2026-12-21</lastmod>");
+    expect(xml).not.toContain("https://fast-xbet.lk/en/");
     expect(xml).toContain('hreflang="en"');
     expect(xml).toContain('hreflang="ta"');
   });
@@ -501,12 +513,70 @@ describe("Landing Page Render & SEO", () => {
   it("preserves query parameters when generating language switch links", () => {
     const req = new Request("https://fast-xbet.lk/?utm_source=facebook&tag=promo100&lang=si");
     const html = renderLandingPage(mockEnv, req);
-    expect(html).toContain('href="/en/?utm_source=facebook&amp;tag=promo100"');
+    expect(html).toContain('href="/?utm_source=facebook&amp;tag=promo100"');
     expect(html).toContain('href="/ta/?utm_source=facebook&amp;tag=promo100"');
   });
 
+  it("maps language switch and guide links to the new locale paths", () => {
+    const request = new Request("https://fast-xbet.lk/?lang=si&utm_source=test");
+    expect(makeLangUrl(request, "en")).toBe("/?utm_source=test");
+    expect(makeLangUrl(request, "si")).toBe("/si/?utm_source=test");
+    expect(makeLangUrl(request, "ta")).toBe("/ta/?utm_source=test");
+    for (const [lang, prefix] of [["en", ""], ["si", "/si"], ["ta", "/ta"]]) {
+      const html = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk" + prefix + "/"));
+      expect(html.match(/data-lang="si" href="\/si\/"/g)).toHaveLength(2);
+      expect(html.match(/data-lang="en" href="\/"/g)).toHaveLength(2);
+      expect(html.match(/data-lang="ta" href="\/ta\/"/g)).toHaveLength(2);
+      for (const slug of ["deposit-guide", "withdrawal-guide", "free-sports-tips"]) {
+        expect(html).toContain('href="' + prefix + '/' + slug + '"');
+      }
+      expect(html).toContain('<html lang="' + lang + '">');
+    }
+  });
+
+  it("restores saved preferences only at the root and saves desktop/mobile language clicks", () => {
+    function runPreference(path: string, saved?: string) {
+      const location = new URL("https://fast-xbet.lk" + path);
+      const html = renderLandingPage(mockEnv, new Request(location));
+      const script = html.split("// 3. Language preference persistence")[1].split("// 4. Promo Code")[0];
+      const lang = html.match(/<html lang="(.*?)">/)![1];
+      const replace = vi.fn();
+      const setItem = vi.fn();
+      const listeners: Array<() => void> = [];
+      const links = ["si", "en", "ta", "si", "en", "ta"].map(target => ({
+        getAttribute: () => target,
+        addEventListener: (_event: string, listener: () => void) => listeners.push(listener),
+      }));
+      const querySelectorAll = vi.fn(() => links);
+      runInNewContext(script, {
+        URL, URLSearchParams,
+        window: { location: { href: location.href, pathname: location.pathname, search: location.search, replace } },
+        document: { documentElement: { lang }, querySelectorAll },
+        localStorage: { getItem: () => saved, setItem },
+      });
+      return { replace, setItem, listeners, querySelectorAll };
+    }
+
+    const first = runPreference("/");
+    expect(first.replace).not.toHaveBeenCalled();
+    expect(first.setItem).not.toHaveBeenCalled();
+    expect(runPreference("/", "en").replace).not.toHaveBeenCalled();
+    expect(runPreference("/?utm_source=test", "si").replace).toHaveBeenCalledWith("https://fast-xbet.lk/si/?utm_source=test");
+    expect(runPreference("/", "ta").replace).toHaveBeenCalledWith("https://fast-xbet.lk/ta/");
+    expect(runPreference("/si/", "ta").replace).not.toHaveBeenCalled();
+    expect(runPreference("/ta/?lang=si", "si").replace).not.toHaveBeenCalled();
+    const explicit = runPreference("/?lang=si", "en");
+    expect(explicit.replace).not.toHaveBeenCalled();
+    expect(explicit.setItem).toHaveBeenCalledWith("fast_xbet_lang", "si");
+    expect(first.querySelectorAll).toHaveBeenCalledWith(".langs a[data-lang], #mobileNav a[data-lang]");
+    first.listeners.forEach((listener, i) => {
+      listener();
+      expect(first.setItem).toHaveBeenLastCalledWith("fast_xbet_lang", ["si", "en", "ta"][i % 3]);
+    });
+  });
+
   it("includes responsible gambling helplines (1926, 1333, begambleaware.org) and bonus compliance", () => {
-    const req = new Request("https://fast-xbet.lk/");
+    const req = new Request("https://fast-xbet.lk/si/");
     const html = renderLandingPage(mockEnv, req);
     expect(html).toContain("1926");
     expect(html).toContain("1333");
