@@ -331,12 +331,17 @@ export function createBot(env: Env) {
   // The cashier is fail-closed unless it is explicitly enabled in runtime config.
   // Check commands, old inline buttons, and any message continuing a saved flow.
   bot.use(async (ctx, next) => {
+    const decision = ctx.callbackQuery?.data || "";
+    if (/^(dep|wd):/.test(decision) && !cashier.isValidCashierDecision(decision)) {
+      await ctx.answerCallbackQuery({ text: "Invalid request", show_alert: true });
+      return;
+    }
     const enabled = ctx.env.CASHIER_ENABLED?.trim().toLowerCase() === "true";
     if (enabled) return next();
 
     const command = ctx.message?.text?.trimStart().match(/^\/(deposit|withdraw|confirm_deposit|confirm)(?:@\w+)?(?:\s|$)/i);
     const callback = ctx.callbackQuery?.data || "";
-    const cashierCallback = callback === "deposit" || callback === "withdraw" || callback === "confirm_deposit" ||
+    const cashierCallback = cashier.isValidCashierDecision(callback) || callback === "deposit" || callback === "withdraw" || callback === "confirm_deposit" ||
       callback.startsWith("pay_dep:") || callback.startsWith("pay_wd:") || callback.startsWith("conf_dep:") ||
       callback.startsWith("dep_amt:") || callback.startsWith("wd_amt:");
 
@@ -2691,7 +2696,7 @@ export function createBot(env: Env) {
       }
 
       const status = action === "approve" ? "APPROVED" : "REJECTED";
-      const updated = await db.updateDepositStatus(env.DB, id, status);
+      const updated = await db.updateDepositStatus(env.DB, id, status, user.id);
       if (!updated) {
         await ctx.answerCallbackQuery({
           text: "⚠️ මෙම තැන්පතු ඉල්ලීම දැනටමත් වෙනත් Admin කෙනෙකු විසින් සකසා ඇත! (Already processed)",
@@ -2813,7 +2818,7 @@ export function createBot(env: Env) {
       }
 
       const status = action === "approve" ? "APPROVED" : "REJECTED";
-      const updated = await db.updateWithdrawalStatus(env.DB, id, status);
+      const updated = await db.updateWithdrawalStatus(env.DB, id, status, user.id);
       if (!updated) {
         await ctx.answerCallbackQuery({
           text: "⚠️ මෙම මුදල් ලබාගැනීමේ ඉල්ලීම දැනටමත් වෙනත් Admin කෙනෙකු විසින් සකසා ඇත! (Already processed)",

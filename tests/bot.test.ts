@@ -64,3 +64,25 @@ describe("Telegram Bot Core (createBot)", () => {
     );
   });
 });
+
+describe("closed cashier", () => {
+  it.each(["dep:approve:12","wd:reject:34","wd:approve:34","dep:reject:12","dep:bad:2","wd:approve:1x"])("blocks %s before transaction lookup", async data => {
+    const db = createMockD1();
+    const queries: string[] = [];
+    const prepare = db.prepare;
+    db.prepare = (query: string) => { queries.push(query); return prepare(query); };
+    const bot = createBot({ ...mockEnv, DB: db, CASHIER_ENABLED: "false" });
+    bot.botInfo = { id: 1, first_name: "Test", username: "test_bot", is_bot: true } as typeof bot.botInfo;
+    const calls: string[] = [];
+    bot.api.config.use(async (_prev, method) => {
+      calls.push(method);
+      return { ok: true, result: true } as any;
+    });
+    await bot.handleUpdate({update_id: 10, callback_query: {
+      id: "abc", chat_instance: "test", data,
+      from: { id: 123456789, first_name: "Admin", is_bot: false },
+    }});
+    expect(calls).toEqual(["answerCallbackQuery"]);
+    expect(queries.join(" ")).not.toMatch(/deposits|withdrawals/i);
+  });
+});

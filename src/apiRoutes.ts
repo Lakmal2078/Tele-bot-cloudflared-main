@@ -1,3 +1,4 @@
+import { getFinanceReview } from "./financeReview";
 import type { Env, ExecutionContext } from "./types";
 import { normalizePublicBaseUrl } from "./landingPage";
 import { OG_IMAGE_PNG, OG_IMAGE_JPEG } from "./ogImage";
@@ -1609,7 +1610,8 @@ ${guideEntries}
     const metricParam = url.searchParams.get("metric") === "count" ? "count" : "volume";
 
     try {
-      const [stats, trends, dashboard, r2Analytics, funnel, oddsBudget, tipsPerformance, recentValueAlerts, oddsMonitor, channelGrowth] = await Promise.all([
+      const [financeReview, stats, trends, dashboard, r2Analytics, funnel, oddsBudget, tipsPerformance, recentValueAlerts, oddsMonitor, channelGrowth] = await Promise.all([
+        getFinanceReview(env.DB).catch(() => undefined),
         getStats(env.DB),
         getDailyFinancialTrends(env.DB, safeDays),
         getOperationsDashboard(env.DB).catch(() => null),
@@ -1632,6 +1634,7 @@ ${guideEntries}
           days: safeDays,
           metric: metricParam,
           isAuthorized: isAuth,
+          financeReview,
           r2Analytics,
           tickets: dashboard?.tickets || [],
           alerts: dashboard?.alerts || [],

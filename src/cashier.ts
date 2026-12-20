@@ -657,3 +657,8 @@ export async function processWithdrawalSubmission(params: ProcessWithdrawalParam
     fraudFlags: fraudCheck.flags,
   };
 }
+
+export function isValidCashierDecision(data: string): boolean {
+  const match = /^(?:dep|wd):(?:approve|reject):([1-9][0-9]*)$/.exec(data);
+  return Boolean(match && Number.isSafeInteger(Number(match[1])));
+}

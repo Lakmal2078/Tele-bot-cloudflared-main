@@ -1,3 +1,4 @@
+import { financePanel } from "./financeReview";
 import type { Env, SystemStats, DailyTrendItem, AttributionFunnelStats } from "./types";
 import type { R2StorageAnalytics } from "./r2";
 import type { MonthlyCreditSummary } from "./oddsCreditManager";
@@ -19,6 +20,7 @@ function escapeText(value: string): string {
 }
 
 export interface AdminPageData {
+  financeReview?: Parameters<typeof financePanel>[0];
   stats: SystemStats;
   trends: DailyTrendItem[];
   days: number;
@@ -684,7 +686,7 @@ export function renderAdminPage(
       </div>
 
       <div class="kpi-card" id="kpi-net">
-        <div class="kpi-label" style="color: #38bdf8;">⚖️ Net Cashflow</div>
+        <div class="kpi-label" style="color: #38bdf8;">⚖️ Approved volume difference</div>
         <div class="kpi-value" style="color: ${stats.approvedDepositsVolume >= stats.approvedWithdrawalsVolume ? '#10b981' : '#f43f5e'};">
           LKR ${(stats.approvedDepositsVolume - stats.approvedWithdrawalsVolume).toLocaleString()}
         </div>
@@ -692,6 +694,7 @@ export function renderAdminPage(
       </div>
     </div>
 
+    ${isAuthorized ? financePanel(data.financeReview, nonceAttr) : ""}
     <!-- Cloudflare R2 Analytics & Polling Dashboard Section -->
     <section class="card" id="section-r2-analytics" style="margin-bottom: 24px; border: 1px solid rgba(56, 189, 248, 0.2); background: linear-gradient(145deg, #0b1322, #070b13);">
       <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 4px;">
@@ -1150,7 +1153,7 @@ export function renderAdminPage(
         <div>Window Period: <strong style="color: #f1f5f9;" id="summary-window-period">Last ${trends.length} days</strong></div>
         <div>Total Window Deposits: <strong style="color: #10b981;" id="summary-dep-vol">LKR ${totalDepVol.toLocaleString()}</strong></div>
         <div>Total Window Withdrawals: <strong style="color: #f59e0b;" id="summary-wd-vol">LKR ${totalWdVol.toLocaleString()}</strong></div>
-        <div>Window Net Cashflow: <strong style="color: ${netTrendVol >= 0 ? '#10b981' : '#f43f5e'};" id="summary-net-vol">${netTrendVol >= 0 ? '+' : ''}LKR ${netTrendVol.toLocaleString()}</strong></div>
+        <div>Window Approved volume difference: <strong style="color: ${netTrendVol >= 0 ? '#10b981' : '#f43f5e'};" id="summary-net-vol">${netTrendVol >= 0 ? '+' : ''}LKR ${netTrendVol.toLocaleString()}</strong></div>
         <div>Total Activity: <strong style="color: #38bdf8;" id="summary-activity">${totalTxs} transactions</strong></div>
       </div>
 
@@ -1165,7 +1168,7 @@ export function renderAdminPage(
               <th>Date</th>
               <th style="text-align: right;">Deposits (Vol &amp; Txs)</th>
               <th style="text-align: right;">Withdrawals (Vol &amp; Txs)</th>
-              <th style="text-align: right;">Net Cashflow</th>
+              <th style="text-align: right;">Approved volume difference</th>
               <th style="text-align: center;">Transactions</th>
             </tr>
           </thead>
@@ -1235,16 +1238,7 @@ export function renderAdminPage(
             <span style="color: #10b981; font-family: monospace;">433 / 512 chars</span>
           </div>
           <div id="copy-desc-box" style="background: #0a111e; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; color: #e2e8f0; font-family: sans-serif; white-space: pre-line; flex: 1; margin-bottom: 10px;">⚡ Welcome to Fast xBet Cash 🇱🇰
-Official 1xBet Sri Lanka Cash Desk.
-
-What we offer:
-💳 Instant 1xBet Local Deposits (eZ Cash, mCash, FriMi, Bank Transfer)
-🚀 Fast 5–15 min Withdrawals directly to your local account
-⚽ Daily Free VIP Sports Betting Tips with top winning odds
-🌐 24/7 Sinhala, English & Tamil Live Customer Support
-🔒 100% Secure, Verified & 0% Hidden Fees!
-
-Tap 'Start' below to begin now! 👇</div>
+Independent support in Sinhala, English and Tamil. Service availability varies. Never share passwords or OTPs. 18+.</div>
           <button type="button" class="btn-tab" aria-live="polite" data-copy-target="copy-desc-box" data-copy-label="📋 Copy Description Text" style="width: 100%; text-align: center; justify-content: center; padding: 8px; cursor: pointer;">
             📋 Copy Description Text
           </button>
@@ -1256,7 +1250,7 @@ Tap 'Start' below to begin now! 👇</div>
             <span>ℹ️ About Text (/setabouttext)</span>
             <span style="color: #10b981; font-family: monospace;">109 / 120 chars</span>
           </div>
-          <div id="copy-about-box" style="background: #0a111e; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; color: #e2e8f0; font-family: sans-serif; white-space: pre-line; flex: 1; margin-bottom: 10px;">⚡ Fast xBet Cash 🇱🇰 | Official 1xBet Sri Lanka Cash Desk. Instant deposits, fast withdrawals &amp; daily free tips!</div>
+          <div id="copy-about-box" style="background: #0a111e; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; color: #e2e8f0; font-family: sans-serif; white-space: pre-line; flex: 1; margin-bottom: 10px;">⚡ Fast xBet Cash 🇱🇰 | Independent multilingual support. 18+ only.</div>
           <button type="button" class="btn-tab" aria-live="polite" data-copy-target="copy-about-box" data-copy-label="📋 Copy About Text" style="width: 100%; text-align: center; justify-content: center; padding: 8px; cursor: pointer;">
             📋 Copy About Text
           </button>
