@@ -140,6 +140,7 @@ try {
   await response("/api/admin/receipts?key=../anything",400,{headers:auth});
   await response("/api/admin/receipts?key=receipts/missing.jpg",404,{headers:auth});
   passed("receipt HEAD, content-type, key and missing object guards");
+  await response("/api/cleanup/logs",400,{method:"POST",headers:jsonHeaders,body:JSON.stringify(null)});
   await response("/api/cleanup/logs",400,{method:"POST",headers:jsonHeaders,body:JSON.stringify({retentionDays:1})});
   const preview = await response("/api/cleanup/logs",200,{method:"POST",headers:jsonHeaders,body:JSON.stringify({retentionDays:30})});
   assert.equal((await preview.json()).summary.dryRun,true);

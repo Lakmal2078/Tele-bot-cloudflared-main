@@ -1306,8 +1306,9 @@ ${guideEntries}
     }
     let days = 30;
     try {
-      const body = (await request.json()) as { retentionDays?: number };
-      if (body?.retentionDays !== undefined) {
+      const body: unknown = await request.json();
+      if (!body || typeof body !== "object" || Array.isArray(body)) return json({ ok: false, error: "Invalid JSON body" }, 400);
+      if ("retentionDays" in body && body.retentionDays !== undefined) {
         if (!isValidRetentionDays(body.retentionDays)) return json({ ok: false, error: "Retention days must be an integer between 30 and 3650" }, 400);
         days = body.retentionDays;
       }

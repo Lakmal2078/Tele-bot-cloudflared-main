@@ -643,13 +643,15 @@ export async function promptToFillMissing(env, scanResults) {
 /** Atomically save without creating extra credential copies; owner-only permissions. */
 export function saveEnvToFile(env) {
   const content = serializeEnvFile(env);
-  const temporary = ENV_FILE + ".tmp-" + crypto.randomBytes(12).toString("hex");
+  // Atomically create a private directory inside the operator-selected project.
+  const temporaryDir = fs.mkdtempSync(ENV_FILE + ".tmp-");
+  const temporary = path.join(temporaryDir, "env");
   try {
     fs.writeFileSync(temporary, content, { encoding: "utf8", mode: 0o600, flag: "wx" });
     fs.renameSync(temporary, ENV_FILE);
     console.log(`${c.bold}${c.green}💾 Saved environment variables (values hidden).${c.reset}`);
   } finally {
-    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
+    fs.rmSync(temporaryDir, { recursive: true, force: true });
   }
 }
 

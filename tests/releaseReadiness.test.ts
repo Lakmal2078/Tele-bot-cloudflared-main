@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
+const actionReferences = (workflow: string) => [...workflow.matchAll(/^\s*(?:-\s+)?uses:\s*([^\s#]+)/gm)].map(m => m[1]);
+
 describe("release review guards", () => {
   it("blocks the production deployment command before any Wrangler action", () => {
     const result = spawnSync("bash", ["deploy.sh"], { encoding: "utf8", timeout: 5000 });
@@ -16,11 +18,15 @@ describe("release review guards", () => {
     expect(external).not.toMatch(/id-token: write|secrets\.|@canary/);
     expect(readFileSync(".github/workflows/ci-cd.yml", "utf8")).toContain("if: ${{ false }}");
   });
+  it("detects named and unnamed workflow action declarations", () => {
+    const example = "steps:\n  - uses: actions/checkout@v4\n  - name: Example\n    uses: actions/setup-node@v4";
+    expect(actionReferences(example)).toEqual(["actions/checkout@v4", "actions/setup-node@v4"]);
+  });
   it("pins every external workflow action to a full commit SHA", () => {
     for (const name of readdirSync(".github/workflows").filter((name) => /\.ya?ml$/.test(name))) {
       const workflow = readFileSync(`.github/workflows/${name}`, "utf8");
-      const actions = [...workflow.matchAll(/^\s*uses:\s*([^\s#]+)/gm)];
-      for (const [, action] of actions) {
+      const actions = actionReferences(workflow);
+      for (const action of actions) {
         expect(action, name).toMatch(/^[^@]+@[0-9a-f]{40}$/);
       }
       expect(workflow, name).not.toMatch(/id-token:\s*write|permissions:\s*write-all/);

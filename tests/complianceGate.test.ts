@@ -24,6 +24,10 @@ describe("blocked launch deployment configuration", () => {
     '[vars]',
     '[vars]\nCASHIER_ENABLED = "false"\n[env.live.vars]\n"CASHIER_ENABLED" = "true"',
     '[other]\nCASHIER_ENABLED = "false"',
+    '[vars]\nNOTICE = """\nCASHIER_ENABLED = "false"\n"""\n"CASHIER\\u005fENABLED" = "true"',
+    '[vars]\nCASHIER_ENABLED = "true" # CASHIER_ENABLED = "false"',
+    '[vars]\nCASHIER_ENABLED = "false"\nCASHIER_ENABLED = "true"',
+    '[vars]\nCASHIER_ENABLED = "false"\n[env.live]',
   ])("rejects unsafe or ambiguous config: %s", (config) => {
     expect(check(config).status).toBe(1);
   });

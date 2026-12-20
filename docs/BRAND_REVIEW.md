@@ -42,7 +42,7 @@ release or branch merge as part of this review.
 
 Use the locally installed dependencies to run:
 ```sh
-./node_modules/.bin/tsx scripts/render-admin-review.ts /tmp/fastcash-internal-preview
+./node_modules/.bin/tsx scripts/render-admin-review.ts
 ```
 
 This creates standalone dashboard and login HTML using synthetic records. Scripts,

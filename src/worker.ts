@@ -324,7 +324,7 @@ ${guideEntries}
         botInstance = createBot(env);
         cachedToken = env.BOT_TOKEN;
         webhookHandler = webhookCallback(botInstance, "cloudflare-mod", { timeoutMilliseconds: 25000 }) as (request: Request) => Promise<Response>;
-        const commandRegistration = registerBotCommands(botInstance).catch((_err) => console.error("[Telegram Commands] Registration failed: (details omitted)"));
+        const commandRegistration = registerBotCommands(botInstance).catch((_err) => { console.error("[Telegram Commands] Registration failed: (details omitted)"); });
         if (ctx?.waitUntil) ctx.waitUntil(commandRegistration);
       }
 
@@ -353,7 +353,7 @@ ${guideEntries}
     if ((WORKER_CRONS.FREE_TIPS as readonly string[]).includes(cron)) {
       tasks.push(runScheduledTip(env, cron)
         .then((result) => console.log(`[Worker Cron] Free tip ${result.status} for ${result.slot} Sri Lanka time`))
-        .catch((_err) => console.error("[Worker Cron] Free tip publishing failed: (details omitted)")));
+        .catch((_err) => { console.error("[Worker Cron] Free tip publishing failed: (details omitted)"); }));
     } else if (cron === WORKER_CRONS.MAINTENANCE) {
       const minute = new Date(event.scheduledTime).getUTCMinutes();
       // Run Odds API score settlement once per hour (:37) with a 95-minute kickoff maturity gate
@@ -365,26 +365,26 @@ ${guideEntries}
               console.log(`[Worker Cron] Tips settlement completed: posts=${summary.settledPosts}/${summary.checkedPosts}, won=${summary.wonPicks}, lost=${summary.lostPicks}, void=${summary.voidPicks}, tgUpdates=${summary.editedTelegramMessages}, retryQueued=${summary.requeuedBackoff}`);
               if (summary.fetchedScoreEvents && summary.fetchedScoreEvents.length > 0) {
                 await upsertLiveScoreEvents(env, summary.fetchedScoreEvents)
-                  .catch((_err) => console.warn("[Worker Cron] Live scores cache upsert warning: (details omitted)"));
+                  .catch((_err) => { console.warn("[Worker Cron] Live scores cache upsert warning: (details omitted)"); });
               }
               await updateLiveScoresForActiveTips(env, new Set(summary.fetchedSports || []))
                 .then((res) => console.log(`[Worker Cron] Hourly live scores: tracked=${res.trackedMatches}, fetched=${res.sportsFetched}, channelUpdates=${res.channelNotifications}`))
-                .catch((_err) => console.warn("[Worker Cron] Hourly live scores warning: (details omitted)"));
+                .catch((_err) => { console.warn("[Worker Cron] Hourly live scores warning: (details omitted)"); });
               await maybePostDailyPerformanceRecap(env)
                 .then((recap) => { if (recap.posted) console.log(`[Worker Cron] Nightly performance recap posted for ${recap.date}`); })
-                .catch((_err) => console.warn("[Worker Cron] Daily performance recap warning: (details omitted)"));
+                .catch((_err) => { console.warn("[Worker Cron] Daily performance recap warning: (details omitted)"); });
               await runControlledOddsRefresh(env)
                 .then((ref) => { if (ref.refreshed) console.log(`[Worker Cron] Controlled odds refresh: snapshots=${ref.snapshotsSaved}, alerts=${ref.alertsSent}`); })
-                .catch((_err) => console.warn("[Worker Cron] Controlled odds refresh warning: (details omitted)"));
+                .catch((_err) => { console.warn("[Worker Cron] Controlled odds refresh warning: (details omitted)"); });
             })
-            .catch((_err) => console.error("[Worker Cron] Tips settlement failed: (details omitted)"))
+            .catch((_err) => { console.error("[Worker Cron] Tips settlement failed: (details omitted)"); })
         );
       }
 
       if ([7, 22, 37, 52].includes(minute)) {
         tasks.push(runOddsApiHealthCheck(env)
           .then(() => console.log("[Worker Cron] Odds API health check completed"))
-          .catch((_err) => console.error("[Worker Cron] Odds API health check failed: (details omitted)")));
+          .catch((_err) => { console.error("[Worker Cron] Odds API health check failed: (details omitted)"); }));
       }
     } else if (cron === WORKER_CRONS.R2_CLEANUP) {
       // R2 retention automation is paused pending an approved retention policy.

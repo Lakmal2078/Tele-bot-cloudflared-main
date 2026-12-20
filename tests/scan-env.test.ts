@@ -1,5 +1,10 @@
 // @ts-nocheck
 import { describe, it, expect, vi } from "vitest";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
 import {
   parseEnvFile,
   serializeEnvFile,
@@ -9,6 +14,18 @@ import {
 } from "../scripts/scan-env.mjs";
 
 describe("Environment Scanner & Validator", () => {
+  it("atomically writes synthetic .env with private permissions and no leftover copies", () => {
+    const dir = mkdtempSync(join(tmpdir(), "env-write-test-"));
+    try {
+      const script = pathToFileURL(resolve("scripts/scan-env.mjs")).href;
+      const result = spawnSync(process.execPath, ["--input-type=module", "-e", `import { saveEnvToFile } from ${JSON.stringify(script)}; saveEnvToFile({ FIXTURE: "first" }); saveEnvToFile({ FIXTURE: "second" });`], { cwd: dir, encoding: "utf8" });
+      expect(result.status).toBe(0);
+      expect(readFileSync(join(dir, ".env"), "utf8")).toContain("FIXTURE=second");
+      if (process.platform !== "win32") expect(statSync(join(dir, ".env")).mode & 0o777).toBe(0o600);
+      expect(readdirSync(dir)).toEqual([".env"]);
+      expect(result.stdout).not.toContain("second");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
   it("does not print configured values or validator messages containing data", () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
     try {
