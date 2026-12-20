@@ -163,7 +163,16 @@ export const KEY_DEFINITIONS = [
     key: "WHATSAPP_NUMBER",
     category: "Support & Contact",
     mandatory: false,
-    description: "Customer support WhatsApp number with country code (e.g. 94771234567)",
+    description: "Customer support WhatsApp number (Cloudflare secret)",
+    secret: true,
+  },
+
+  {
+    key: "FACEBOOK_PAGE_URL",
+    secret: false,
+    category: "Support & Contact",
+    mandatory: false,
+    description: "Stable public Facebook page URL (Cloudflare var)",
   },
 
   // ── TRANSACTION LIMITS ──
@@ -405,7 +414,7 @@ export function scanEnvironment(env) {
     env.MCASH_NUMBER?.trim() ||
     env.FRIMI_NUMBER?.trim() ||
     env.IPAY_NUMBER?.trim() ||
-    env.WHATSAPP_NUMBER?.trim() ||
+    /^947\d{8}$/.test((env.WHATSAPP_NUMBER || "").replace(/[\s()[\]{}-]/g, "").replace(/^(?:\+|00)/, "").replace(/^07(\d{8})$/, "947$1")) ||
     env.DEPOSIT_INSTRUCTIONS?.trim()
   );
   results.paymentCheckPassed = hasPayment;
@@ -438,6 +447,7 @@ export function scanEnvironment(env) {
     results.items.push({
       key: def.key,
       category: def.category,
+      secret: def.secret,
       mandatory: def.mandatory,
       isSet,
       val,
@@ -489,7 +499,7 @@ export function printScanReport(scanResults) {
 
     if (item.status === "ok") {
       const displayVal =
-        item.key.includes("TOKEN") || item.key.includes("SECRET") || item.key.includes("KEY")
+        item.secret ? "••••••••" : item.key.includes("TOKEN") || item.key.includes("SECRET") || item.key.includes("KEY")
           ? item.val.length > 8
             ? `${item.val.slice(0, 4)}...${item.val.slice(-4)}`
             : "••••••••"

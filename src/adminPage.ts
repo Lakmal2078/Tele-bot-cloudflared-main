@@ -70,10 +70,10 @@ export function renderAdminLoginPage(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Admin Login — Fast xBet Cash</title>
+  <title>Admin Login — Fast X Cash</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0C1F1A">
-  <link rel="icon" type="image/svg+xml" href="${BRAND_LOGO_FAVICON_DATA_URI}">
+  <link rel="icon" type="image/png" href="${BRAND_LOGO_FAVICON_DATA_URI}">
   <style${nonceAttr}>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -194,16 +194,16 @@ export function renderAdminPage(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Admin Dashboard — Fast xBet Cash</title>
-  <meta name="description" content="Operational admin panel and financial trend monitoring for Fast xBet Cash Telegram bot.">
+  <title>Admin Dashboard — Fast X Cash</title>
+  <meta name="description" content="Operational admin panel and financial trend monitoring for Fast X Cash Telegram bot.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0C1F1A">
-  <link rel="icon" type="image/svg+xml" href="${BRAND_LOGO_FAVICON_DATA_URI}">
+  <link rel="icon" type="image/png" href="${BRAND_LOGO_FAVICON_DATA_URI}">
   <link rel="alternate icon" type="image/png" sizes="32x32" href="/favicon.ico">
   <link rel="apple-touch-icon" sizes="192x192" href="/logo.png">
   <style${nonceAttr}>
     /* ==========================================================
-       Fast xBet Cash — Admin Ledger
+       Fast X Cash — Admin Ledger
        Direction: a dark pitch-green trading ledger. Gold marks
        actions, red marks losses, numbers sit in tabular columns.
        ========================================================== */
@@ -638,7 +638,7 @@ export function renderAdminPage(
       <div>
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
           <span style="width:32px; height:32px; display:inline-flex; border-radius:8px; overflow:hidden; box-shadow:0 0 10px rgba(0,180,248,0.35); flex-shrink:0;">${BRAND_LOGO_SVG_COMPACT}</span>
-          <h1 style="font-size: 22px; font-weight: 800; color: #f8fafc;">Fast xBet Cash — Admin Panel</h1>
+          <h1 style="font-size: 22px; font-weight: 800; color: #f8fafc;">Fast X Cash — Admin Panel</h1>
           <span class="badge" id="sys-badge"><span class="badge-dot"></span> System Live</span>
           <span class="badge" id="admin-bot-badge" style="background:rgba(250,204,21,0.12); color:#facc15; border-color:rgba(250,204,21,0.3); cursor:pointer;" title="Click to test Telegram Bot API ping"><span class="badge-dot" id="admin-bot-dot" style="background:#facc15;"></span> <span id="admin-bot-text">Bot: Checking...</span></span>
         </div>
@@ -1189,7 +1189,7 @@ export function renderAdminPage(
           </p>
         </div>
         <div class="kit-header-actions">
-          <a id="bot-desc-download-top" href="/bot-description-640x360.jpg" download="fast-xbet-bot-description-640x360.jpg" class="btn-tab active" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 12px;">
+          <a id="bot-desc-download-top" href="/bot-description-640x360.jpg" download="fast-x-cash-bot-description-640x360.jpg" class="btn-tab active" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 12px;">
             ⬇️ Download Photo (640x360)
           </a>
           <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" class="btn-tab" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; font-size: 12px;">
@@ -1234,7 +1234,7 @@ export function renderAdminPage(
             <span>📝 Bot Description (/setdescription)</span>
             <span style="color: #10b981; font-family: monospace;">433 / 512 chars</span>
           </div>
-          <div id="copy-desc-box" style="background: #0a111e; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; color: #e2e8f0; font-family: sans-serif; white-space: pre-line; flex: 1; margin-bottom: 10px;">⚡ Welcome to Fast xBet Cash 🇱🇰
+          <div id="copy-desc-box" style="background: #0a111e; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; color: #e2e8f0; font-family: sans-serif; white-space: pre-line; flex: 1; margin-bottom: 10px;">⚡ Welcome to Fast X Cash 🇱🇰
 Official 1xBet Sri Lanka Cash Desk.
 
 What we offer:
@@ -1256,7 +1256,7 @@ Tap 'Start' below to begin now! 👇</div>
             <span>ℹ️ About Text (/setabouttext)</span>
             <span style="color: #10b981; font-family: monospace;">109 / 120 chars</span>
           </div>
-          <div id="copy-about-box" style="background: #0a111e; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; color: #e2e8f0; font-family: sans-serif; white-space: pre-line; flex: 1; margin-bottom: 10px;">⚡ Fast xBet Cash 🇱🇰 | Official 1xBet Sri Lanka Cash Desk. Instant deposits, fast withdrawals &amp; daily free tips!</div>
+          <div id="copy-about-box" style="background: #0a111e; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; color: #e2e8f0; font-family: sans-serif; white-space: pre-line; flex: 1; margin-bottom: 10px;">⚡ Fast X Cash 🇱🇰 | Official 1xBet Sri Lanka Cash Desk. Instant deposits, fast withdrawals &amp; daily free tips!</div>
           <button type="button" class="btn-tab" aria-live="polite" data-copy-target="copy-about-box" data-copy-label="📋 Copy About Text" style="width: 100%; text-align: center; justify-content: center; padding: 8px; cursor: pointer;">
             📋 Copy About Text
           </button>

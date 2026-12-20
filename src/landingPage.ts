@@ -1,9 +1,10 @@
 import type { Env } from "./types";
 import { generateQrSvg } from "./qrSvg";
+import { getContactConfig } from "./config";
+import { contactLinkStyles, renderContactLinks } from "./contactLinks";
 
 const BOT_FALLBACK = "fast_1xbetcash_bot";
 const CHANNEL_FALLBACK = "https://t.me/fast_xbet_official_tips";
-const WHATSAPP_COMMUNITY_URL = "https://chat.whatsapp.com/KmB4wCtkl32AzlYFS55V9c";
 
 const TELEGRAM_GRAPHICS = {
   hero: "/assets/telegram/01-hero-telegram-bot.jpg",
@@ -84,7 +85,7 @@ const T: Record<Lang, {
   legal: { privacy: string; terms: string };
 }> = {
   si: {
-    title: "Fast xBet Cash 🇱🇰 — නොමිලේ ක්‍රීඩා උපදෙස් | Telegram Bot",
+    title: "Fast X Cash 🇱🇰 — නොමිලේ ක්‍රීඩා උපදෙස් | Telegram Bot",
     desc: "1xBet Sri Lanka Telegram Bot හරහා නොමිලේ ක්‍රීඩා උපදෙස්, eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් තැන්පතු සහ මුදල් ආපසු ගැනීම්. 18+ පමණි.",
     nav: ["මුල් පිටුව", "Free Tips", "ක්‍රමය", "ගෙවීම්", "ආරක්ෂාව", "FAQ"],
     hero: [
@@ -169,7 +170,7 @@ const T: Record<Lang, {
     }
   },
   en: {
-    title: "Fast xBet Cash 🇱🇰 — Free Sports Tips | Telegram Bot",
+    title: "Fast X Cash 🇱🇰 — Free Sports Tips | Telegram Bot",
     desc: "1xBet Sri Lanka Telegram Bot for free sports tips, eZ Cash, mCash, FriMi, iPay and bank deposits and withdrawals. 18+ only.",
     nav: ["Home", "Free Tips", "How It Works", "Payments", "Security", "FAQ"],
     hero: [
@@ -254,7 +255,7 @@ const T: Record<Lang, {
     }
   },
   ta: {
-    title: "Fast xBet Cash 🇱🇰 — இலவச Sports Tips | Telegram Bot",
+    title: "Fast X Cash 🇱🇰 — இலவச Sports Tips | Telegram Bot",
     desc: "1xBet இலங்கை Telegram Bot இலவச sports tips, eZ Cash, mCash, FriMi, iPay மற்றும் வங்கி deposit, withdrawal ஆதரவு. 18+ மட்டும்.",
     nav: ["முகப்பு", "இலவச Tips", "எப்படி வேலை செய்கிறது", "கொடுப்பனவுகள்", "பாதுகாப்பு", "FAQ"],
     hero: [
@@ -455,16 +456,7 @@ function renderHeroTrustRibbon(lang: Lang): string {
   </div>`;
 }
 
-function communityCtaLabel(lang: Lang): string {
-  return lang === "si"
-    ? "WhatsApp Community එකට එක්වන්න"
-    : lang === "ta"
-      ? "WhatsApp சமூகத்தில் இணையுங்கள்"
-      : "Join WhatsApp Community";
-}
-
-function renderFinalCtaBanner(c: (typeof T)[Lang], lang: Lang, eb: string, ew: string): string {
-  const communityLabel = communityCtaLabel(lang);
+function renderFinalCtaBanner(c: (typeof T)[Lang], lang: Lang, eb: string, config: ReturnType<typeof getContactConfig>): string {
   const badgeText = lang === "si" 
     ? "ක්ෂණික ආරම්භය • 1XBET TELEGRAM CASH DESK" 
     : lang === "ta" 
@@ -517,9 +509,9 @@ function renderFinalCtaBanner(c: (typeof T)[Lang], lang: Lang, eb: string, ew: s
         </div>
 
         <div class="actions heroActions" style="justify-content:center; margin-top:24px;">
-          <a class="btn primary heroPrimaryBtn" href="${eb}" data-track-cta="final_bot">✈ ${esc(c.hero[3])}</a>
+          <a class="btn primary heroPrimaryBtn" href="${eb}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="final_bot">✈ ${esc(c.hero[3])}</a>
           <a class="btn secondary" href="#tips-preview" style="padding:15px 28px; border-radius:14px; font-weight:700;">🎯 ${esc(c.hero[4])}</a>
-          <a class="btn whatsapp" href="${ew}" target="_blank" rel="noopener noreferrer" data-track-cta="final_whatsapp">💬 ${esc(communityLabel)}</a>
+          ${renderContactLinks(config, lang, false)}
         </div>
       </div>
     </div>
@@ -536,7 +528,7 @@ const PAGE_COPY: Record<Lang, Record<string, string>> = {
     "Open the bot for live odds": "සජීවී Odds සඳහා Bot විවෘත කරන්න", "Free daily tips in the bot and channel": "Bot සහ Channel තුළ දෛනික නොමිලේ Tips", "Sinhala · English · Tamil": "සිංහල · English · தமிழ்", "18+ · Gamble responsibly": "18+ · වගකීමෙන් ක්‍රීඩා කරන්න",
     "Alternative quick actions": "විකල්ප ඉක්මන් ක්‍රියා", "Scan QR Code to open Telegram on mobile": "ජංගම දුරකථනයෙන් Telegram විවෘත කිරීමට QR Scan කරන්න", "Scan QR": "QR Scan කරන්න", "1XBET PROMO": "1XBET ප්‍රවර්ධන කේතය", "Copy promo code ": "ප්‍රවර්ධන කේතය පිටපත් කරන්න ", "Copy Code": "කේතය පිටපත් කරන්න", "Copied! ✓": "පිටපත් කළා! ✓",
     "Bonus terms are shown in the Telegram bot. Wagering &amp; 18+ T&amp;Cs apply. Independent assistant, not an official 1xBet partner.": "Bonus කොන්දේසි Telegram bot තුළ පෙන්වයි. 18+ නියමයන් අදාළ වේ. මෙය ස්වාධීන සහායක සේවාවකි; 1xBet නිල හවුල්කරුවෙකු නොවේ.",
-    "Bot Online": "Bot සක්‍රියයි", "18+ only": "18+ පමණි", "Sinhala / English / Tamil": "සිංහල / English / தமிழ்", "Cloudflare Protected": "Cloudflare ආරක්ෂාව", "Telegram bot chat preview": "Telegram bot සංවාද පෙරදසුන", "bot · replies in minutes": "bot · මිනිත්තු කිහිපයකින් පිළිතුරු", "What can this bot do?": "මෙම bot එකෙන් කළ හැක්කේ මොනවාද?", "Guided deposit &amp; withdrawal support.": "තැන්පතු සහ මුදල් ආපසු ගැනීම් සඳහා මඟපෙන්වීම.", "Free sports tips · SI / EN / TA": "නොමිලේ ක්‍රීඩා ඉඟි · SI / EN / TA", "Start Bot /start": "Bot ආරම්භ කරන්න /start", "Welcome to Fast xBet Cash 🇱🇰! Tap below to explore deposit &amp; withdrawal services.": "Fast xBet Cash 🇱🇰 වෙත සාදරයෙන් පිළිගනිමු! තැන්පතු සහ මුදල් ආපසු ගැනීම් සේවා සඳහා පහත තෝරන්න.", "Profile 📸": "පැතිකඩ 📸", "Deposit": "තැන්පතු", "Withdraw": "මුදල් ආපසු ගැනීම", "Support": "සහාය",
+    "Bot Online": "Bot සක්‍රියයි", "18+ only": "18+ පමණි", "Sinhala / English / Tamil": "සිංහල / English / தமிழ்", "Cloudflare Protected": "Cloudflare ආරක්ෂාව", "Telegram bot chat preview": "Telegram bot සංවාද පෙරදසුන", "bot · replies in minutes": "bot · මිනිත්තු කිහිපයකින් පිළිතුරු", "What can this bot do?": "මෙම bot එකෙන් කළ හැක්කේ මොනවාද?", "Guided deposit &amp; withdrawal support.": "තැන්පතු සහ මුදල් ආපසු ගැනීම් සඳහා මඟපෙන්වීම.", "Free sports tips · SI / EN / TA": "නොමිලේ ක්‍රීඩා ඉඟි · SI / EN / TA", "Start Bot /start": "Bot ආරම්භ කරන්න /start", "Welcome to Fast X Cash 🇱🇰! Tap below to explore deposit &amp; withdrawal services.": "Fast X Cash 🇱🇰 වෙත සාදරයෙන් පිළිගනිමු! තැන්පතු සහ මුදල් ආපසු ගැනීම් සේවා සඳහා පහත තෝරන්න.", "Profile 📸": "පැතිකඩ 📸", "Deposit": "තැන්පතු", "Withdraw": "මුදල් ආපසු ගැනීම", "Support": "සහාය",
     "Trust signals": "විශ්වාසනීය සේවා", "⚡ Guided": "⚡ මඟපෙන්වීම", "Clear flow": "පැහැදිලි ක්‍රියාවලිය", "📲 Telegram": "📲 Telegram", "One place": "එකම ස්ථානයක", "🛡️ Logged": "🛡️ සටහන් තබයි", "Request trail": "ඉල්ලීම් වාර්තාව", "💳 Local rails": "💳 දේශීය ගෙවීම්", "Responsible use": "වගකීමෙන් භාවිතය",
     "Choose a service and follow the guided instructions. Open Telegram Bot for Live Data &amp; Real-time Odds (18+ Gamble Responsibly).": "සේවාවක් තෝරා පියවර අනුගමනය කරන්න. සජීවී දත්ත සහ Real-time Odds සඳහා Telegram Bot විවෘත කරන්න (18+ වගකීමෙන් ක්‍රීඩා කරන්න).",
     "Tips are for information only. Past performance does not predict future outcomes. 18+ Gamble responsibly.": "Tips තොරතුරු සඳහා පමණි. අතීත ප්‍රතිඵල අනාගතය සහතික නොකරයි. 18+ වගකීමෙන් ක්‍රීඩා කරන්න.", "Intelligence views": "දත්ත දර්ශන", "Filter tips by sport": "ක්‍රීඩාව අනුව Tips පෙරහන් කරන්න", "All": "සියල්ල", "Football": "පාපන්දු", "Cricket": "ක්‍රිකට්", "Live Feed": "සජීවී යාවත්කාලීන", "Real-Time Odds": "සජීවී Odds", "18+ Only": "18+ පමණි", "Play Responsibly": "වගකීමෙන් ක්‍රීඩා කරන්න",
@@ -546,13 +538,13 @@ const PAGE_COPY: Record<Lang, Record<string, string>> = {
     "⚡ After verify": "⚡ තහවුරු කිරීමෙන් පසු", "🛡️ No service fee": "🛡️ සේවා ගාස්තුවක් නැත",
     "📲 Open the bot for live odds": "📲 සජීවී Odds සඳහා Bot විවෘත කරන්න", "🎯 Free daily tips in the bot and channel": "🎯 Bot සහ Channel තුළ දෛනික නොමිලේ Tips", "🌐 Sinhala · English · Tamil": "🌐 සිංහල · English · தமிழ்", "⚡ Bot Online": "⚡ Bot සක්‍රියයි", "🌐 Sinhala / English / Tamil": "🌐 සිංහල / English / தமிழ்", "💳 Guided deposit &amp; withdrawal support.": "💳 තැන්පතු සහ මුදල් ආපසු ගැනීම් සඳහා මඟපෙන්වීම.", "🎯 Free sports tips · SI / EN / TA": "🎯 නොමිලේ ක්‍රීඩා ඉඟි · SI / EN / TA", "⚽ Free daily sports analysis (18+).": "⚽ දෛනික නොමිලේ ක්‍රීඩා විශ්ලේෂණය (18+).", "💳 Fees &amp; timings are shown in the bot.": "💳 ගාස්තු සහ කාලසීමා bot තුළ පෙන්වයි.", "Automated sports analysis with real-time match odds on Telegram.": "Telegram හරහා තත්‍ය කාලීන තරග Odds සමඟ ස්වයංක්‍රීය ක්‍රීඩා විශ්ලේෂණය.", "Get live tips": "සජීවී Tips ලබාගන්න", "Guided deposit workflow with configured transaction limits.": "සකසා ඇති ගනුදෙනු සීමා සමඟ පියවරෙන් පියවර තැන්පතු ක්‍රියාවලිය.", "Submit a withdrawal request through the bot and follow verification steps.": "Bot හරහා මුදල් ආපසු ගැනීමේ ඉල්ලීම යොමු කර තහවුරු කිරීමේ පියවර අනුගමනය කරන්න.", "Guided request": "මඟපෙන්වන ඉල්ලීම", "Sinhala, English and Tamil support through Telegram.": "Telegram හරහා සිංහල, English සහ தமிழ் සහාය.", "Daily Featured": "දෛනික විශේෂ ඉඟි", "📈 Win Rate & ROI": "📈 ජයග්‍රාහී අනුපාතය සහ ROI", "1xBet SL": "1xBet ශ්‍රී ලංකා", "eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් හරහා තැන්පතු සහ මුදල් ආපසු ගැනීම් පහසුවෙන් සිදු කළ හැක. Sensitive credentials are never exposed on this page.": "eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් හරහා තැන්පතු සහ මුදල් ආපසු ගැනීම් සිදු කළ හැක. සංවේදී ගිණුම් තොරතුරු මෙම පිටුවේ පෙන්වන්නේ නැත.", "⚡ After verification": "⚡ තහවුරු කිරීමෙන් පසු", "✈ Deposit LKR 5,000 via Telegram": "✈ Telegram හරහා LKR 5,000 තැන්පත් කරන්න", "⚡ Processing times vary": "⚡ සැකසුම් කාලය වෙනස් විය හැක", "🔒 Password අවශ්‍ය නෑ": "🔒 මුරපද අවශ්‍ය නොවේ", "| CCCline Crisis Support:": "| CCCline හදිසි සහාය:", "| International guidance:": "| ජාත්‍යන්තර මඟපෙන්වීම:", "✈ Open Telegram": "✈ Telegram විවෘත කරන්න",
     "Cloudflare Edge &amp; SSL": "Cloudflare Edge மற்றும் SSL", "Encrypted D1 &amp; R2 Storage": "සංකේතනය කළ D1 සහ R2 ගබඩාව", "Zero Financial Retention": "මූල්‍ය රහස්‍ය දත්ත ගබඩා නොකිරීම", "Frequently Asked Questions": "නිතර අසන ප්‍රශ්න", "Clear answers for the public workflow.": "සේවා භාවිතය පිළිබඳ පැහැදිලි පිළිතුරු.",
-    "Play responsibly": "වගකීමෙන් ක්‍රීඩා කරන්න", "🔞 18+ Responsible Gaming Notice &amp; Helplines": "🔞 18+ වගකීම් සහිත ක්‍රීඩා කිරීම සහ උපකාරක දුරකථන", "Fast xBet Cash provides educational sports analysis and Telegram cash desk assistance. We are not a bookmaker and do not guarantee betting outcomes. Gambling involves financial risk and can be addictive.": "Fast xBet Cash අධ්‍යාපනික ක්‍රීඩා විශ්ලේෂණ සහ Telegram මුදල් ගනුදෙනු සහාය සපයයි. අපි bookmaker ආයතනයක් නොවන අතර ජයග්‍රහණ සහතික නොකරමු. ක්‍රීඩා ඔට්ටු ඇල්ලීමේ මූල්‍ය අවදානම් සහ ඇබ්බැහි වීමේ අවදානම ඇත.",
+    "Play responsibly": "වගකීමෙන් ක්‍රීඩා කරන්න", "🔞 18+ Responsible Gaming Notice &amp; Helplines": "🔞 18+ වගකීම් සහිත ක්‍රීඩා කිරීම සහ උපකාරක දුරකථන", "Fast X Cash provides educational sports analysis and Telegram cash desk assistance. We are not a bookmaker and do not guarantee betting outcomes. Gambling involves financial risk and can be addictive.": "Fast X Cash අධ්‍යාපනික ක්‍රීඩා විශ්ලේෂණ සහ Telegram මුදල් ගනුදෙනු සහාය සපයයි. අපි bookmaker ආයතනයක් නොවන අතර ජයග්‍රහණ සහතික නොකරමු. ක්‍රීඩා ඔට්ටු ඇල්ලීමේ මූල්‍ය අවදානම් සහ ඇබ්බැහි වීමේ අවදානම ඇත.",
     "18+ Users Only:": "18+ පරිශීලකයින් පමණි:", "Underage gambling is strictly prohibited.": "වයස අවුරුදු 18ට අඩු අයට ඔට්ටු ඇල්ලීම තහනම්ය.", "Set Budget Limits:": "අයවැය සීමා තබන්න:", "Only bet amounts you can afford to lose. Never use money needed for essential living expenses.": "අහිමි වුවද දරාගත හැකි මුදල් පමණක් භාවිත කරන්න. අත්‍යවශ්‍ය වියදම් සඳහා අවශ්‍ය මුදල් භාවිත නොකරන්න.", "Do Not Chase Losses:": "අහිමි වූ මුදල් නැවත ලබාගැනීමට හඹා නොයන්න:", "Betting should remain entertainment, not an investment strategy.": "ඔට්ටු ඇල්ලීම විනෝදාස්වාදයක් පමණක් විය යුතුය; ආයෝජන ක්‍රමයක් නොවේ.", "Take Breaks &amp; Self-Exclude:": "විවේක ගන්න සහ අවශ්‍ය නම් නවත්වන්න:", "Use the in-bot ": "bot තුළ ඇති ", " command to set cooling-off periods or pause transactions.": " විධානයෙන් විවේක කාලයක් හෝ ගනුදෙනු තාවකාලිකව නවත්වන්න.", "Need Free &amp; Confidential Support?": "නොමිලේ සහ රහසිගත සහාය අවශ්‍යද?", "Sri Lanka National Mental Health Helpline:": "ශ්‍රී ලංකා ජාතික මානසික සෞඛ්‍ය උපකාරක සේවාව:", "CCCline Crisis Support:": "CCCline හදිසි සහාය:", "International guidance:": "ජාත්‍යන්තර මඟපෙන්වීම:",
     "Quick Telegram Access": "Telegram වෙත ඉක්මන් පිවිසුම", "📱 Open on Mobile": "📱 ජංගම දුරකථනයෙන් විවෘත කරන්න", "Close QR modal": "QR කවුළුව වසන්න", "Scan with your phone camera to start the Telegram bot:": "Telegram bot ආරම්භ කිරීමට දුරකථන කැමරාවෙන් Scan කරන්න:", "✈ Open in Telegram": "✈ Telegram තුළ විවෘත කරන්න", "Privacy Policy &amp; Data Protection": "රහස්‍යතා ප්‍රතිපත්තිය සහ දත්ත ආරක්ෂාව", "Close Privacy modal": "රහස්‍යතා කවුළුව වසන්න", "Cloudflare D1 SQL storage and Cloudflare R2 object storage provide strict data isolation. Logs are rotated and purged automatically. No bank credentials or card information are ever requested.": "Cloudflare D1 SQL සහ Cloudflare R2 ගබඩා මගින් දත්ත වෙන්කර ආරක්ෂා කරයි. Logs ස්වයංක්‍රීයව පිරිසිදු කරයි. බැංකු රහස්පද හෝ කාඩ්පත් තොරතුරු කිසිවිටෙක ඉල්ලන්නේ නැත.", "View Full Official Privacy Policy Page &rarr;": "සම්පූර්ණ නිල රහස්‍යතා ප්‍රතිපත්තිය බලන්න &rarr;", "Terms of Service &amp; 18+ Disclaimer": "සේවා කොන්දේසි සහ 18+ වියාචනය", "Close Terms modal": "කොන්දේසි කවුළුව වසන්න", "Users must be at least 18 years of age. All transactions and sports previews are subject to user discretion and local regulations.": "පරිශීලකයින් අවම වශයෙන් වයස අවුරුදු 18ක් විය යුතුය. සියලු ගනුදෙනු සහ ක්‍රීඩා පෙරදසුන් පරිශීලක තීරණයට සහ දේශීය නීතිවලට යටත් වේ.", "Free Tips &amp; Cash Desk": "නොමිලේ Tips සහ මුදල් සේවාව", "Telegram-first service for public sports previews, guided support and multilingual assistance. Independent assistant, not an official 1xBet partner.": "ක්‍රීඩා පෙරදසුන්, මඟපෙන්වන සහාය සහ බහුභාෂා සේවාව සඳහා Telegram මූලික සේවාවකි. ස්වාධීන සහායකයෙකි; 1xBet නිල හවුල්කරුවෙකු නොවේ.", "18+ only · Gamble responsibly": "18+ පමණි · වගකීමෙන් ක්‍රීඩා කරන්න", "Quick links": "ඉක්මන් සබැඳි", "Legal &amp; Access": "නීතිමය තොරතුරු සහ පිවිසුම්", "Tips Channel": "Tips Channel", "Privacy Policy": "රහස්‍යතා ප්‍රතිපත්තිය", "Terms of Service": "සේවා කොන්දේසි", "Telegram Bot API: Online": "Telegram Bot API: සක්‍රියයි", "18+ · Cloudflare Edge · D1 &amp; R2 Infrastructure": "18+ · Cloudflare Edge · D1 සහ R2 යටිතල පහසුකම්", "No live tips right now. Get the latest tips from the Telegram bot.": "දැනට සජීවී Tips නොමැත. නවතම Tips Telegram bot වෙතින් ලබාගන්න.", "Next: ": "ඊළඟට: ", "Online": "සක්‍රියයි", "Offline": "අක්‍රියයි", "Not Configured": "සකසා නැත", "Setup Required": "සැකසීම අවශ්‍යයි", "Pinging...": "සම්බන්ධතාව පරීක්ෂා කරයි..."
   },
   en: {},
   ta: {
-    "Welcome to Fast xBet Cash 🇱🇰! Tap below to explore deposit &amp; withdrawal services.": "Fast xBet Cash 🇱🇰-க்கு வரவேற்கிறோம்! வைப்பு மற்றும் பணம் பெறும் சேவைகளைப் பார்க்க கீழே தேர்ந்தெடுக்கவும்.", "Profile 📸": "சுயவிவரம் 📸", "⚡ Guided": "⚡ வழிகாட்டுதல்", "🛡️ Logged": "🛡️ பதிவு செய்யப்பட்டது", "💳 Local rails": "💳 உள்ளூர் கட்டண முறைகள்", "Play Responsibly": "பொறுப்புடன் விளையாடுங்கள்", "Bonus offers, if any, are shown in the Telegram bot. 18+ only. Wagering requirements &amp; terms apply. Play responsibly.": "Bonus சலுகைகள் இருந்தால் Telegram bot-இல் காட்டப்படும். 18+ மட்டும். விதிமுறைகள் பொருந்தும். பொறுப்புடன் விளையாடுங்கள்.", "Fast xBet Cash provides educational sports analysis and Telegram cash desk assistance. We are not a bookmaker and do not guarantee betting outcomes. Gambling involves financial risk and can be addictive.": "Fast xBet Cash கல்வி நோக்கிலான விளையாட்டு பகுப்பாய்வு மற்றும் Telegram பணப் பரிவர்த்தனை உதவியை வழங்குகிறது. நாங்கள் bookmaker அல்ல; வெற்றி முடிவுகளை உறுதி செய்யமாட்டோம். சூதாட்டத்தில் நிதி ஆபத்தும் பழக்கமாகும் அபாயமும் உள்ளது.", "Use the in-bot": "Bot-இல் உள்ள", "command to set cooling-off periods or pause transactions.": "கட்டளையைப் பயன்படுத்தி இடைவேளை அமைக்கவும் அல்லது பரிவர்த்தனைகளை நிறுத்தவும்.", "Cloudflare D1 SQL storage and Cloudflare R2 object storage provide strict data isolation. Logs are rotated and purged automatically. No bank credentials or card information are ever requested.": "Cloudflare D1 SQL மற்றும் Cloudflare R2 சேமிப்பகம் தரவைத் தனிமைப்படுத்திப் பாதுகாக்கின்றன. Logs தானாகவே சுத்தம் செய்யப்படுகின்றன. வங்கி கடவுச்சொல் அல்லது அட்டை விவரங்கள் ஒருபோதும் கேட்கப்படுவதில்லை.", "Users must be at least 18 years of age. All transactions and sports previews are subject to user discretion and local regulations.": "பயனர்கள் குறைந்தது 18 வயதுடையவர்களாக இருக்க வேண்டும். அனைத்து பரிவர்த்தனைகளும் விளையாட்டு முன்னோட்டங்களும் பயனர் விருப்பத்திற்கும் உள்ளூர் விதிமுறைகளுக்கும் உட்பட்டவை.", "Telegram-first service for public sports previews, guided support and multilingual assistance. Independent assistant, not an official 1xBet partner.": "விளையாட்டு முன்னோட்டங்கள், வழிகாட்டப்பட்ட உதவி மற்றும் பலமொழி ஆதரவுக்கான Telegram முதன்மை சேவை. இது சுயாதீன உதவியாளர்; 1xBet-இன் அதிகாரப்பூர்வ கூட்டாளர் அல்ல.", "Deposit Guide": "வைப்பு வழிகாட்டி", "Withdrawal Guide": "பணம் பெறும் வழிகாட்டி", "Free Sports Tips": "இலவச விளையாட்டு Tips", "Deposit Assistance": "வைப்பு உதவி", "Withdrawal Support": "பணம் பெறும் ஆதரவு", "Multilingual Support": "பலமொழி ஆதரவு", "Next: 08:00 SLT": "அடுத்து: 08:00 SLT", "Processing time may vary": "செயலாக்க நேரம் மாறுபடலாம்", "bot · replies in minutes": "bot · சில நிமிடங்களில் பதில்", "Bot online": "Bot இயங்குகிறது", "ඔබගේ Telegram සහායකයා.": "உங்கள் Telegram உதவியாளர்.", "Cloudflare Secured": "Cloudflare பாதுகாப்பு",
+    "Welcome to Fast X Cash 🇱🇰! Tap below to explore deposit &amp; withdrawal services.": "Fast X Cash 🇱🇰-க்கு வரவேற்கிறோம்! வைப்பு மற்றும் பணம் பெறும் சேவைகளைப் பார்க்க கீழே தேர்ந்தெடுக்கவும்.", "Profile 📸": "சுயவிவரம் 📸", "⚡ Guided": "⚡ வழிகாட்டுதல்", "🛡️ Logged": "🛡️ பதிவு செய்யப்பட்டது", "💳 Local rails": "💳 உள்ளூர் கட்டண முறைகள்", "Play Responsibly": "பொறுப்புடன் விளையாடுங்கள்", "Bonus offers, if any, are shown in the Telegram bot. 18+ only. Wagering requirements &amp; terms apply. Play responsibly.": "Bonus சலுகைகள் இருந்தால் Telegram bot-இல் காட்டப்படும். 18+ மட்டும். விதிமுறைகள் பொருந்தும். பொறுப்புடன் விளையாடுங்கள்.", "Fast X Cash provides educational sports analysis and Telegram cash desk assistance. We are not a bookmaker and do not guarantee betting outcomes. Gambling involves financial risk and can be addictive.": "Fast X Cash கல்வி நோக்கிலான விளையாட்டு பகுப்பாய்வு மற்றும் Telegram பணப் பரிவர்த்தனை உதவியை வழங்குகிறது. நாங்கள் bookmaker அல்ல; வெற்றி முடிவுகளை உறுதி செய்யமாட்டோம். சூதாட்டத்தில் நிதி ஆபத்தும் பழக்கமாகும் அபாயமும் உள்ளது.", "Use the in-bot": "Bot-இல் உள்ள", "command to set cooling-off periods or pause transactions.": "கட்டளையைப் பயன்படுத்தி இடைவேளை அமைக்கவும் அல்லது பரிவர்த்தனைகளை நிறுத்தவும்.", "Cloudflare D1 SQL storage and Cloudflare R2 object storage provide strict data isolation. Logs are rotated and purged automatically. No bank credentials or card information are ever requested.": "Cloudflare D1 SQL மற்றும் Cloudflare R2 சேமிப்பகம் தரவைத் தனிமைப்படுத்திப் பாதுகாக்கின்றன. Logs தானாகவே சுத்தம் செய்யப்படுகின்றன. வங்கி கடவுச்சொல் அல்லது அட்டை விவரங்கள் ஒருபோதும் கேட்கப்படுவதில்லை.", "Users must be at least 18 years of age. All transactions and sports previews are subject to user discretion and local regulations.": "பயனர்கள் குறைந்தது 18 வயதுடையவர்களாக இருக்க வேண்டும். அனைத்து பரிவர்த்தனைகளும் விளையாட்டு முன்னோட்டங்களும் பயனர் விருப்பத்திற்கும் உள்ளூர் விதிமுறைகளுக்கும் உட்பட்டவை.", "Telegram-first service for public sports previews, guided support and multilingual assistance. Independent assistant, not an official 1xBet partner.": "விளையாட்டு முன்னோட்டங்கள், வழிகாட்டப்பட்ட உதவி மற்றும் பலமொழி ஆதரவுக்கான Telegram முதன்மை சேவை. இது சுயாதீன உதவியாளர்; 1xBet-இன் அதிகாரப்பூர்வ கூட்டாளர் அல்ல.", "Deposit Guide": "வைப்பு வழிகாட்டி", "Withdrawal Guide": "பணம் பெறும் வழிகாட்டி", "Free Sports Tips": "இலவச விளையாட்டு Tips", "Deposit Assistance": "வைப்பு உதவி", "Withdrawal Support": "பணம் பெறும் ஆதரவு", "Multilingual Support": "பலமொழி ஆதரவு", "Next: 08:00 SLT": "அடுத்து: 08:00 SLT", "Processing time may vary": "செயலாக்க நேரம் மாறுபடலாம்", "bot · replies in minutes": "bot · சில நிமிடங்களில் பதில்", "Bot online": "Bot இயங்குகிறது", "ඔබගේ Telegram සහායකයා.": "உங்கள் Telegram உதவியாளர்.", "Cloudflare Secured": "Cloudflare பாதுகாப்பு",
 
     "Skip to content": "உள்ளடக்கத்திற்குச் செல்லவும்", "FAQ": "அடிக்கடி கேட்கப்படும் கேள்விகள்", "Checking...": "சரிபார்க்கிறது...", "Timing varies": "நேரம் மாறுபடும்", "Daily VIP": "தினசரி VIP", "SSL Secured": "SSL பாதுகாப்பு", "One Telegram flow": "ஒரே Telegram நடைமுறை", "Service එක තෝරන්න": "சேவையைத் தேர்ந்தெடுக்கவும்", "Guided instructions follow කරන්න": "வழிகாட்டுதல்களைப் பின்பற்றவும்", "Bank Transfer": "வங்கி பரிமாற்றம்", "Deposit කරන්නේ කෙසේද?": "வைப்பு செய்வது எப்படி?", "Withdraw කරන්නේ කෙසේද?": "பணம் பெறுவது எப்படி?", "Free Tips මොනවාද?": "இலவச Tips என்றால் என்ன?", "Referral bonus ලබාගන්නේ කෙසේද?": "Referral Bonus பெறுவது எப்படி?", "Support ලබාගන්නේ කෙසේද?": "ஆதரவைப் பெறுவது எப்படி?", "Telegram bot එක විවෘත කර tips සහ support සඳහා guided flow එක අනුගමනය කරන්න.": "Telegram bot-ஐத் திறந்து Tips மற்றும் ஆதரவுக்கான வழிமுறைகளைப் பின்பற்றவும்.", "Only bet amounts you can afford to lose. Never use money needed for essential living expenses.": "இழந்தாலும் தாங்கக்கூடிய தொகையை மட்டும் பயன்படுத்தவும். அத்தியாவசிய செலவுகளுக்கான பணத்தைப் பயன்படுத்த வேண்டாம்.", "Betting should remain entertainment, not an investment strategy.": "பந்தயம் பொழுதுபோக்காக மட்டுமே இருக்க வேண்டும்; முதலீட்டு உத்தியாக அல்ல.",
 
@@ -618,7 +610,8 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
   if (hasExplicitLang && lang !== "si" && localeUrls) canonicalUrl = localeUrls[lang];
   const c = T[lang];
   const eb = esc(bot);
-  const ew = esc(WHATSAPP_COMMUNITY_URL);
+  const config = getContactConfig(env);
+  const contacts = renderContactLinks(config, lang);
   const ebTips = esc(`https://t.me/${botName}?start=tips`);
   const ec = esc(channel);
   const promo = esc(env.XBET_PROMO_CODE?.trim() || "");
@@ -634,11 +627,11 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
       {
         "@type": "Organization",
         "@id": `${siteUrl}#organization`,
-        name: "Fast xBet Cash",
+        name: "Fast X Cash",
         url: siteUrl,
-        logo: `${trustedOrigin}/favicon.png`,
+        logo: `${trustedOrigin}/brand/fastxcash-logo.png`,
         image: `${trustedOrigin}${TELEGRAM_GRAPHICS.og}`,
-        sameAs: [channel, `https://t.me/${botName}`],
+        sameAs: [channel, `https://t.me/${botName}`, ...[config.facebookPageUrl, config.whatsappUrl].filter(Boolean)],
         areaServed: "LK",
         availableLanguage: ["si", "en", "ta"]
       },
@@ -646,7 +639,7 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
         "@type": "WebSite",
         "@id": `${siteUrl}#website`,
         url: siteUrl,
-        name: "Fast xBet Cash 🇱🇰",
+        name: "Fast X Cash",
         publisher: { "@id": `${siteUrl}#organization` },
         inLanguage: ["si", "en", "ta"]
       },
@@ -725,7 +718,7 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
 <title>${esc(c.title)}</title>
 <meta name="description" content="${esc(c.desc)}">
 <meta name="robots" content="index,follow">
-<meta name="theme-color" content="#0C1F1A">
+<meta name="theme-color" content="#050914">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -736,7 +729,7 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Serif+Sinhala:wght@600;700;800&family=Noto+Serif+Tamil:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">${canonicalAndOgTags}
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
-<meta property="og:site_name" content="Fast xBet Cash">
+<meta property="og:site_name" content="Fast X Cash">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(c.title)}">
 <meta property="og:description" content="${esc(c.desc)}">
@@ -747,28 +740,28 @@ ${ldScript}
 ${cfAnalyticsScript}
 <style${n}>
     /* ==========================================================
-       Fast xBet Cash — Landing: "The Slip"
+       Fast X Cash — Landing: "The Slip"
        The hero is a printed betting slip. Its stub holds the CTA.
-       Pitch-green ground, chalk type, one gold accent, Sinhala
+       Midnight navy ground, white type, neon lime accent, Sinhala
        set in Noto Sans Sinhala with a serif display face.
        ========================================================== */
     :root {
-      --bg: #0C1F1A;
-      --bg-2: #102A23;
-      --surface: #132E27;
-      --surface-2: #0F2620;
-      --fg: #F4F0E6;
-      --muted: #C2CCC6;
+      --bg: #050914;
+      --bg-2: #0B162A;
+      --surface: #111F34;
+      --surface-2: #0A1526;
+      --fg: #FFFFFF;
+      --muted: #C4D1E0;
       --faint:#7d8fa6;
-      --gold: #F5B700;
-      --gold-hi: #FFC927;
-      --gold-ink: #1A1206;
+      --gold: #7CFF2B;
+      --gold-hi: #A0FF64;
+      --gold-ink: #050914;
       --win: #7BD389;
       --loss: #E4572E;
       --tg: #229ED9;
-      --line: rgba(244, 240, 230, 0.12);
-      --line-strong: rgba(244, 240, 230, 0.24);
-      --border: rgba(244, 240, 230, 0.16);
+      --line: rgba(255, 255, 255, 0.12);
+      --line-strong: rgba(255, 255, 255, 0.24);
+      --border: rgba(255, 255, 255, 0.16);
       --radius: 8px;
       --radius-lg: 14px;
       --sans: "Noto Sans Sinhala", "Noto Sans Tamil", "Plus Jakarta Sans", system-ui, sans-serif;
@@ -866,12 +859,17 @@ ${cfAnalyticsScript}
     /* ---------- Nav ---------- */
     .nav {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(12, 31, 26, 0.92);
+      background: rgba(5, 9, 20, 0.92);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
     }
-    .navin { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+    ${contactLinkStyles}
+    @media(max-width: 760px) { .navin { gap: 6px !important; } .navin .contactLink span { display:none; } .navin .contactLink { padding: 4px; } }
+    .navin { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
+    @media (min-width: 881px) { .navin { flex-wrap: wrap; padding-block: 6px; } .navin .contactLinks { flex-wrap: nowrap; } .navin .links { order: 5; flex-basis: 100%; justify-content: center; } }
+    a[target="_blank"] { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; }
+
     .logo {
       white-space: nowrap;
       display: inline-flex; align-items: center; gap: 10px;
@@ -885,7 +883,7 @@ ${cfAnalyticsScript}
       font-size: 14px; color: var(--muted); text-decoration: none;
       padding: 8px 10px; border-radius: 6px; min-height: 40px; display: inline-flex; align-items: center;
     }
-    .links a:hover { color: var(--fg); background: rgba(244, 240, 230, 0.06); }
+    .links a:hover { color: var(--fg); background: rgba(255, 255, 255, 0.06); }
     .langs { display: inline-flex; gap: 4px; }
     .langs a {
       font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 6px;
@@ -947,7 +945,7 @@ ${cfAnalyticsScript}
     .heroGraphicBg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: .18; }
     .heroGraphicOverlay {
       position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(90deg, var(--bg) 0%, rgba(12, 31, 26, .9) 55%, rgba(12, 31, 26, .75) 100%);
+      background: linear-gradient(90deg, var(--bg) 0%, rgba(5, 9, 20, .9) 55%, rgba(5, 9, 20, .75) 100%);
     }
     .heroGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: center; }
     .eyebrow {
@@ -1025,7 +1023,7 @@ ${cfAnalyticsScript}
     .botStatusLabel { white-space: nowrap; }
     .previewBadge {
       display: inline-block; font-size: 11px; font-weight: 700; color: var(--gold);
-      border: 1px solid rgba(245, 183, 0, .4); padding: 2px 8px; border-radius: 4px;
+      border: 1px solid rgba(124, 255, 43, .4); padding: 2px 8px; border-radius: 4px;
     }
     .qrBox { margin-top: 12px; padding: 12px; background: var(--fg); border-radius: var(--radius); }
     .qrBox img, .qrBox svg { width: 100%; height: auto; border-radius: 6px; }
@@ -1078,7 +1076,7 @@ ${cfAnalyticsScript}
     .securityHead { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
     .securityIcon {
       width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(244, 240, 230, .06); border: 1px solid var(--line-strong); font-size: 20px;
+      background: rgba(255, 255, 255, .06); border: 1px solid var(--line-strong); font-size: 20px;
     }
 
     /* payments */
@@ -1121,7 +1119,7 @@ ${cfAnalyticsScript}
     .tipAvatar.isFlag img { width: 100%; height: 100%; object-fit: cover; }
     .tipAvatar.isPortrait { border-radius: 50%; }
     .tipAvatar.isFallback {
-      border: 1px solid var(--line-strong); background: rgba(244, 240, 230, .05); color: var(--muted);
+      border: 1px solid var(--line-strong); background: rgba(255, 255, 255, .05); color: var(--muted);
     }
     .tipSportGlyph { display: inline-flex; width: 18px; height: 18px; }
     .tipSportGlyph svg { width: 18px; height: 18px; display: block; }
@@ -1300,9 +1298,9 @@ ${cfAnalyticsScript}
 
 <header class="nav">
   <div class="wrap navin">
-    <a class="logo" href="${ea}" aria-label="Fast xBet Cash home">
-      <img src="/favicon.png" alt="Fast xBet Cash" width="36" height="36" decoding="async">
-      Fast <span>xBet</span> Cash 🇱🇰
+    <a class="logo" href="${ea}" aria-label="Fast X Cash home">
+      <img src="/favicon.png" alt="Fast X Cash" width="36" height="36" decoding="async">
+      Fast <span>X</span> Cash 🇱🇰
     </a>
     <nav class="links" aria-label="Primary navigation">
       <a href="#home">${esc(c.nav[0])}</a>
@@ -1322,7 +1320,8 @@ ${cfAnalyticsScript}
       <a href="${esc(makeLangUrl(request, "en"))}" ${lang === "en" ? 'aria-current="page"' : ""}>EN</a>
       <a href="${esc(makeLangUrl(request, "ta"))}" ${lang === "ta" ? 'aria-current="page"' : ""}>TA</a>
     </div>
-    <a class="btn primary desktop" href="${eb}" data-track-cta="nav_bot">✈ ${esc(c.hero[3])}</a>
+    <a class="btn primary desktop" href="${eb}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="nav_bot">✈ ${esc(c.hero[3])}</a>
+    ${contacts}
     <button class="menu" id="menuToggle" type="button" aria-controls="mobileNav" aria-expanded="false" aria-label="Open navigation">☰</button>
     <nav class="mobile" id="mobileNav" aria-hidden="true" inert>
       <a href="#home">${esc(c.nav[0])}</a>
@@ -1336,7 +1335,7 @@ ${cfAnalyticsScript}
         <a href="${esc(makeLangUrl(request, "en"))}">EN</a>
         <a href="${esc(makeLangUrl(request, "ta"))}">TA</a>
       </div>
-      <a class="btn primary" href="${eb}" data-track-cta="mobile_nav_bot">✈ ${esc(c.hero[3])}</a>
+      <a class="btn primary" href="${eb}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="mobile_nav_bot">✈ ${esc(c.hero[3])}</a>
     </nav>
   </div>
 </header>
@@ -1378,8 +1377,8 @@ ${cfAnalyticsScript}
       
       <!-- Clear Above-The-Fold Primary CTA (Focused Conversion Goal) -->
       <div class="actions heroActions">
-        <a class="btn primary heroPrimaryBtn" href="${eb}" data-track-cta="hero_bot">✈ ${esc(c.hero[3])}</a>
-        <a class="btn whatsapp" href="${ew}" target="_blank" rel="noopener noreferrer" data-track-cta="hero_whatsapp">💬 ${esc(communityCtaLabel(lang))}</a>
+        <a class="btn primary heroPrimaryBtn" href="${eb}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="hero_bot">✈ ${esc(c.hero[3])}</a>
+        ${renderContactLinks(config, lang, false)}
       </div>
       <div class="heroSubActions" aria-label="Alternative quick actions">
         <a class="subLink" href="#tips-preview" data-track-cta="hero_tips">🎯 ${esc(c.hero[4])}</a>
@@ -1413,18 +1412,18 @@ ${cfAnalyticsScript}
         <div class="phoneInner">
           <div class="phoneTop"><span>09:24</span><span class="notch"></span><span>LTE</span></div>
           <div class="chatHead">
-            <div class="brand"><img src="/favicon.png" alt="Fast xBet Cash Bot" width="34" height="34" decoding="async"></div>
-            <div class="chatTitle"><b>Fast xBet Cash</b><span>bot · replies in minutes</span></div>
+            <div class="brand"><img src="/favicon.png" alt="Fast X Cash Bot" width="34" height="34" decoding="async"></div>
+            <div class="chatTitle"><b>Fast X Cash</b><span>bot · replies in minutes</span></div>
             <div class="online" id="phoneBotStatus"><i id="phoneBotStatusDot"></i> <span id="phoneBotStatusText">Bot online</span></div>
           </div>
           <div class="chat" id="chatContainer">
             <div class="bubble bot">
               <div style="font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;">What can this bot do?</div>
-              <img src="/bot-description-640x360.jpg" alt="Fast xBet Cash Bot Description" width="640" height="360" style="width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;" />
-              <div style="font-size:0.68rem;line-height:1.45;">⚡ <b>Fast xBet Cash 🇱🇰</b><br>ඔබගේ Telegram සහායකයා.<br>💳 Guided deposit &amp; withdrawal support.<br>🎯 Free sports tips · SI / EN / TA</div>
+              <img src="/bot-description-640x360.jpg" alt="Fast X Cash Bot Description" width="640" height="360" style="width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;" />
+              <div style="font-size:0.68rem;line-height:1.45;">⚡ <b>Fast X Cash 🇱🇰</b><br>ඔබගේ Telegram සහායකයා.<br>💳 Guided deposit &amp; withdrawal support.<br>🎯 Free sports tips · SI / EN / TA</div>
             </div>
             <div class="bubble user">Start Bot /start</div>
-            <div class="bubble bot">Welcome to Fast xBet Cash 🇱🇰! Tap below to explore deposit &amp; withdrawal services.</div>
+            <div class="bubble bot">Welcome to Fast X Cash 🇱🇰! Tap below to explore deposit &amp; withdrawal services.</div>
             <div class="bubble user" style="display:none"></div>
             <div class="bubble bot" style="display:none"></div>
             <div class="chatChips">
@@ -1501,7 +1500,7 @@ ${cfAnalyticsScript}
     </div>
     <div id="tipEmptyState" class="tipEmpty" hidden></div>
     <div class="actions" style="margin-top:20px;justify-content:center">
-      <a class="btn primary" href="${ebTips}" data-track-cta="tips_section_bot">✈ ${esc(c.tips.cta)}</a>
+      <a class="btn primary" href="${ebTips}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.tips.cta)}" data-track-cta="tips_section_bot">✈ ${esc(c.tips.cta)}</a>
     </div>
   </div>
 </div></section>
@@ -1575,7 +1574,7 @@ ${cfAnalyticsScript}
           <span>🛡️ No service fee</span>
           <span>💳 Local rails</span>
         </div>
-        <a class="btn primary calcBtn" id="calcCtaBtn" href="${botStart("deposit")}" data-track-cta="calc_deposit">✈ Deposit LKR 5,000 via Telegram</a>
+        <a class="btn primary calcBtn" id="calcCtaBtn" href="${botStart("deposit")}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[5])}" data-track-cta="calc_deposit">✈ Deposit LKR 5,000 via Telegram</a>
       </div>
     </div>
     <div style="margin-top:14px;padding:8px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;font-size:0.72rem;color:var(--muted);text-align:center;">
@@ -1622,14 +1621,14 @@ ${cfAnalyticsScript}
   <div class="faqs">${faqHtml}</div>
 </div></section>
 
-${renderFinalCtaBanner(c, lang, eb, ew)}
+${renderFinalCtaBanner(c, lang, eb, config)}
 
 <!-- 18+ Responsible Gaming & Regulatory Notice (Footer Level) -->
 <section class="section" id="responsible-gaming" style="padding:28px 0 10px"><div class="wrap"><div class="responsible-gaming-box">
   <div>
     <div class="kicker">Play responsibly</div>
     <h2>🔞 18+ Responsible Gaming Notice &amp; Helplines</h2>
-    <p>Fast xBet Cash provides educational sports analysis and Telegram cash desk assistance. We are not a bookmaker and do not guarantee betting outcomes. Gambling involves financial risk and can be addictive.</p>
+    <p>Fast X Cash provides educational sports analysis and Telegram cash desk assistance. We are not a bookmaker and do not guarantee betting outcomes. Gambling involves financial risk and can be addictive.</p>
   </div>
   <ul>
     <li>✓ <b>18+ Users Only:</b> Underage gambling is strictly prohibited.</li>
@@ -1638,7 +1637,7 @@ ${renderFinalCtaBanner(c, lang, eb, ew)}
     <li>✓ <b>Take Breaks &amp; Self-Exclude:</b> Use the in-bot <code>/safety</code> command to set cooling-off periods or pause transactions.</li>
   </ul>
   <div class="notice">
-    <strong>Need Free &amp; Confidential Support?</strong> Sri Lanka National Mental Health Helpline: <b>1926</b> | CCCline Crisis Support: <b>1333</b> | International guidance: <a href="https://www.begambleaware.org" target="_blank" rel="noopener" style="color:var(--cyan);text-decoration:underline;">BeGambleAware.org</a>
+    <strong>Need Free &amp; Confidential Support?</strong> Sri Lanka National Mental Health Helpline: <b>1926</b> | CCCline Crisis Support: <b>1333</b> | International guidance: <a href="https://www.begambleaware.org" target="_blank" rel="noopener noreferrer" aria-label="${esc(lang === "si" ? "වගකීම් සහගත ක්‍රීඩා සහාය" : lang === "ta" ? "பொறுப்பான விளையாட்டு உதவி" : "Responsible gambling support")}" style="color:var(--cyan);text-decoration:underline;">BeGambleAware.org</a>
   </div>
 </div></div></section>
 
@@ -1654,7 +1653,7 @@ ${renderFinalCtaBanner(c, lang, eb, ew)}
       ${qrCodeSvg(`https://t.me/${botName}?start=landing_qr`)}
     </div>
     <div class="qrModalBot">@${esc(botName)}</div>
-    <a class="btn primary" href="${botStart("landing_qr")}" target="_blank" rel="noopener" data-track-cta="qr_modal_btn">✈ Open in Telegram</a>
+    <a class="btn primary" href="${botStart("landing_qr")}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="qr_modal_btn">✈ Open in Telegram</a>
   </div>
 </div>
 
@@ -1690,10 +1689,10 @@ ${renderFinalCtaBanner(c, lang, eb, ew)}
 <aside class="mobileStickyBar" id="mobileStickyBar" aria-label="Quick Telegram Access">
   <div class="stickyContent">
     <div class="stickyInfo">
-      <b>Fast xBet Cash 🇱🇰</b>
+      <b>Fast X Cash 🇱🇰</b>
       <span>Free Tips &amp; Cash Desk</span>
     </div>
-    <a class="btn primary stickyBtn" href="${botStart("landing_sticky")}" data-track-cta="mobile_sticky">✈ Open Telegram</a>
+    <a class="btn primary stickyBtn" href="${botStart("landing_sticky")}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="mobile_sticky">✈ Open Telegram</a>
   </div>
 </aside>
 </main>
@@ -1701,8 +1700,8 @@ ${renderFinalCtaBanner(c, lang, eb, ew)}
 <footer class="footer"><div class="wrap foot">
   <div>
     <a class="logo" href="${ea}">
-      <img src="/favicon.png" alt="Fast xBet Cash" width="36" height="36" decoding="async">
-      Fast <span>xBet</span> Cash 🇱🇰
+      <img src="/favicon.png" alt="Fast X Cash" width="36" height="36" decoding="async">
+      Fast <span>X</span> Cash 🇱🇰
     </a>
     <p>Telegram-first service for public sports previews, guided support and multilingual assistance. Independent assistant, not an official 1xBet partner.</p>
     <b>18+ only · Gamble responsibly</b>
@@ -1722,14 +1721,15 @@ ${renderFinalCtaBanner(c, lang, eb, ew)}
   <div>
     <b>Legal &amp; Access</b>
     <div class="footerLinks">
-      <a href="${ec}">Tips Channel</a>
-      <a href="${eb}" data-track-cta="footer_bot">Telegram Bot</a>
+      ${contacts}
+      <a href="${ec}" target="_blank" rel="noopener noreferrer" aria-label="${esc(lang === "si" ? "Telegram උපදෙස් නාලිකාව" : lang === "ta" ? "Telegram குறிப்புகள் சேனல்" : "Telegram tips channel")}">Tips Channel</a>
+      <a href="${eb}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="footer_bot">Telegram Bot</a>
       <button type="button" class="footerLinkBtn" id="privacyLink">Privacy Policy</button>
       <button type="button" class="footerLinkBtn" id="termsLink">Terms of Service</button>
     </div>
   </div>
 </div><div class="wrap bottom">
-  <span>© ${new Date().getFullYear()} Fast xBet Cash</span>
+  <span>© ${new Date().getFullYear()} Fast X Cash</span>
   <span id="footerBotStatus" style="display:inline-flex;align-items:center;gap:6px;"><i style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00e676;"></i> Telegram Bot API: Online</span>
   <span>18+ · Cloudflare Edge · D1 &amp; R2 Infrastructure</span>
 </div></footer>
@@ -1881,12 +1881,12 @@ ${renderFinalCtaBanner(c, lang, eb, ew)}
     if (chat && chips.length) {
       var scenarios = {
         profile: [
-          { role: "bot", text: "<div style='font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;'>What can this bot do?</div><img src='/bot-description-640x360.jpg' alt='Fast xBet Cash Bot Description' style='width:100%;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;' /><div style='font-size:0.68rem;line-height:1.3;'>⚡ <b>Fast xBet Cash 🇱🇰</b><br>Independent Telegram assistant for 1xBet Sri Lanka (not an official partner).<br>💳 Fees &amp; timings are shown in the bot.<br>⚽ Free daily sports analysis (18+).</div>" },
+          { role: "bot", text: "<div style='font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;'>What can this bot do?</div><img src='/bot-description-640x360.jpg' alt='Fast X Cash Bot Description' style='width:100%;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;' /><div style='font-size:0.68rem;line-height:1.3;'>⚡ <b>Fast X Cash 🇱🇰</b><br>Independent Telegram assistant for 1xBet Sri Lanka (not an official partner).<br>💳 Fees &amp; timings are shown in the bot.<br>⚽ Free daily sports analysis (18+).</div>" },
           { role: "user", text: "Start Bot /start" },
           { role: "bot", text: "Welcome! Tap below to explore deposit &amp; withdrawal services." }
         ],
         deposit: [
-          { role: "bot", text: "Welcome to Fast xBet Cash 🇱🇰. Choose a service to continue." },
+          { role: "bot", text: "Welcome to Fast X Cash 🇱🇰. Choose a service to continue." },
           { role: "user", text: "Deposit" },
           { role: "bot", text: "Send your 1xBet Player ID, then pick a local rail." },
           { role: "user", text: "Player ID 88410231" },
@@ -1900,7 +1900,7 @@ ${renderFinalCtaBanner(c, lang, eb, ew)}
           { role: "bot", text: "Free analysis is posted in our Telegram channel. Open the bot for live odds." }
         ],
         withdraw: [
-          { role: "bot", text: "↗ Fast Cash Withdrawal Assistance" },
+          { role: "bot", text: "↗ Fast X Cash Withdrawal Assistance" },
           { role: "user", text: "Withdraw to FriMi" },
           { role: "bot", text: "Enter your 1xBet Account ID to continue." },
           { role: "user", text: "ID 88410231 · Code 7819" },

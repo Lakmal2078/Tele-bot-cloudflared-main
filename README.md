@@ -1,6 +1,6 @@
-# Fast xBet Cash — Telegram Bot
+# Fast X Cash — Telegram Bot
 
-A production Telegram bot running on **Cloudflare Workers + TypeScript**. It provides 1xBet affiliate cash support, guided deposit and withdrawal flows, and scheduled free sports tips.
+Fast X Cash is a production Telegram bot running on **Cloudflare Workers + TypeScript**. It provides 1xBet affiliate cash support, guided deposit and withdrawal flows, and scheduled free sports tips.
 
 > **Secrets:** Keep credentials, payment details, and affiliate values in Cloudflare Secrets or GitHub Actions secrets. Never commit real tokens, API keys, phone numbers, bank details, or webhook secrets.
 
@@ -359,3 +359,8 @@ MIT. See [`LICENSE`](./LICENSE).
 - Email: `lakmalsujith25@gmail.com`
 - Tips channel: [`@fast_xbet_official_tips`](https://t.me/fast_xbet_official_tips)
 - Bot: [`@fast_1xbetcash_bot`](https://t.me/fast_1xbetcash_bot)
+
+## Contact channels
+
+- **WHATSAPP_NUMBER** (optional Cloudflare secret): Run `npx wrangler secret put WHATSAPP_NUMBER` and enter the business number at the prompt. Accepted formats are Sri Lankan mobile numbers in local `07XXXXXXXX`, international `+947XXXXXXXX`, `00947XXXXXXXX` or digit-only `947XXXXXXXX` form. Spaces, dashes and brackets are removed. Invalid values are ignored and the button is hidden.
+- **FACEBOOK_PAGE_URL** (optional public Worker var): use an HTTPS Facebook page URL, such as `https://www.facebook.com/profile.php?id=XXXXXXXXXXXXXXX` or `https://www.facebook.com/page-slug`. Share/redirect URLs are rejected because they are not stable page links. Invalid or absent values hide the link.

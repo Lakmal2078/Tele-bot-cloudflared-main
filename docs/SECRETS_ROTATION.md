@@ -18,7 +18,7 @@ All sensitive values are stored in Cloudflare Worker Secrets, not in source code
 6. **SECURITY_CODE_PEPPER** - HMAC pepper for withdrawal security codes (minimum 16 characters)
 7. **BANK_DETAILS, BOC_DETAILS, PEOPLES_DETAILS, SAMPATH_DETAILS, LOLC_DETAILS** - Bank account details
 8. **EZCASH_NUMBER, MCASH_NUMBER, FRIMI_NUMBER, IPAY_NUMBER** - Mobile money details
-9. **WHATSAPP_NUMBER** - Support contact number
+9. **WHATSAPP_NUMBER** - Sri Lankan WhatsApp Business contact number; update via `npx wrangler secret put WHATSAPP_NUMBER` and never record the number in the repository
 10. **XBET_LINK, XBET_PROMO_CODE** - Affiliate details
 11. **R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ACCOUNT_ID** - Cloudflare R2 credentials
 

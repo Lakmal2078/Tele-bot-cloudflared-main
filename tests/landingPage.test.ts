@@ -40,7 +40,7 @@ describe("Landing Page Render & SEO", () => {
     expect(html).toContain(`nonce="${nonce}"`);
     expect(html).toContain('<link rel="icon" type="image/png" href="/favicon.png">');
     expect(html).toContain('<link rel="apple-touch-icon" href="/favicon.png">');
-    expect(html).toContain("Fast xBet Cash 🇱🇰");
+    expect(html).toContain("Fast X Cash 🇱🇰");
   });
 
   it("uses PUBLIC_BASE_URL and ignores attacker-controlled host headers", () => {
@@ -207,20 +207,19 @@ describe("Landing Page Render & SEO", () => {
     expect(html).toContain("start=landing");
   });
 
-  it("renders the WhatsApp Community join CTA in the hero and final banner for all locales", () => {
-    const communityUrl = "https://chat.whatsapp.com/KmB4wCtkl32AzlYFS55V9c";
-    const si = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/"));
-    const en = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/en/"));
-    const ta = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/ta/"));
-
-    expect(si.match(/https:\/\/chat\.whatsapp\.com\/KmB4wCtkl32AzlYFS55V9c/g)).toHaveLength(2);
-    expect(si).toContain('data-track-cta="hero_whatsapp"');
-    expect(si).toContain('data-track-cta="final_whatsapp"');
-    expect(si).toContain('target="_blank" rel="noopener noreferrer"');
-    expect(si).toContain("WhatsApp Community එකට එක්වන්න");
-    expect(en).toContain("Join WhatsApp Community");
-    expect(ta).toContain("WhatsApp சமூகத்தில் இணையுங்கள்");
-    expect(si).toContain(communityUrl);
+  it("renders contact links only when configured in each locale", () => {
+    for (const path of ["/", "/en/", "/ta/"]) {
+      const req = new Request("https://fast-xbet.lk" + path);
+      const configured = renderLandingPage({ ...mockEnv, WHATSAPP_NUMBER: "077-000-0000", FACEBOOK_PAGE_URL: "https://facebook.com/fastxcash/" }, req, "nonce-contact");
+      expect(configured).toContain('href="https://wa.me/94770000000"');
+      expect(configured).toContain('href="https://www.facebook.com/fastxcash"');
+      expect(configured).toContain('nonce="nonce-contact"');
+      for (const settings of [{}, { WHATSAPP_NUMBER: "12345", FACEBOOK_PAGE_URL: "https://evil.com/" }]) {
+        const html = renderLandingPage({ ...mockEnv, ...settings }, req);
+        expect(html).not.toContain('href="https://wa.me/');
+        expect(html).not.toContain('href="https://www.facebook.com/');
+      }
+    }
   });
 
   it("renders Trust signals strip and supported payment rails", () => {
@@ -320,7 +319,9 @@ describe("Landing Page Render & SEO", () => {
     expect(res).not.toBeNull();
     expect(res?.status).toBe(200);
     expect(res?.headers.get("Content-Type")).toBe("image/png");
-    expect(Number(res?.headers.get("Content-Length"))).toBeGreaterThan(100000);
+    const bytes = Buffer.from(await res!.arrayBuffer());
+    expect(bytes.readUInt32BE(16)).toBe(192);
+    expect(bytes.readUInt32BE(20)).toBe(192);
 
     const headReq = new Request("https://fast-xbet.lk/favicon.png", { method: "HEAD" });
     const headRes = await handleApiRequest(headReq, mockEnv);
@@ -354,7 +355,7 @@ describe("Landing Page Render & SEO", () => {
 
     // 2. SEO keywords
     expect(html).not.toContain('name="keywords"');
-    expect(html).toContain("<title>Fast xBet Cash 🇱🇰 — නොමිලේ ක්‍රීඩා උපදෙස් | Telegram Bot</title>");
+    expect(html).toContain("<title>Fast X Cash 🇱🇰 — නොමිලේ ක්‍රීඩා උපදෙස් | Telegram Bot</title>");
 
     // 3. Winning tips ticker (Recent wins)
     expect(html).toContain('class="tickerBar"');
@@ -408,7 +409,7 @@ describe("Landing Page Render & SEO", () => {
     expect(manifestRes?.status).toBe(200);
     expect(manifestRes?.headers.get("Content-Type")).toContain("application/manifest+json");
     const manifestData = (await manifestRes?.json()) as any;
-    expect(manifestData.name).toBe("Fast xBet Cash 🇱🇰");
+    expect(manifestData.name).toBe("Fast X Cash 🇱🇰");
     expect(manifestData.display).toBe("standalone");
 
     // 11. Test /api/analytics/event endpoint

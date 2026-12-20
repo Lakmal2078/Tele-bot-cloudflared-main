@@ -126,3 +126,10 @@ describe("localized SEO content pages", () => {
     expect((sitemap.match(/<loc>/g) || []).length).toBe(13);
   });
 });
+
+it("includes canonical social URLs and the rebranded site name in SEO metadata", () => {
+  const html = renderSeoContentPage({ ...env, WHATSAPP_NUMBER: "94770000000", FACEBOOK_PAGE_URL: "https://facebook.com/fastxcash/" }, new Request("https://example.test/en/deposit-guide")) || "";
+  expect(html).toContain('<meta property="og:site_name" content="Fast X Cash">');
+  const schema = html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/)?.[1] || "";
+  expect(JSON.parse(schema)["@graph"][0].publisher.sameAs).toEqual(["https://www.facebook.com/fastxcash", "https://wa.me/94770000000"]);
+});

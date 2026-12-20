@@ -84,3 +84,19 @@ describe("landing page accessibility markup", () => {
     expect(tabHandlers).toBeGreaterThanOrEqual(2);
   });
 });
+
+it("renders accessible contact links with nonce and no inline handlers", () => {
+  for (const path of ["/", "/en/", "/ta/"]) {
+    const html = renderLandingPage({ ...env, WHATSAPP_NUMBER: "94770000000", FACEBOOK_PAGE_URL: "https://facebook.com/fastxcash" }, new Request("https://fast-xbet.lk" + path), "contact-nonce");
+    const links = html.match(/<a class="contactLink[^>]+>/g) || [];
+    expect(links.length).toBeGreaterThanOrEqual(4);
+    for (const link of links) {
+      expect(link).toContain('target="_blank" rel="noopener noreferrer"');
+      expect(link).toMatch(/aria-label="[^"]+"/);
+      expect(link).not.toMatch(/\son\w+=/i);
+    }
+    expect(html).toContain('nonce="contact-nonce"');
+    expect(html).toContain(".contactLink:focus-visible");
+    expect(html).toContain("min-width:44px;min-height:44px");
+  }
+});

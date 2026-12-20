@@ -14,6 +14,7 @@ import { getLiveScoresOnDemand, type LiveScoreRecord } from "./liveScores";
 import { refreshBestOddsOnDemand, type BestOddsSnapshot } from "./bestOdds";
 import { getDetailedPerformanceReport } from "./tipsPerformance";
 import * as cashier from "./cashier";
+import { getContactConfig } from "./config";
 
 export const executionContextStorage = new AsyncLocalStorage<{
   waitUntil?: (promise: Promise<unknown>) => void;
@@ -132,7 +133,22 @@ function confirmDepositKeyboard(lang: Language = "si") {
   return kb;
 }
 
-function faqMenuKeyboard(lang: Language, env: Env): InlineKeyboard {
+type ContactConfig = ReturnType<typeof getContactConfig>;
+
+function appendContactButtons(kb: InlineKeyboard, lang: Language, config: ContactConfig, facebook = false): InlineKeyboard {
+  const dict = t(lang);
+  if (config.whatsappUrl) {
+    if (kb.inline_keyboard.at(-1)?.length) kb.row();
+    kb.url(dict.faqBtnContactSupport, config.whatsappUrl);
+  }
+  if (facebook && config.facebookPageUrl) {
+    if (kb.inline_keyboard.at(-1)?.length) kb.row();
+    kb.url(dict.facebookBtn, config.facebookPageUrl);
+  }
+  return kb;
+}
+
+function faqMenuKeyboard(lang: Language, env: Env, config: ContactConfig): InlineKeyboard {
   const dict = t(lang);
   const kb = new InlineKeyboard()
     .text(dict.faqBtnRegister, "faq:register")
@@ -147,10 +163,7 @@ function faqMenuKeyboard(lang: Language, env: Env): InlineKeyboard {
     .row()
     .text(dict.faqBtnProcessingTime, "faq:time");
 
-  if (env.WHATSAPP_NUMBER) {
-    const cleanPhone = env.WHATSAPP_NUMBER.replace(/[^0-9]/g, "");
-    kb.row().url(dict.faqBtnContactSupport, `https://wa.me/${cleanPhone}`);
-  }
+  appendContactButtons(kb, lang, config, true);
   const officialFaqChannel = normalizeChannelUrl(env.CHANNEL_URL, env.CHANNEL_USERNAME);
   if (officialFaqChannel) {
     kb.row().url(dict.btnOfficialChannel, officialFaqChannel);
@@ -233,6 +246,7 @@ export function getPaymentMethodInstructions(method: PaymentMethod, env: Env, la
 
 export function createBot(env: Env) {
   const bot = new Bot<MyContext>(env.BOT_TOKEN);
+  const config = getContactConfig(env);
   const adminIds = parseAdminIds(env.ADMIN_IDS || "");
 
   // Membership updates are delivered only when the bot is an administrator
@@ -495,7 +509,7 @@ export function createBot(env: Env) {
           .url(dict.joinChannelBtn, channelLink)
           .row()
           .text(dict.checkJoinBtn, "check_channel_join");
-        await ctx.reply(dict.forceJoinMsg, { reply_markup: kb });
+        await ctx.reply(dict.forceJoinMsg, { reply_markup: appendContactButtons(kb, lang, config) });
         return;
       }
     }
@@ -546,7 +560,7 @@ export function createBot(env: Env) {
     await db.clearUserState(env.DB, user.id);
 
     await ctx.reply(dict.welcomeBanner(escapeMarkdown(user.first_name || "Member")), {
-      reply_markup: mainMenu(user.id, adminIds, lang),
+      reply_markup: mainMenu(user.id, adminIds, lang, config),
     });
   });
 
@@ -575,7 +589,7 @@ export function createBot(env: Env) {
     await db.clearUserState(env.DB, user.id);
 
     await ctx.reply(dict.welcomeBanner(escapeMarkdown(user.first_name || "Member")), {
-      reply_markup: mainMenu(user.id, adminIds, lang),
+      reply_markup: mainMenu(user.id, adminIds, lang, config),
     });
   });
 
@@ -587,7 +601,7 @@ export function createBot(env: Env) {
     const dict = t(lang);
     await db.clearUserState(env.DB, user.id);
     await ctx.reply(dict.cancelled, {
-      reply_markup: mainMenu(user.id, adminIds, lang),
+      reply_markup: mainMenu(user.id, adminIds, lang, config),
     });
   });
 
@@ -611,7 +625,7 @@ export function createBot(env: Env) {
     const lang = await getUserLang(env.DB, user.id);
     const dict = t(lang);
     await ctx.reply(dict.mainMenuHeader, {
-      reply_markup: mainMenu(user.id, adminIds, lang),
+      reply_markup: mainMenu(user.id, adminIds, lang, config),
     });
   });
 
@@ -1050,7 +1064,7 @@ export function createBot(env: Env) {
   async function showFaqMenu(ctx: Context, lang: Language, isEdit = false) {
     const dict = t(lang);
     const text = dict.faqMenuHeader;
-    const kb = faqMenuKeyboard(lang, env);
+    const kb = faqMenuKeyboard(lang, env, config);
     if (isEdit) {
       try {
         await ctx.editMessageText(text, {
@@ -1225,20 +1239,22 @@ export function createBot(env: Env) {
       : lang === "ta"
       ? `📊 *என் டாஷ்போர்டு*\n\n👤 Telegram ID: \`${user.id}\`\n🌐 மொழி: ${lang.toUpperCase()}\n⏳ நிலுவை கோரிக்கைகள்: ${pending}\n📥 வைப்பு: ${history.deposits.length}\n📤 பணம் பெறுதல்: ${history.withdrawals.length}`
       : `📊 *මගේ Dashboard*\n\n👤 Telegram ID: \`${user.id}\`\n🌐 භාෂාව: ${lang.toUpperCase()}\n⏳ Pending requests: ${pending}\n📥 Deposits: ${history.deposits.length}\n📤 Withdrawals: ${history.withdrawals.length}\n🛡️ Promotions: ${safety?.promotional_messages === 0 ? "OFF" : "ON"}`;
-    await ctx.reply(text, { parse_mode: "Markdown", reply_markup: mainMenu(user.id, adminIds, lang) });
+    await ctx.reply(text, { parse_mode: "Markdown", reply_markup: mainMenu(user.id, adminIds, lang, config) });
   });
 
   bot.command("ticket", async (ctx) => {
     const user = ctx.from;
     if (!user) return;
+    const lang = await getUserLang(env.DB, user.id);
+    const contacts = config.whatsappUrl ? { reply_markup: appendContactButtons(new InlineKeyboard(), lang, config) } : {};
     const raw = String(ctx.match || "").trim();
     const [subject, ...messageParts] = raw.split("|");
     if (!subject?.trim() || !messageParts.join("|").trim()) {
-      await ctx.reply("🎫 Ticket format: /ticket Subject | Your message\n\nExample: /ticket Deposit pending | Please check request #123");
+      await ctx.reply("🎫 Ticket format: /ticket Subject | Your message\n\nExample: /ticket Deposit pending | Please check request #123", contacts);
       return;
     }
     const id = await db.createSupportTicket(env.DB, user.id, subject, "GENERAL", messageParts.join("|"));
-    await ctx.reply(`🎫 Support ticket #${id} created.\nStatus: OPEN\n\nAdmin team will reply here through support.`);
+    await ctx.reply(`🎫 Support ticket #${id} created.\nStatus: OPEN\n\nAdmin team will reply here through support.`, contacts);
   });
 
   bot.command("safety", async (ctx) => {
@@ -1251,7 +1267,7 @@ export function createBot(env: Env) {
       : lang === "ta"
       ? "🛡️ *பொறுப்பான விளையாட்டு*\n\n18+ மட்டும். இழக்க முடியும் அளவுக்கு மட்டும் பயன்படுத்துங்கள். எந்த முடிவும் உறுதி இல்லை. வரம்புகளை அமைத்து இடைவெளி எடுக்கவும். Self-exclusion க்கு /ticket பயன்படுத்தவும்."
       : "🛡️ *වගකීම් සහගත ක්‍රීඩා*\n\n18+ පමණි. ඔබට අහිමි විය හැකි මුදල පමණක් භාවිතා කරන්න. කිසිදු ප්‍රතිඵලයක් සහතික නොවේ. ඔබේ සීමා තබා විවේක ගන්න. Self-exclusion ඉල්ලීමකට /ticket භාවිතා කරන්න.";
-    await ctx.reply(text, { parse_mode: "Markdown", reply_markup: mainMenu(user.id, adminIds, lang) });
+    await ctx.reply(text, { parse_mode: "Markdown", reply_markup: mainMenu(user.id, adminIds, lang, config) });
   });
 
   async function notifyR2ScreenshotUploadToAdminChannel(
@@ -1425,7 +1441,7 @@ export function createBot(env: Env) {
     const depRateCheck = await fraud.checkRateLimit(env.DB, user.id, "deposits");
     if (!depRateCheck.allowed) {
       await ctx.reply(depRateCheck.blockMessage || "Rate limit exceeded.", {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -1482,7 +1498,7 @@ export function createBot(env: Env) {
           ),
           {
             parse_mode: "Markdown",
-            reply_markup: mainMenu(user.id, adminIds, lang),
+            reply_markup: mainMenu(user.id, adminIds, lang, config),
           }
         );
       } else {
@@ -1495,7 +1511,7 @@ export function createBot(env: Env) {
           ),
           {
             parse_mode: "Markdown",
-            reply_markup: mainMenu(user.id, adminIds, lang),
+            reply_markup: mainMenu(user.id, adminIds, lang, config),
           }
         );
       }
@@ -1511,7 +1527,7 @@ export function createBot(env: Env) {
         ctx.waitUntil
       );
       await ctx.reply(dict.genericError, {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
     }
   }
@@ -1531,7 +1547,7 @@ export function createBot(env: Env) {
     const wdRateCheck = await fraud.checkRateLimit(env.DB, user.id, "withdrawals");
     if (!wdRateCheck.allowed) {
       await ctx.reply(wdRateCheck.blockMessage || "Rate limit exceeded.", {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -1541,7 +1557,7 @@ export function createBot(env: Env) {
       if (!pepper || pepper.length < 16) {
         console.error("[Withdrawal] SECURITY_CODE_PEPPER is missing or too short");
         await ctx.reply("Service configuration error. Please try again later.", {
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         });
         return;
       }
@@ -1621,7 +1637,7 @@ export function createBot(env: Env) {
         ),
         {
           parse_mode: "Markdown",
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         }
       );
     } catch (err: any) {
@@ -1636,7 +1652,7 @@ export function createBot(env: Env) {
         ctx.waitUntil
       );
       await ctx.reply(dict.genericError, {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
     }
   }
@@ -1674,7 +1690,7 @@ export function createBot(env: Env) {
     const lang = await getUserLang(env.DB, user.id);
     if (!adminIds.has(user.id)) {
       await ctx.reply("🔒 මෙම විධානය භාවිත කළ හැක්කේ Bot Admin වරුන්ට පමණි (Admin access required).", {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -1689,7 +1705,7 @@ export function createBot(env: Env) {
     const lang = await getUserLang(env.DB, user.id);
     if (!adminIds.has(user.id)) {
       await ctx.reply("🔒 මෙම විධානය භාවිත කළ හැක්කේ Bot Admin වරුන්ට පමණි (Admin access required).", {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -1712,7 +1728,7 @@ export function createBot(env: Env) {
     const lang = await getUserLang(env.DB, user.id);
     if (!adminIds.has(user.id)) {
       await ctx.reply("🔒 මෙම විධානය භාවිත කළ හැක්කේ Bot Admin වරුන්ට පමණි (Admin access required).", {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -1753,7 +1769,7 @@ export function createBot(env: Env) {
     const lang = await getUserLang(env.DB, user.id);
     if (!adminIds.has(user.id)) {
       await ctx.reply("🔒 මෙම විධානය භාවිත කළ හැක්කේ Bot Admin වරුන්ට පමණි (Admin access required).", {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -1797,7 +1813,7 @@ export function createBot(env: Env) {
       `• *Role:* ${adminIds.has(user.id) ? "👑 Admin" : "👤 Member"}`;
     await ctx.reply(text, {
       parse_mode: "Markdown",
-      reply_markup: mainMenu(user.id, adminIds, lang),
+      reply_markup: mainMenu(user.id, adminIds, lang, config),
     });
   });
 
@@ -1824,11 +1840,11 @@ export function createBot(env: Env) {
       await db.clearUserState(env.DB, user.id);
       try {
         await ctx.editMessageText(dict.cancelled, {
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         });
       } catch {
         await ctx.reply(dict.cancelled, {
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         });
       }
       return;
@@ -1884,7 +1900,7 @@ export function createBot(env: Env) {
               : lang === "ta"
               ? "🎯 இலவச குறிப்புகள் தற்காலிகமாக கிடைக்கவில்லை. அதிகாரப்பூர்வ Tips Channel-ஐ பயன்படுத்தி சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்."
               : "🎯 Free Tips තාවකාලිකව ලබාගත නොහැක. නිල Tips Channel එක භාවිතා කර ටික වේලාවකින් නැවත උත්සාහ කරන්න.",
-            { reply_markup: mainMenu(user.id, adminIds, lang) }
+            { reply_markup: mainMenu(user.id, adminIds, lang, config) }
           );
         } catch (fallbackErr) {
           logBotError(
@@ -1975,7 +1991,7 @@ export function createBot(env: Env) {
         lang = newLang;
         dict = t(lang);
         await ctx.editMessageText(`${dict.languageChanged}\n\n${dict.mainMenuHeader}`, {
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         });
       }
       return;
@@ -2361,7 +2377,7 @@ export function createBot(env: Env) {
     if (data === "back") {
       await db.clearUserState(env.DB, user.id);
       await ctx.editMessageText(dict.mainMenuHeader, {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -2379,12 +2395,12 @@ export function createBot(env: Env) {
       try {
         await ctx.editMessageText(text, {
           parse_mode: "Markdown",
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         });
       } catch {
         await ctx.reply(text, {
           parse_mode: "Markdown",
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         });
       }
       return;
@@ -2917,7 +2933,7 @@ export function createBot(env: Env) {
     if (["cancel", "අවලංගු", "அவலங்கு", "ரத்து", "ரத்துசெய்"].includes(normalizedText)) {
       await db.clearUserState(env.DB, user.id);
       await ctx.reply(dict.cancelled, {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -2945,7 +2961,7 @@ export function createBot(env: Env) {
     if (menuAliases.has(normalizedText) || normalizedText === dict.mainMenuHeader.replace(/^[^\s]+\s/, "").trim().toLowerCase()) {
       await db.clearUserState(env.DB, user.id);
       await ctx.reply(dict.mainMenuHeader, {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -2959,7 +2975,7 @@ export function createBot(env: Env) {
     if (state && ctx.message?.text?.trim().startsWith("/")) {
       await db.clearUserState(env.DB, user.id);
       await ctx.reply(dict.cancelled, {
-        reply_markup: mainMenu(user.id, adminIds, lang),
+        reply_markup: mainMenu(user.id, adminIds, lang, config),
       });
       return;
     }
@@ -2996,7 +3012,7 @@ export function createBot(env: Env) {
       // If an unrecognized slash command reaches here, reply with a helpful prompt and main menu
       if (msgText.startsWith("/")) {
         await ctx.reply(dict.unknownCommand || "❓ නොදන්නා විධානයකි. කරුණාකර /menu භාවිත කරන්න.", {
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         });
         return;
       }
@@ -3163,7 +3179,7 @@ export function createBot(env: Env) {
       await db.clearUserState(env.DB, user.id);
       if (!channelPost) {
         await ctx.reply("⚠️ හිස් post එකක් Official Channel එකට යැවිය නොහැක.", {
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         });
         return;
       }
@@ -3174,13 +3190,13 @@ export function createBot(env: Env) {
         });
         await ctx.reply(
           `✅ Official Channel post එක සාර්ථකව යවන ලදී.\n\n🆔 Message ID: ${posted.message_id}`,
-          { reply_markup: mainMenu(user.id, adminIds, lang) }
+          { reply_markup: mainMenu(user.id, adminIds, lang, config) }
         );
       } catch (err: any) {
         console.error("[Official Channel Post] Failed:", err);
         await ctx.reply(
           `❌ Official Channel post එක යැවීමට නොහැකි විය.\n\n${err?.description || err?.message || "Telegram API error"}`,
-          { reply_markup: mainMenu(user.id, adminIds, lang) }
+          { reply_markup: mainMenu(user.id, adminIds, lang, config) }
         );
       }
       return;
@@ -3193,7 +3209,7 @@ export function createBot(env: Env) {
       if (totalUsers === 0) {
         await db.clearUserState(env.DB, user.id);
         await ctx.reply("ℹ️ Broadcast යැවීමට ලියාපදිංචි පරිශීලකයින් නොමැත.", {
-          reply_markup: mainMenu(user.id, adminIds, lang),
+          reply_markup: mainMenu(user.id, adminIds, lang, config),
         });
         return;
       }
@@ -3260,7 +3276,7 @@ export function createBot(env: Env) {
             `• 🚫 Bot Block කළ ගණන (Blocked): *${blocked}*\n` +
             `• ⚠️ අසාර්ථක වූ ගණන (Failed): *${failed}*\n` +
             `• 👥 මුළු පරිශීලකයින් (Total): *${totalUsers}*`,
-          { parse_mode: "Markdown", reply_markup: mainMenu(user.id, adminIds, lang) }
+          { parse_mode: "Markdown", reply_markup: mainMenu(user.id, adminIds, lang, config) }
         );
       })();
 
@@ -3530,7 +3546,7 @@ export function createBot(env: Env) {
 
         await ctx.reply(dict.genericError, {
           parse_mode: "Markdown",
-          reply_markup: mainMenu(userId, adminIds, lang),
+          reply_markup: mainMenu(userId, adminIds, lang, config),
         });
       }
     } catch (fallbackErr) {
@@ -3541,7 +3557,7 @@ export function createBot(env: Env) {
   return bot;
 }
 
-function mainMenu(userId: number, adminIds: Set<number>, lang: Language = "si") {
+function mainMenu(userId: number, adminIds: Set<number>, lang: Language = "si", config?: ContactConfig) {
   const dict = t(lang);
   // Clean, focused main menu — only primary actions
   const kb = new InlineKeyboard()
@@ -3565,6 +3581,8 @@ function mainMenu(userId: number, adminIds: Set<number>, lang: Language = "si") 
   if (mainMenuChannelUrl.startsWith("http")) {
     kb.row().url(dict.btnOfficialChannel, mainMenuChannelUrl);
   }
+
+  if (config) appendContactButtons(kb, lang, config, true);
 
   if (adminIds.has(userId)) {
     kb.row().text(dict.btnAdminPanel, "admin_panel");

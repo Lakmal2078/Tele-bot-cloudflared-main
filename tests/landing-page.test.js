@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { TestDriver } from "testdriverai/vitest/hooks";
 
-describe("Fast xBet Cash Web Application", () => {
+describe("Fast X Cash Web Application", () => {
   it("loads the production landing page and verifies hero and telegram status", async (context) => {
     const testdriver = TestDriver(context);
 
     await testdriver.provision.chrome({ url: "https://xbet-telegram-bot.agent-1xfast-srilanka.workers.dev" });
 
-    const assertHero = await testdriver.assert("the Fast xBet Cash landing page is visible with the hero section");
+    const assertHero = await testdriver.assert("the Fast X Cash landing page is visible with the hero section");
     expect(assertHero).toBeTruthy();
 
     const assertCTA = await testdriver.assert("the navigation bar and Telegram CTA button are visible");

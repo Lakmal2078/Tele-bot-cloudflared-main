@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only post-deployment verification for Fast xBet Cash Cloudflare Worker.
+# Read-only post-deployment verification for Fast X Cash Cloudflare Worker.
 set -euo pipefail
 
 BASE_URL="${PUBLIC_BASE_URL:-https://xbet-telegram-bot.lakmal-gamage.workers.dev}"
