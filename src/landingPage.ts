@@ -404,13 +404,11 @@ function renderHeroHeading(lang: Lang): string {
   if (lang === "ta") {
     return `<h1 class="heroHeading">
       <span class="hero-line">உங்கள் சேவைகளுக்கு</span>
-      <br class="hero-br">
       <span class="hero-line">ஒரே <span class="hl-gradient hl-cash">Telegram</span> மையம்.</span>
     </h1>`;
   }
   return `<h1 class="heroHeading">
     <span class="hero-line">One simple</span>
-    <br class="hero-br">
     <span class="hero-line"><span class="hl-gradient hl-cash">Telegram</span> hub for your needs.</span>
   </h1>`;
 }
@@ -564,7 +562,7 @@ const PAGE_COPY: Record<Lang, Record<string, string>> = {
     "Trust signals": "நம்பகத்தன்மை", "Clear flow": "தெளிவான நடைமுறை", "One place": "ஒரே இடம்", "Request trail": "கோரிக்கை பதிவு", "Responsible use": "பொறுப்பான பயன்பாடு",
     "Tips are for information only. Past performance does not predict future outcomes. 18+ Gamble responsibly.": "Tips தகவலுக்காக மட்டுமே. கடந்தகால முடிவுகள் எதிர்காலத்தை உறுதி செய்யாது. 18+ பொறுப்புடன் விளையாடுங்கள்.", "Intelligence views": "தரவு காட்சிகள்", "Filter tips by sport": "விளையாட்டின்படி Tips வடிகட்டவும்", "All": "அனைத்தும்", "Football": "கால்பந்து", "Cricket": "கிரிக்கெட்", "Live Feed": "நேரடி தகவல்", "Real-Time Odds": "நேரடி Odds", "18+ Only": "18+ மட்டும்",
     "Use the Telegram CTA or QR code to open the bot.": "Telegram பொத்தான் அல்லது QR குறியீட்டைப் பயன்படுத்தி bot திறக்கவும்.", "Choose tips, deposit, withdrawal or multilingual support.": "Tips, வைப்பு, பணம் பெறுதல் அல்லது பலமொழி ஆதரவைத் தேர்ந்தெடுக்கவும்.", "Provide only the information requested by the bot.": "Bot கேட்கும் தகவல்களை மட்டும் வழங்கவும்.", "Payments": "கொடுப்பனவுகள்", "Sensitive credentials are never exposed on this page.": "ரகசிய கணக்கு விவரங்கள் இந்தப் பக்கத்தில் காட்டப்படுவதில்லை.", "After verify": "சரிபார்த்த பின்", "Fees shown in bot": "கட்டணங்கள் bot-இல்", "Available": "கிடைக்கும்", "via Telegram": "Telegram வழியாக", "Minimum": "குறைந்தபட்சம்", "Maximum": "அதிகபட்சம்", "Promo": "விளம்பரக் குறியீடு",
-    "Deposit &amp; Bonus Calculator (LKR)": "வைப்பு மற்றும் Bonus கணிப்பான் (LKR)", "Deposit estimate (bonus terms are shown in the Telegram bot)": "வைப்புத் தொகை மதிப்பீடு (Bonus விதிகள் Telegram bot-இல்)", "Deposit Amount:": "வைப்புத் தொகை:", "Your Deposit:": "உங்கள் வைப்பு:", "Bonus:": "Bonus:", "Shown in Telegram bot": "Telegram bot-இல் காட்டப்படும்", "Total deposit:": "மொத்த வைப்பு:", "After verification": "சரிபார்த்த பின்", "No service fee": "சேவை கட்டணம் இல்லை", "Local rails": "உள்ளூர் கட்டண முறைகள்", "Deposit instructions": "வைப்பு வழிமுறைகள்",
+    "Deposit &amp; Bonus Calculator (LKR)": "வைப்பு மற்றும் Bonus கணிப்பான் (LKR)", "Deposit estimate (bonus terms are shown in the Telegram bot)": "வைப்புத் தொகை மதிப்பீடு (Bonus விதிகள் Telegram bot-இல்)", "Deposit Amount:": "வைப்புத் தொகை:", "Deposit amount slider": "வைப்புத் தொகையைத் தேர்ந்தெடுக்கவும்", "Your Deposit:": "உங்கள் வைப்பு:", "Bonus:": "Bonus:", "Shown in Telegram bot": "Telegram bot-இல் காட்டப்படும்", "Total deposit:": "மொத்த வைப்பு:", "After verification": "சரிபார்த்த பின்", "No service fee": "சேவை கட்டணம் இல்லை", "Local rails": "உள்ளூர் கட்டண முறைகள்", "Deposit instructions": "வைப்பு வழிமுறைகள்",
     "⚡ After verify": "⚡ சரிபார்த்த பின்", "🛡️ No service fee": "🛡️ சேவை கட்டணம் இல்லை",
     "📲 Open the bot for live odds": "📲 நேரடி Odds-க்கு Bot திறக்கவும்", "🎯 Free daily tips in the bot and channel": "🎯 Bot மற்றும் Channel-இல் தினசரி இலவச Tips", "🌐 Sinhala · English · Tamil": "🌐 சிங்களம் · ஆங்கிலம் · தமிழ்", "⚡ Bot Online": "⚡ Bot இயங்குகிறது", "🌐 Sinhala / English / Tamil": "🌐 சிங்களம் / English / தமிழ்", "💳 Guided deposit &amp; withdrawal support.": "💳 வைப்பு மற்றும் பணம் பெறுவதற்கான வழிகாட்டுதல்.", "🎯 Free sports tips · SI / EN / TA": "🎯 இலவச விளையாட்டு Tips · SI / EN / TA", "⚽ Free daily sports analysis (18+).": "⚽ தினசரி இலவச விளையாட்டு பகுப்பாய்வு (18+).", "💳 Fees &amp; timings are shown in the bot.": "💳 கட்டணங்கள் மற்றும் நேரங்கள் bot-இல் காட்டப்படும்.", "Automated sports analysis with real-time match odds on Telegram.": "Telegram-இல் நேரடி போட்டி Odds உடன் தானியங்கி விளையாட்டு பகுப்பாய்வு.", "Get live tips": "நேரடி Tips பெறுங்கள்", "Guided deposit workflow with configured transaction limits.": "நிர்ணயிக்கப்பட்ட பரிவர்த்தனை வரம்புகளுடன் வழிகாட்டப்பட்ட வைப்பு நடைமுறை.", "Submit a withdrawal request through the bot and follow verification steps.": "Bot மூலம் பணம் பெறும் கோரிக்கையைச் சமர்ப்பித்து சரிபார்ப்பு படிகளைப் பின்பற்றவும்.", "Guided request": "வழிகாட்டப்பட்ட கோரிக்கை", "Sinhala, English and Tamil support through Telegram.": "Telegram வழியாக சிங்களம், English மற்றும் தமிழ் ஆதரவு.", "Daily Featured": "தினசரி சிறப்பு Tips", "📈 Win Rate & ROI": "📈 வெற்றி விகிதம் மற்றும் ROI", "1xBet SL": "1xBet இலங்கை", "eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් හරහා තැන්පතු සහ මුදල් ආපසු ගැනීම් පහසුවෙන් සිදු කළ හැක. Sensitive credentials are never exposed on this page.": "eZ Cash, mCash, FriMi, iPay மற்றும் வங்கி கணக்குகள் மூலம் வைப்பு மற்றும் பணம் பெறலாம். ரகசிய கணக்கு விவரங்கள் இந்தப் பக்கத்தில் காட்டப்படுவதில்லை.", "⚡ After verification": "⚡ சரிபார்த்த பின்", "✈ Deposit LKR 5,000 via Telegram": "✈ Telegram வழியாக LKR 5,000 வைப்பு செய்யவும்", "⚡ Processing times vary": "⚡ செயலாக்க நேரம் மாறுபடலாம்", "🔒 Password අවශ්‍ය නෑ": "🔒 கடவுச்சொல் தேவையில்லை", "| CCCline Crisis Support:": "| CCCline அவசர ஆதரவு:", "| International guidance:": "| சர்வதேச வழிகாட்டுதல்:", "✈ Open Telegram": "✈ Telegram திறக்கவும்",
     "Cloudflare Edge &amp; SSL": "Cloudflare Edge மற்றும் SSL", "Encrypted D1 &amp; R2 Storage": "குறியாக்கப்பட்ட D1 மற்றும் R2 சேமிப்பு", "Zero Financial Retention": "நிதி ரகசியத் தரவு சேமிக்கப்படாது", "Frequently Asked Questions": "அடிக்கடி கேட்கப்படும் கேள்விகள்", "Clear answers for the public workflow.": "சேவையைப் பயன்படுத்துவதற்கான தெளிவான பதில்கள்.", "Play responsibly": "பொறுப்புடன் விளையாடுங்கள்", "🔞 18+ Responsible Gaming Notice &amp; Helplines": "🔞 18+ பொறுப்பான விளையாட்டு அறிவிப்பு மற்றும் உதவி எண்கள்",
@@ -717,6 +715,14 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
 
   const ldScript = ld ? `<script type="application/ld+json"${n}>${ld}</script>` : "";
 
+  const fontFamilies = lang === "si"
+    ? "Noto+Sans+Sinhala:wght@400;600;700;800&family=Noto+Serif+Sinhala:wght@700"
+    : lang === "ta"
+      ? "Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@700"
+      : "Plus+Jakarta+Sans:wght@400;600;700;800";
+  const fontUrl = `https://fonts.googleapis.com/css2?family=${fontFamilies}&display=swap`;
+  // Compact only the two authored asset bodies, never parse or filter rendered HTML.
+  const compactInlineAsset = (body: string) => body.split("\n").map(line => line.trim()).filter(Boolean).join("\n");
   const pageHtml = `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -733,7 +739,9 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
 <link rel="manifest" href="/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Serif+Sinhala:wght@600;700;800&family=Noto+Serif+Tamil:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">${canonicalAndOgTags}
+<link id="landingFonts" href="${esc(fontUrl)}" rel="preload" as="style">
+<script${n}>document.getElementById("landingFonts").addEventListener("load",function(){this.rel="stylesheet";},{once:true});</script>
+<noscript><link href="${esc(fontUrl)}" rel="stylesheet"></noscript>${canonicalAndOgTags}
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta property="og:site_name" content="Fast X Cash">
@@ -745,7 +753,7 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
 <meta name="twitter:description" content="${esc(c.desc)}">
 ${ldScript}
 ${cfAnalyticsScript}
-<style${n}>
+<style${n}>${compactInlineAsset(`
     /* ==========================================================
        Fast X Cash — Landing: "The Slip"
        The hero is a printed betting slip. Its stub holds the CTA.
@@ -839,11 +847,12 @@ ${cfAnalyticsScript}
       width: max-content;
       white-space: nowrap;
       animation: ticker-scroll 24s linear infinite;
-      will-change: transform;
+
     }
     .tickerGroup { display: flex; flex: 0 0 auto; gap: 28px; padding-right: 28px; }
     .tickerItem { font-size: 13px; color: var(--muted); font-family: var(--num); }
     .tickerItem .wonTag { color: var(--win); font-weight: 700; }
+    .tickerBar.offscreen .tickerItems,
     .tickerBar.paused .tickerItems,
     .tickerBar:hover .tickerItems,
     .tickerBar:focus-within .tickerItems { animation-play-state: paused; }
@@ -924,7 +933,7 @@ ${cfAnalyticsScript}
       min-height: 48px; padding: 12px 20px; border-radius: var(--radius);
       font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
       border: 1px solid var(--line-strong); background: transparent; color: var(--fg);
-      transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+      transition: transform .15s ease;
     }
     .btn:hover { border-color: var(--gold); color: var(--gold); }
     .btn:active { transform: translateY(1px); }
@@ -958,10 +967,10 @@ ${cfAnalyticsScript}
       background: linear-gradient(90deg, var(--bg) 0%, rgba(5, 9, 20, .9) 55%, rgba(5, 9, 20, .75) 100%);
     }
     .heroGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: center; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600;
-      color: var(--gold); margin-bottom: 14px;
-    }
+    .hero-badge-wrap { display: flex; margin-bottom: 14px; }
+    .hero-badge { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
+    .hero-badge-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--gold); }
+    .hero-badge-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: 11px; font-weight: 700; }
     .heroHeading { font-size: clamp(34px, 5.2vw, 60px); line-height: 1.12; margin-bottom: 18px; }
     .hero-line { display: block; }
     .heroHeading--si .hero-line { display: inline; }
@@ -1019,17 +1028,19 @@ ${cfAnalyticsScript}
       background: var(--fg); border-color: var(--fg); color: var(--bg); font-weight: 700;
     }
     .chatHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .chatHead .brand { flex: 0 0 auto; }
+    .chatHead .brand img { width: 34px; height: 34px; aspect-ratio: 1; object-fit: contain; }
     .chatTitle { font-weight: 800; font-size: 15px; color: var(--fg); }
     .botStatusWidget {
-      display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px;
+      display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0;
       border-radius: 999px; border: 1px solid var(--line-strong); background: transparent;
       color: var(--muted); font-size: 12px; cursor: pointer;
     }
-    .botStatusDot, .botStatusPing { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--win); }
+    .botStatusDot { display: inline-block; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--win); }
     .botStatusDot.checking, .checking { background: var(--gold); }
     .botStatusDot.offline { background: var(--loss); }
     .botStatusDot.unconfigured { background: #f59e0b; }
-    .botStatusPing { display: none; }
+    .botStatusPing { display: none; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
     .botStatusLabel { white-space: nowrap; }
     .previewBadge {
       display: inline-block; font-size: 11px; font-weight: 700; color: var(--gold);
@@ -1040,6 +1051,7 @@ ${cfAnalyticsScript}
 
     /* ---------- Sections ---------- */
     .section {
+      content-visibility: auto; contain-intrinsic-size: auto 600px;
       position: relative; isolation: isolate; overflow: hidden;
       padding: 72px 0; border-bottom: 1px solid var(--line);
     }
@@ -1290,7 +1302,11 @@ ${cfAnalyticsScript}
       .wrap { padding: 0 16px; }
       .hero { padding: 36px 0 48px; }
       .section, .final { padding: 52px 0; }
-      .heroHeading { font-size: 34px; }
+      .hero-badge-wrap { display: flex; margin-bottom: 14px; }
+    .hero-badge { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
+    .hero-badge-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--gold); }
+    .hero-badge-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: 11px; font-weight: 700; }
+    .heroHeading { font-size: 34px; }
       .heroActions .btn, .final .btn { width: 100%; }
       .mobileStickyBar {
         display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
@@ -1301,7 +1317,7 @@ ${cfAnalyticsScript}
     }
     /* SEO audit: minimum 44px touch targets */
     .links a, .subLink, .tipTab, .tipModeTab, .footerLinkBtn, .presetBtn { min-height: 44px; }
-  </style>
+`)}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1309,7 +1325,7 @@ ${cfAnalyticsScript}
 <header class="nav">
   <div class="wrap navin">
     <a class="logo" href="${ea}" aria-label="Fast X Cash home">
-      <img src="/favicon.png" alt="Fast X Cash" width="36" height="36" decoding="async">
+      <img src="/favicon-64.png" alt="Fast X Cash" width="36" height="36" decoding="async">
       Fast <span>X</span> Cash 🇱🇰
     </a>
     <nav class="links" aria-label="Primary navigation">
@@ -1376,7 +1392,7 @@ ${cfAnalyticsScript}
 
 <main id="main">
 <section class="hero" id="home">
-  <picture><source type="image/webp" srcset="${TELEGRAM_GRAPHICS.hero.replace(/\.jpg$/, ".webp")}"><img class="heroGraphicBg" src="${TELEGRAM_GRAPHICS.hero}" alt="" width="1600" height="900" loading="eager" decoding="async" aria-hidden="true"></picture>
+  <picture><source type="image/webp" srcset="${TELEGRAM_GRAPHICS.hero.replace(/\.jpg$/, ".webp")}"><img class="heroGraphicBg" src="${TELEGRAM_GRAPHICS.hero}" alt="" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async" aria-hidden="true"></picture>
   <div class="heroGraphicOverlay" aria-hidden="true"></div>
   <div class="wrap heroGrid">
     <div>
@@ -1422,14 +1438,14 @@ ${cfAnalyticsScript}
         <div class="phoneInner">
           <div class="phoneTop"><span>09:24</span><span class="notch"></span><span>LTE</span></div>
           <div class="chatHead">
-            <div class="brand"><img src="/favicon.png" alt="Fast X Cash Bot" width="34" height="34" decoding="async"></div>
+            <div class="brand"><img src="/favicon-64.png" alt="Fast X Cash Bot" width="34" height="34" decoding="async"></div>
             <div class="chatTitle"><b>Fast X Cash</b><span>bot · replies in minutes</span></div>
             <div class="online" id="phoneBotStatus"><i id="phoneBotStatusDot"></i> <span id="phoneBotStatusText">Bot online</span></div>
           </div>
           <div class="chat" id="chatContainer">
             <div class="bubble bot">
               <div style="font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;">What can this bot do?</div>
-              <img src="/bot-description-640x360.jpg" alt="Fast X Cash Bot Description" width="640" height="360" style="width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;" />
+              <img src="/bot-description-640x360.jpg" alt="Fast X Cash Bot Description" width="640" height="360" decoding="async" style="width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;" />
               <div style="font-size:0.68rem;line-height:1.45;">⚡ <b>Fast X Cash 🇱🇰</b><br>ඔබගේ Telegram සහායකයා.<br>💳 Guided deposit &amp; withdrawal support.<br>🎯 Free sports tips · SI / EN / TA</div>
             </div>
             <div class="bubble user">Start Bot /start</div>
@@ -1584,7 +1600,7 @@ ${cfAnalyticsScript}
           <span>🛡️ No service fee</span>
           <span>💳 Local rails</span>
         </div>
-        <a class="btn primary calcBtn" id="calcCtaBtn" href="${botStart("deposit")}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[5])}" data-track-cta="calc_deposit">✈ Deposit LKR 5,000 via Telegram</a>
+        <a class="btn primary calcBtn" id="calcCtaBtn" href="${botStart("deposit")}" target="_blank" rel="noopener noreferrer" data-track-cta="calc_deposit">✈ Deposit LKR 5,000 via Telegram</a>
       </div>
     </div>
     <div style="margin-top:14px;padding:8px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;font-size:0.72rem;color:var(--muted);text-align:center;">
@@ -1647,7 +1663,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     <li>✓ <b>Take Breaks &amp; Self-Exclude:</b> Use the in-bot <code>/safety</code> command to set cooling-off periods or pause transactions.</li>
   </ul>
   <div class="notice">
-    <strong>Need Free &amp; Confidential Support?</strong> Sri Lanka National Mental Health Helpline: <b>1926</b> | CCCline Crisis Support: <b>1333</b> | International guidance: <a href="https://www.begambleaware.org" target="_blank" rel="noopener noreferrer" aria-label="${esc(lang === "si" ? "වගකීම් සහගත ක්‍රීඩා සහාය" : lang === "ta" ? "பொறுப்பான விளையாட்டு உதவி" : "Responsible gambling support")}" style="color:var(--cyan);text-decoration:underline;">BeGambleAware.org</a>
+    <strong>Need Free &amp; Confidential Support?</strong> Sri Lanka National Mental Health Helpline: <b>1926</b> | CCCline Crisis Support: <b>1333</b> | International guidance: <a href="https://www.begambleaware.org" target="_blank" rel="noopener noreferrer" aria-label="BeGambleAware.org — ${esc(lang === "si" ? "වගකීම් සහගත ක්‍රීඩා සහාය" : lang === "ta" ? "பொறுப்பான விளையாட்டு உதவி" : "Responsible gambling support")}" style="color:var(--cyan);text-decoration:underline;">BeGambleAware.org</a>
   </div>
 </div></div></section>
 
@@ -1677,7 +1693,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     <div class="legalContent">
       <p>${esc(c.legal.privacy)}</p>
       <p>Cloudflare D1 SQL storage and Cloudflare R2 object storage provide strict data isolation. Logs are rotated and purged automatically. No bank credentials or card information are ever requested.</p>
-      <p style="margin-top: 14px;"><a href="/privacy" target="_blank" style="color: #00e676; text-decoration: underline; font-weight: 600;">View Full Official Privacy Policy Page &rarr;</a></p>
+      <p style="margin-top: 14px;"><a href="/privacy" style="color: #00e676; text-decoration: underline; font-weight: 600;">View Full Official Privacy Policy Page &rarr;</a></p>
     </div>
   </div>
 </div>
@@ -1710,7 +1726,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
 <footer class="footer"><div class="wrap foot">
   <div>
     <a class="logo" href="${ea}">
-      <img src="/favicon.png" alt="Fast X Cash" width="36" height="36" decoding="async">
+      <img src="/favicon-64.png" alt="Fast X Cash" width="36" height="36" loading="lazy" decoding="async">
       Fast <span>X</span> Cash 🇱🇰
     </a>
     <p>Telegram-first service for public sports previews, guided support and multilingual assistance. Independent assistant, not an official 1xBet partner.</p>
@@ -1744,7 +1760,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
   <span>18+ · Cloudflare Edge · D1 &amp; R2 Infrastructure</span>
 </div></footer>
 
-<script${n}>
+<script${n}>${compactInlineAsset(`
 (function(){
   // 1. Mobile navigation menu toggle
   var b=document.getElementById("menuToggle"),m=document.getElementById("mobileNav");
@@ -1892,7 +1908,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     if (chat && chips.length) {
       var scenarios = {
         profile: [
-          { role: "bot", text: "<div style='font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;'>What can this bot do?</div><img src='/bot-description-640x360.jpg' alt='Fast X Cash Bot Description' style='width:100%;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;' /><div style='font-size:0.68rem;line-height:1.3;'>⚡ <b>Fast X Cash 🇱🇰</b><br>Independent Telegram assistant for 1xBet Sri Lanka (not an official partner).<br>💳 Fees &amp; timings are shown in the bot.<br>⚽ Free daily sports analysis (18+).</div>" },
+          { role: "bot", text: "<div style='font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;'>What can this bot do?</div><img src='/bot-description-640x360.jpg' alt='Fast X Cash Bot Description' width='640' height='360' decoding='async' loading='lazy' style='width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;' /><div style='font-size:0.68rem;line-height:1.3;'>⚡ <b>Fast X Cash 🇱🇰</b><br>Independent Telegram assistant for 1xBet Sri Lanka (not an official partner).<br>💳 Fees &amp; timings are shown in the bot.<br>⚽ Free daily sports analysis (18+).</div>" },
           { role: "user", text: "Start Bot /start" },
           { role: "bot", text: "Welcome! Tap below to explore deposit &amp; withdrawal services." }
         ],
@@ -1970,7 +1986,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
       if (liveBadge) liveBadge.style.display = "none";
       if (liveSummary) liveSummary.style.display = "none";
       if (tipTabsHost) tipTabsHost.style.display = "none";
-      if (tipGrid) { tipGrid.innerHTML = ""; tipGrid.style.minHeight = ""; }
+      if (tipGrid) { tipGrid.innerHTML = ""; }
       var emp = document.getElementById("tipEmptyState");
       if (emp) { emp.textContent = NO_LIVE_MSG[pageLang] || NO_LIVE_MSG.en; emp.hidden = false; }
     }
@@ -2005,9 +2021,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
 
     bindTabHandlers();
 
-    // Keep static cards visible until live data arrives (avoids blank/black grid flash)
-    if (tipGrid) tipGrid.style.minHeight = tipGrid.offsetHeight + "px";
-
+    function loadLandingTips() {
     fetch("/api/tips/preview", { headers: { Accept: "application/json" }, cache: "no-store" })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(data){
@@ -2062,7 +2076,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
           var initials = escHtml(teamInitials(name));
           if (countryCode && /^[a-z-]{2,8}$/i.test(countryCode)) {
             return '<span class="tipAvatar hasLogo isFlag" title="' + escHtml(name) + '">' +
-              '<img src="https://flagcdn.com/w80/' + escHtml(countryCode.toLowerCase()) + '.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + escHtml(name) + '" data-fallback-sport="' + escHtml(sport || "other") + '"/>' +
+              '<img src="https://flagcdn.com/w80/' + escHtml(countryCode.toLowerCase()) + '.png" alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + escHtml(name) + '" data-fallback-sport="' + escHtml(sport || "other") + '"/>' +
             '</span>';
           }
           return '<span class="tipAvatar isFallback" title="' + escHtml(name) + '" data-sport-badge="' + escHtml(sport || "other") + '">' +
@@ -2114,7 +2128,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
           if (logo) {
             var kindClass = /flagcdn\\.com/i.test(logo) ? " isFlag" : (/cutout|thumb/i.test(logo) ? " isPortrait" : "");
             return '<span class="tipAvatar hasLogo' + kindClass + '" title="' + escHtml(n) + '">' +
-              '<img src="' + escHtml(logo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + escHtml(n) + '" data-fallback-sport="' + escHtml(sport || "other") + '"' +
+              '<img src="' + escHtml(logo) + '" alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + escHtml(n) + '" data-fallback-sport="' + escHtml(sport || "other") + '"' +
               (countryCode ? ' data-fallback-cc="' + escHtml(countryCode) + '"' : '') + '/>' +
             '</span>';
           }
@@ -2159,7 +2173,6 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
 
         if (tipGrid && liveHtml) {
           tipGrid.innerHTML = liveHtml;
-          tipGrid.style.minHeight = "";
           tipGrid.querySelectorAll("img[data-fallback-name]").forEach(function(img){
             var swapToFallback = function(){
               var parent = img.parentNode;
@@ -2186,6 +2199,17 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
         }
       })
       .catch(function(){ showNoLive(); });
+    }
+    var tipsSection = document.getElementById("tips-preview");
+    if (tipsSection && "IntersectionObserver" in window) {
+      var tipsObserver = new IntersectionObserver(function(entries){
+        if (entries.some(function(entry){ return entry.isIntersecting; })) {
+          tipsObserver.disconnect();
+          loadLandingTips();
+        }
+      }, {rootMargin:"300px"});
+      tipsObserver.observe(tipsSection);
+    } else { loadLandingTips(); }
   } catch(e){}
 
   // 8. Desktop QR Code Modal Toggle
@@ -2265,8 +2289,16 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
         timerEl.textContent = timeStr;
         slotEl.textContent = "Next: " + target.label;
       }
-      updateTipsCountdown();
-      setInterval(updateTipsCountdown, 1000);
+      var countdownVisible = true;
+      if ("IntersectionObserver" in window) {
+        countdownVisible = false;
+        var countdownObserver = new IntersectionObserver(function(entries){
+          countdownVisible = entries[0].isIntersecting;
+          if (countdownVisible) updateTipsCountdown();
+        });
+        countdownObserver.observe(timerEl);
+      } else { updateTipsCountdown(); }
+      setInterval(function(){ if (countdownVisible && !document.hidden) updateTipsCountdown(); }, 1000);
     }
   } catch(e){}
 
@@ -2275,6 +2307,12 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     var tickerBarEl = document.querySelector(".tickerBar");
     var tickerPauseBtn = document.querySelector(".tickerPause");
     if (tickerBarEl && tickerPauseBtn) {
+      if ("IntersectionObserver" in window) {
+        var tickerObserver = new IntersectionObserver(function(entries){
+          tickerBarEl.classList.toggle("offscreen", !entries[0].isIntersecting);
+        });
+        tickerObserver.observe(tickerBarEl);
+      }
       tickerPauseBtn.addEventListener("click", function(){
         var isPaused = tickerBarEl.classList.toggle("paused");
         tickerPauseBtn.setAttribute("aria-pressed", isPaused ? "true" : "false");
@@ -2426,7 +2464,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
   } catch(e){}
 
 })();
-</script>
+`)}</script>
 </body></html>`;
   return localizePageHtml(pageHtml, lang);
 }

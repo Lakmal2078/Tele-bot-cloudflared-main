@@ -119,6 +119,8 @@ describe("security headers", () => {
     const withNonce = landingPageSecurityHeaders("abcdef1234567890");
     expect(withNonce["Cache-Control"]).toContain("no-store");
     expect(withNonce["Cache-Control"]).not.toContain("s-maxage");
+    const landing = landingPageSecurityHeaders("abcdef1234567890", { landing: true });
+    expect(landing["Cache-Control"]).toBe("private, max-age=0, must-revalidate");
 
     const withoutNonce = landingPageSecurityHeaders();
     expect(withoutNonce["Cache-Control"]).toContain("s-maxage=86400");
@@ -140,6 +142,7 @@ describe("security headers", () => {
     const headersWithNonce = landingPageSecurityHeaders(testNonce);
     expect(headersWithNonce["Content-Security-Policy"]).toContain(`'nonce-${testNonce}'`);
     expect(headersWithNonce["Content-Security-Policy"]).toContain("object-src 'none'");
+    expect(headersWithNonce["Content-Security-Policy"]).toContain("manifest-src 'self'");
     expect(headersWithNonce["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
   });
 });

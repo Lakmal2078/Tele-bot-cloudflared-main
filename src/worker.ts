@@ -285,7 +285,7 @@ ${guideEntries}
           publicTipsClientScript(nonce) + "</body>"
         );
         return finish(new Response(method === "HEAD" ? null : html, {
-          headers: { "Content-Type": "text/html; charset=utf-8", ...landingPageSecurityHeaders(nonce, { isHttps: new URL(request.url).protocol === "https:" }) },
+          headers: { "Content-Type": "text/html; charset=utf-8", ...landingPageSecurityHeaders(nonce, { isHttps: new URL(request.url).protocol === "https:", landing: true }) },
         }));
       }
 

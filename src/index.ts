@@ -263,7 +263,7 @@ const server = http.createServer(async (req, res) => {
       }
       const nonce = crypto.randomUUID().replace(/-/g, "");
       const html = guide ? renderSeoContentPage(env, webReq, nonce) : renderLandingPage(env, webReq, nonce);
-      const headers = landingPageSecurityHeaders(nonce, { isHttps: webReq.url.startsWith("https://") });
+      const headers = landingPageSecurityHeaders(nonce, { isHttps: webReq.url.startsWith("https://"), landing: !guide });
       delete headers["X-Frame-Options"];
       headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(/;\s*frame-ancestors\s+'none'/, "");
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", ...headers });

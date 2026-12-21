@@ -304,8 +304,16 @@ describe("Landing Page Render & SEO", () => {
     // 5. Typography and font preloading for Sinhala, Tamil, and English
     expect(html).toContain("fonts.googleapis.com");
     expect(html).toContain("Noto+Sans+Sinhala");
-    expect(html).toContain("Noto+Sans+Tamil");
-    expect(html).toContain("Plus+Jakarta+Sans");
+    expect(html).not.toContain("Noto+Sans+Tamil");
+    expect(html).not.toContain("Plus+Jakarta+Sans");
+    expect(html).toContain("Noto+Serif+Sinhala:wght@700");
+    expect(html).toContain('rel="preload" as="style"');
+    const english = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/"));
+    expect(english).toContain("Plus+Jakarta+Sans");
+    expect(english).not.toContain("Noto+Sans+Sinhala");
+    const tamil = renderLandingPage(mockEnv, new Request("https://fast-xbet.lk/ta/"));
+    expect(tamil).toContain("Noto+Sans+Tamil");
+    expect(tamil).not.toContain("Noto+Sans+Sinhala");
     expect(html).toContain("fast_xbet_lang");
 
     // 6. Deposit & Bonus Calculator (LKR Quick Calculator)
