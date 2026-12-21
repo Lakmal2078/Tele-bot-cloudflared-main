@@ -103,7 +103,7 @@ Fast X Cash is a production Telegram bot running on **Cloudflare Workers + TypeS
 
 ## Prerequisites
 
-- **Node.js 22** or newer. Confirm the exact version used in `.github/workflows/ci-cd.yml` and match it locally.
+- **Node.js 22 or 24**. Both are included in the CI quality matrix; production deployment uses Node.js 22.
 - A Cloudflare account with a Worker, a D1 database (`fastxbetcash_bot-db`), and an R2 bucket (`chat-media`).
 - A Telegram bot token from **@BotFather**.
 - An API key from [The Odds API](https://the-odds-api.com/) for the tips system.
@@ -198,6 +198,7 @@ npm run lint                  # ESLint and TypeScript
 npm test                      # Vitest suite
 npm run validate:migrations   # Validate sequential D1 SQL migrations
 npm run audit:deps            # Production dependency vulnerability audit
+npm run deploy:cf:dry         # Bundle + validate Worker; no upload or migrations
 npm run check                 # lint + tests
 ```
 
@@ -315,7 +316,7 @@ npm run lint
 npm test
 npm run validate:migrations
 bash -n deploy.sh
-npm audit --omit=dev --audit-level=high
+npm run audit:deps
 ```
 
 Database migrations are forward-only. A rollback must remain compatible with the current schema. For the full procedure, see [`docs/OPERATIONS.md`](./docs/OPERATIONS.md).

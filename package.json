@@ -12,7 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm test",
-    "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "audit:deps": "env -u npm_config_allow_scripts npm audit --omit=dev --audit-level=high",
     "migrate": "wrangler d1 migrations apply fastxbetcash_bot-db",
     "validate:migrations": "node validate-migrations.mjs",
     "env:scan": "node scripts/scan-env.mjs",
@@ -23,7 +23,7 @@
     "deploy": "bash deploy.sh",
     "deploy:cf": "bash deploy.sh",
     "deploy:cf:ci": "CI=true bash deploy.sh",
-    "deploy:cf:dry": "SKIP_MIGRATION=1 SKIP_HEALTHCHECK=1 ALLOW_DIRTY=1 bash deploy.sh"
+    "deploy:cf:dry": "wrangler deploy --dry-run"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",
