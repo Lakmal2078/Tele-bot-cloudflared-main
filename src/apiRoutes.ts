@@ -758,6 +758,22 @@ export async function handleApiRequest(
           payload = Object.fromEntries(url.searchParams.entries());
         }
 
+        const eventName = String(
+          (payload && Object.prototype.hasOwnProperty.call(payload, "cta")) ? "cta_click" : (payload?.event || payload?.event_name || "page_view")
+        ).slice(0, 64);
+        // Landing CTA analytics are a count by known button only; never retain destinations or identifiers.
+        if (eventName === "cta_click") {
+          const knownCtas = new Set(["final_bot", "nav_bot", "mobile_nav_bot", "hero_bot", "hero_tips", "hero_deposit", "tips_section_bot", "calc_deposit", "qr_modal_btn", "mobile_sticky", "footer_bot"]);
+          if (typeof payload?.cta === "string" && knownCtas.has(payload.cta)) {
+            await recordAnalyticsEvent(env.DB, {
+              eventName,
+              language: "und",
+              details: JSON.stringify({ cta: payload.cta }),
+            });
+          }
+          return;
+        }
+
         const clientIp =
           request.headers.get("cf-connecting-ip") ||
           request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -765,9 +781,6 @@ export async function handleApiRequest(
         const ipHash = await hashIpForPrivacy(clientIp);
         const userAgent = request.headers.get("user-agent")?.slice(0, 500) || null;
 
-        const eventName = String(
-          payload?.event || payload?.event_name || (payload?.cta ? "cta_click" : "page_view")
-        ).slice(0, 64);
         const sessionId = payload?.sessionId || payload?.session_id || null;
         const source = payload?.source || payload?.utm_source || url.searchParams.get("utm_source") || null;
         const campaign = payload?.campaign || payload?.utm_campaign || url.searchParams.get("utm_campaign") || null;

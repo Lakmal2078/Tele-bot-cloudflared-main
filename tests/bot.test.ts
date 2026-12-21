@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createBot, executionContextStorage } from "../src/bot";
 import type { Env } from "../src/types";
+import { createD1Database } from "../src/sqlite-d1";
+import { handleApiRequest } from "../src/apiRoutes";
 
 function createMockD1(): any {
   const createStmt = () => {
@@ -92,6 +94,35 @@ describe("configured contact buttons", () => {
     }));
     return urls;
   }
+
+  it("routes a synthetic privacy ticket to the general authenticated administrator queue, not a named recipient", async () => {
+    const env = { ...mockEnv, DB: createD1Database(":memory:") };
+    const bot = createBot(env);
+    bot.botInfo = botUser;
+    const replies: string[] = [];
+    bot.api.config.use(async (_prev, method, payload) => {
+      if (method === "sendMessage") replies.push(String((payload as { text?: string }).text));
+      return { ok: true, result: true } as never;
+    });
+    await executionContextStorage.run({ env }, () => bot.handleUpdate({
+      update_id: 201, message: {
+        message_id: 201, date: 1700000000,
+        chat: { id: 707001, type: "private", first_name: "Synthetic" },
+        from: { id: 707001, is_bot: false, first_name: "Synthetic" },
+        text: "/ticket Privacy request | Synthetic question",
+        entities: [{ type: "bot_command", offset: 0, length: 7 }],
+      },
+    }));
+    expect(replies.join(" ")).toContain("Support ticket #");
+    const denied = await handleApiRequest(new Request("https://worker.test/api/admin/tickets"), env);
+    expect(denied?.status).toBe(401);
+    const response = await handleApiRequest(new Request("https://worker.test/api/admin/tickets", {
+      headers: { Authorization: `Bearer ${env.ADMIN_API_SECRET}` },
+    }), env);
+    expect(response?.status).toBe(200);
+    const data = await response?.json();
+    expect(data).toMatchObject({ ok: true, tickets: [{ subject: "Privacy request", category: "GENERAL", status: "OPEN", assigned_admin_id: null }] });
+  });
 
   it.each(["/start", "/menu", "/help", "/ticket"])("normalizes links for %s and hides missing/invalid links", async (command) => {
     const configured = await commandLinks(command, { WHATSAPP_NUMBER: "077-000-0000", FACEBOOK_PAGE_URL: "https://facebook.com/fastxcash/" });

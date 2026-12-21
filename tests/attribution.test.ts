@@ -87,8 +87,7 @@ describe("P1 Attribution and Funnel Tracking", () => {
         "user-agent": "Mozilla/5.0 Vitest-Agent",
       },
       body: JSON.stringify({
-        event: "cta_click",
-        cta: "hero_cta_btn",
+        event: "page_view",
         sessionId: "sess_web_99",
         source: "twitter",
         campaign: "ipl_2026",
@@ -111,7 +110,7 @@ describe("P1 Attribution and Funnel Tracking", () => {
       .first<any>();
 
     expect(stored).not.toBeNull();
-    expect(stored.event_name).toBe("cta_click");
+    expect(stored.event_name).toBe("page_view");
     expect(stored.source).toBe("twitter");
     expect(stored.campaign).toBe("ipl_2026");
     expect(stored.sub_id).toBe("tw_link_01");
@@ -119,5 +118,27 @@ describe("P1 Attribution and Funnel Tracking", () => {
     expect(stored.ip_hash).not.toBeNull();
     expect(stored.ip_hash).not.toBe("192.0.2.42");
     expect(stored.ip_hash.length).toBeGreaterThanOrEqual(16);
+
+    // Old or malicious CTA clients must not persist destinations, amounts or identifiers.
+    const ctaResponse = await handleApiRequest(new Request("https://fast-xbet.lk/api/analytics/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.42", "user-agent": "Vitest-Agent" },
+      body: JSON.stringify({ event: "cta_click", cta: "calc_deposit", href: "https://t.me/example?start=dep_123456", amount: 123456, lang: "ta", ts: 123456789, sessionId: "secret_session", source: "twitter", campaign: "test", subId: "test" }),
+    }), mockEnv);
+    expect(ctaResponse?.status).toBe(200);
+    const click = await d1.prepare("SELECT * FROM analytics_events WHERE event_name = 'cta_click'").first<any>();
+    expect(click).toMatchObject({ event_name: "cta_click", details: '{"cta":"calc_deposit"}', language: "und", session_id: null, source: null, campaign: null, sub_id: null, landing_path: null, telegram_payload: null, user_id: null, ip_hash: null, user_agent: null });
+    await handleApiRequest(new Request("https://fast-xbet.lk/api/analytics/event", {
+      method: "POST", body: JSON.stringify({ cta: "private-unrecognized-123456" }),
+    }), mockEnv);
+    expect(await d1.prepare("SELECT COUNT(*) AS n FROM analytics_events WHERE event_name = 'cta_click'").first()).toMatchObject({ n: 1 });
+    // A conflicting event name cannot route a CTA-bearing request to generic analytics.
+    await handleApiRequest(new Request("https://fast-xbet.lk/api/analytics/event?event=page_view&cta=hero_bot&amount=98765&href=private&sessionId=private&user_id=123", {
+      headers: { "cf-connecting-ip": "192.0.2.42", "user-agent": "Vitest-Agent" },
+    }), mockEnv);
+    const legacyClick = await d1.prepare("SELECT * FROM analytics_events WHERE details = ?").bind('{"cta":"hero_bot"}').first<any>();
+    expect(legacyClick).toMatchObject({ event_name: "cta_click", session_id: null, source: null, campaign: null, sub_id: null, landing_path: null, telegram_payload: null, user_id: null, ip_hash: null, user_agent: null });
+    expect(await d1.prepare("SELECT COUNT(*) AS n FROM analytics_events WHERE event_name = 'cta_click'").first()).toMatchObject({ n: 2 });
+
   });
 });

@@ -135,8 +135,8 @@ const T: Record<Lang, {
       "ආරක්ෂාව සහ දත්ත රහස්‍යතාව",
       "Cloudflare D1 සහ R2 ආරක්ෂිත යටිතල පහසුකම්",
       "Cloudflare Global Edge Network මගින් DDoS සහ SSL/TLS ආරක්ෂාව සපයයි.",
-      "පරිශීලක දත්ත Cloudflare D1 සහ R2 ආරක්ෂිත පද්ධති තුළ සංකේතනය කර ඇත.",
-      "කිසිදු බැංකු මුරපදයක්, PIN හෝ OTP වෙබ් අඩවියේ රඳවා නොගනී. සියලු ගනුදෙනු Telegram bot හරහා පමණක් ආරක්ෂිතව තහවුරු කෙරේ."
+      "ගනුදෙනු වාර්තා Cloudflare D1 හි සහ රිසිට්පත් R2 හි තබාගනී.",
+      "බැංකු මුරපද, PIN, OTP හෝ card CVV කිසිවෙකුට ලබා නොදෙන්න. ගනුදෙනු වාර්තා, රිසිට්පත් සහ මුදල් ආපසු ගැනීමට ලබාදුන් බැංකු හෝ wallet අංක රහස්‍යතා ප්‍රතිපත්තිය අනුව රඳවාගනු ලැබේ."
     ],
     final: [
       "ආරම්භ කිරීමට සූදානම්ද?",
@@ -175,7 +175,7 @@ const T: Record<Lang, {
       }
     },
     legal: {
-      privacy: "අපගේ සේවාව පරිශීලක රහස්‍යතාව උපරිමයෙන් සුරකියි. කිසිදු සංවේදී බැංකු PIN හෝ කාඩ්පත් දත්ත වෙබ් අඩවියේ ගබඩා නොකෙරේ. දත්ත ආරක්ෂාව Cloudflare Edge, D1 සහ R2 යටිතල පහසුකම් මගින් සහතික කෙරේ. සේවාව 18+ පරිශීලකයින් සඳහා පමණි.",
+      privacy: "බැංකු හෝ 1xBet මුරපද, PIN, OTP, card අංක හෝ CVV කිසිවෙකුට ලබා නොදෙන්න. ගනුදෙනු වාර්තා D1 හි සහ රිසිට්පත් R2 හි තබාගනී. රඳවාගැනීම සහ මකාදැමීම පිළිබඳ විස්තර සඳහා රහස්‍යතා ප්‍රතිපත්තිය බලන්න. 18+ පරිශීලකයින් සඳහා පමණි.",
       terms: "මෙම සේවාව ස්වාධීන Telegram පාදක සහායක පද්ධතියකි. 1xBet හි නිල හවුල්කරුවෙකු නොවේ. කිසිදු ක්‍රීඩා ප්‍රතිඵලයක් හෝ මූල්‍ය ලාභයක් සහතික නොකෙරේ. වගකීමෙන් යුතුව ක්‍රීඩා කරන්න. 18+ නීතිමය සීමාවන්ට යටත් වේ."
     }
   },
@@ -220,8 +220,8 @@ const T: Record<Lang, {
       "Security & Data Protection",
       "Cloudflare D1 & R2 Infrastructure",
       "Protected by Cloudflare Global Edge Network with SSL/TLS and DDoS mitigation.",
-      "Data encrypted in transit and securely partitioned in Cloudflare D1 and R2 storage.",
-      "No bank PINs, passwords, or card credentials are ever requested or stored on the web. Direct verification inside Telegram."
+      "Transaction records are stored in Cloudflare D1 and receipts in R2.",
+      "Never share passwords, PINs, OTPs or card CVVs. Transaction records, receipts and payout bank or wallet details are retained as described in our privacy policy."
     ],
     final: [
       "Ready to get started?",
@@ -260,7 +260,7 @@ const T: Record<Lang, {
       }
     },
     legal: {
-      privacy: "Your privacy is strictly safeguarded. Sensitive financial credentials (passwords, PINs, card CVVs) are never collected or stored on this website. Operations are secured through Cloudflare edge infrastructure, D1, and encrypted R2 storage. Restricted to users 18+.",
+      privacy: "Never share bank or 1xBet passwords, PINs, OTPs, card numbers or CVVs. Transaction records are stored in D1 and receipts in R2. See the privacy policy for retention and deletion information. Restricted to users 18+.",
       terms: "This website is an independent Telegram assistant and is not an official 1xBet partner. We make no guaranteed returns or betting outcomes. Gamble responsibly and within your personal means. Strictly 18+."
     }
   },
@@ -305,8 +305,8 @@ const T: Record<Lang, {
       "பாதுகாப்பு மற்றும் தரவு ரகசியத்தன்மை",
       "Cloudflare D1 மற்றும் R2 உள்கட்டமைப்பு",
       "Cloudflare Global Edge Network மூலம் SSL/TLS மறைகுறியீடு மற்றும் DDoS பாதுகாப்பு.",
-      "பயனர் தரவு Cloudflare D1 மற்றும் R2 அமைப்புகளில் பாதுகாப்பாக சேமிக்கப்படுகிறது.",
-      "வங்கி கடவுச்சොற்கள் அல்லது PIN இணையதளத்தில் சேமிக்கப்படாது. Telegram bot மூலம் மட்டுமே நேரடி சரிபார்ப்பு."
+      "பரிவர்த்தனை பதிவுகள் Cloudflare D1-இலும் ரசீதுகள் R2-இலும் சேமிக்கப்படுகின்றன.",
+      "கடவுச்சொல், PIN, OTP அல்லது card CVV-ஐ யாரிடமும் பகிர வேண்டாம். பரிவர்த்தனை பதிவுகள், ரசீதுகள் மற்றும் பணம் பெற வழங்கிய வங்கி அல்லது wallet விவரங்கள் தனியுரிமைக் கொள்கையின்படி சேமிக்கப்படும்."
     ],
     final: [
       "Ready to get started?",
@@ -345,7 +345,7 @@ const T: Record<Lang, {
       }
     },
     legal: {
-      privacy: "பயனர் ரகசியத்தன்மை முழுமையாகப் பாதுகாக்கப்படுகிறது. வங்கி PIN அல்லது கார்டு விவரங்கள் தளத்தில் சேமிக்கப்படாது. Cloudflare Edge, D1 மற்றும் R2 மூலம் பாதுகாக்கப்படுகிறது. 18+ பயனர்களுக்கு மட்டுமே.",
+      privacy: "வங்கி அல்லது 1xBet கடவுச்சொல், PIN, OTP, card எண் அல்லது CVV ஆகியவற்றை யாரிடமும் பகிர வேண்டாம். பரிவர்த்தனை பதிவுகள் D1-இலும் ரசீதுகள் R2-இலும் சேமிக்கப்படுகின்றன. சேமிப்புக் காலம் மற்றும் நீக்கம் குறித்து தனியுரிமைக் கொள்கையைப் பார்க்கவும். 18+ பயனர்களுக்கு மட்டுமே.",
       terms: "இந்த தளம் சுதந்திரமான Telegram உதவி அமைப்பாகும். 1xBet அதிகாரப்பூர்வ கூட்டாளி அல்ல. முடிவுகள் அல்லது லாபம் உத்தரவாதமில்லை. பொறுப்புடன் விளையாடுங்கள். 18+ வயது வரம்பு பொருந்தும்."
     }
   }
@@ -427,8 +427,8 @@ function renderHeroTrustRibbon(lang: Lang): string {
   const t = lang === "si" ? {
     payouts: "Timing varies",
     payoutsLbl: "ගනුදෙනු කාලය වෙනස් විය හැක",
-    fee: "ගාස්තු bot හි",
-    feeLbl: "බලපාන ගාස්තු පෙන්වයි",
+    fee: "සේවා ගාස්තුව: රු. 0",
+    feeLbl: "ගෙවීම් සපයන්නාගේ ගාස්තු පරීක්ෂා කරන්න",
     tips: "Daily VIP",
     tipsLbl: "නොමිලේ Tips",
     secure: "SSL Secured",
@@ -436,8 +436,8 @@ function renderHeroTrustRibbon(lang: Lang): string {
   } : lang === "ta" ? {
     payouts: "Timing varies",
     payoutsLbl: "Processing time may vary",
-    fee: "bot-இல் கட்டணம்",
-    feeLbl: "பணம் செலுத்தும் முன் காட்டப்படும்",
+    fee: "சேவை கட்டணம்: LKR 0",
+    feeLbl: "கட்டண வழங்குநரின் கட்டணத்தை உறுதிசெய்யவும்",
     tips: "Daily VIP",
     tipsLbl: "இலவச Tips",
     secure: "SSL Secured",
@@ -445,8 +445,8 @@ function renderHeroTrustRibbon(lang: Lang): string {
   } : {
     payouts: "Timing varies",
     payoutsLbl: "Processing time may vary",
-    fee: "Fees in bot",
-    feeLbl: "Shown before you pay",
+    fee: "Service fee: LKR 0",
+    feeLbl: "Confirm provider fees",
     tips: "Daily VIP",
     tipsLbl: "Free Tips Drop",
     secure: "SSL Secured",
@@ -541,11 +541,11 @@ const PAGE_COPY: Record<Lang, Record<string, string>> = {
     "Choose a service and follow the guided instructions. Open Telegram Bot for Live Data &amp; Real-time Odds (18+ Gamble Responsibly).": "සේවාවක් තෝරා පියවර අනුගමනය කරන්න. සජීවී දත්ත සහ Real-time Odds සඳහා Telegram Bot විවෘත කරන්න (18+ වගකීමෙන් ක්‍රීඩා කරන්න).",
     "Tips are for information only. Past performance does not predict future outcomes. 18+ Gamble responsibly.": "Tips තොරතුරු සඳහා පමණි. අතීත ප්‍රතිඵල අනාගතය සහතික නොකරයි. 18+ වගකීමෙන් ක්‍රීඩා කරන්න.", "Intelligence views": "දත්ත දර්ශන", "Filter tips by sport": "ක්‍රීඩාව අනුව Tips පෙරහන් කරන්න", "All": "සියල්ල", "Football": "පාපන්දු", "Cricket": "ක්‍රිකට්", "Live Feed": "සජීවී යාවත්කාලීන", "Real-Time Odds": "සජීවී Odds", "18+ Only": "18+ පමණි", "Play Responsibly": "වගකීමෙන් ක්‍රීඩා කරන්න",
     "Use the Telegram CTA or QR code to open the bot.": "Telegram බොත්තම හෝ QR කේතය භාවිතයෙන් bot විවෘත කරන්න.", "Choose tips, deposit, withdrawal or multilingual support.": "Tips, තැන්පතු, මුදල් ආපසු ගැනීම් හෝ බහුභාෂා සහාය තෝරන්න.", "Provide only the information requested by the bot.": "Bot ඉල්ලා සිටින තොරතුරු පමණක් ලබා දෙන්න.",
-    "Payments": "ගෙවීම්", "Sensitive credentials are never exposed on this page.": "සංවේදී ගිණුම් තොරතුරු මෙම පිටුවේ කිසිවිටෙක පෙන්වන්නේ නැත.", "After verify": "තහවුරු කිරීමෙන් පසු", "Fees shown in bot": "ගාස්තු bot තුළ පෙන්වයි", "Available": "ලබා ගත හැක", "via Telegram": "Telegram හරහා", "Minimum": "අවමය", "Maximum": "උපරිමය", "Promo": "ප්‍රවර්ධන කේතය",
+    "Payments": "ගෙවීම්", "Sensitive credentials are never exposed on this page.": "සංවේදී ගිණුම් තොරතුරු මෙම පිටුවේ කිසිවිටෙක පෙන්වන්නේ නැත.", "After verify": "තහවුරු කිරීමෙන් පසු", "Confirm provider fees": "ගෙවීම් සපයන්නාගේ ගාස්තු තහවුරු කරන්න", "Available": "ලබා ගත හැක", "via Telegram": "Telegram හරහා", "Minimum": "අවමය", "Maximum": "උපරිමය", "Promo": "ප්‍රවර්ධන කේතය",
     "Deposit &amp; Bonus Calculator (LKR)": "තැන්පතු සහ Bonus ගණකය (LKR)", "Deposit estimate (bonus terms are shown in the Telegram bot)": "තැන්පතු ඇස්තමේන්තුව (Bonus කොන්දේසි Telegram bot තුළ පෙන්වයි)", "Deposit Amount:": "තැන්පතු මුදල:", "Deposit amount slider": "තැන්පතු මුදල තෝරන්න", "Your Deposit:": "ඔබගේ තැන්පතුව:", "Bonus:": "Bonus:", "Shown in Telegram bot": "Telegram bot තුළ පෙන්වයි", "Total deposit:": "මුළු තැන්පතුව:", "After verification": "තහවුරු කිරීමෙන් පසු", "No service fee": "සේවා ගාස්තුවක් නැත", "Local rails": "දේශීය ගෙවීම් ක්‍රම", "Deposit LKR 5,000 via Telegram": "Telegram හරහා LKR 5,000 තැන්පත් කරන්න", "Bonus offers, if any, are shown in the Telegram bot. 18+ only. Wagering requirements &amp; terms apply. Play responsibly.": "Bonus දීමනා තිබේ නම් Telegram bot තුළ පෙන්වයි. 18+ පමණි. අදාළ කොන්දේසි බලන්න. වගකීමෙන් ක්‍රීඩා කරන්න.", "Deposit instructions": "තැන්පතු උපදෙස්",
-    "⚡ After verify": "⚡ තහවුරු කිරීමෙන් පසු", "🛡️ No service fee": "🛡️ සේවා ගාස්තුවක් නැත",
-    "📲 Open the bot for live odds": "📲 සජීවී Odds සඳහා Bot විවෘත කරන්න", "🎯 Free daily tips in the bot and channel": "🎯 Bot සහ Channel තුළ දෛනික නොමිලේ Tips", "🌐 Sinhala · English · Tamil": "🌐 සිංහල · English · தமிழ்", "⚡ Bot Online": "⚡ Bot සක්‍රියයි", "🌐 Sinhala / English / Tamil": "🌐 සිංහල / English / தமிழ்", "💳 Guided deposit &amp; withdrawal support.": "💳 තැන්පතු සහ මුදල් ආපසු ගැනීම් සඳහා මඟපෙන්වීම.", "🎯 Free sports tips · SI / EN / TA": "🎯 නොමිලේ ක්‍රීඩා ඉඟි · SI / EN / TA", "⚽ Free daily sports analysis (18+).": "⚽ දෛනික නොමිලේ ක්‍රීඩා විශ්ලේෂණය (18+).", "💳 Fees &amp; timings are shown in the bot.": "💳 ගාස්තු සහ කාලසීමා bot තුළ පෙන්වයි.", "Automated sports analysis with real-time match odds on Telegram.": "Telegram හරහා තත්‍ය කාලීන තරග Odds සමඟ ස්වයංක්‍රීය ක්‍රීඩා විශ්ලේෂණය.", "Get live tips": "සජීවී Tips ලබාගන්න", "Guided deposit workflow with configured transaction limits.": "සකසා ඇති ගනුදෙනු සීමා සමඟ පියවරෙන් පියවර තැන්පතු ක්‍රියාවලිය.", "Submit a withdrawal request through the bot and follow verification steps.": "Bot හරහා මුදල් ආපසු ගැනීමේ ඉල්ලීම යොමු කර තහවුරු කිරීමේ පියවර අනුගමනය කරන්න.", "Guided request": "මඟපෙන්වන ඉල්ලීම", "Sinhala, English and Tamil support through Telegram.": "Telegram හරහා සිංහල, English සහ தமிழ் සහාය.", "Daily Featured": "දෛනික විශේෂ ඉඟි", "📈 Win Rate & ROI": "📈 ජයග්‍රාහී අනුපාතය සහ ROI", "1xBet SL": "1xBet ශ්‍රී ලංකා", "eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් හරහා තැන්පතු සහ මුදල් ආපසු ගැනීම් පහසුවෙන් සිදු කළ හැක. Sensitive credentials are never exposed on this page.": "eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් හරහා තැන්පතු සහ මුදල් ආපසු ගැනීම් සිදු කළ හැක. සංවේදී ගිණුම් තොරතුරු මෙම පිටුවේ පෙන්වන්නේ නැත.", "⚡ After verification": "⚡ තහවුරු කිරීමෙන් පසු", "✈ Deposit LKR 5,000 via Telegram": "✈ Telegram හරහා LKR 5,000 තැන්පත් කරන්න", "⚡ Processing times vary": "⚡ සැකසුම් කාලය වෙනස් විය හැක", "🔒 Password අවශ්‍ය නෑ": "🔒 මුරපද අවශ්‍ය නොවේ", "| CCCline Crisis Support:": "| CCCline හදිසි සහාය:", "| International guidance:": "| ජාත්‍යන්තර මඟපෙන්වීම:", "✈ Open Telegram": "✈ Telegram විවෘත කරන්න",
-    "Cloudflare Edge &amp; SSL": "Cloudflare Edge மற்றும் SSL", "Encrypted D1 &amp; R2 Storage": "සංකේතනය කළ D1 සහ R2 ගබඩාව", "Zero Financial Retention": "මූල්‍ය රහස්‍ය දත්ත ගබඩා නොකිරීම", "Frequently Asked Questions": "නිතර අසන ප්‍රශ්න", "Clear answers for the public workflow.": "සේවා භාවිතය පිළිබඳ පැහැදිලි පිළිතුරු.",
+    "⚡ After verify": "⚡ තහවුරු කිරීමෙන් පසු", "🛡️ Service fee: LKR 0": "🛡️ සේවා ගාස්තුව: රු. 0", "Confirm any provider fees before payment.": "ගෙවීමට පෙර ගෙවීම් සපයන්නාගේ ගාස්තු තහවුරු කරන්න.",
+    "📲 Open the bot for live odds": "📲 සජීවී Odds සඳහා Bot විවෘත කරන්න", "🎯 Free daily tips in the bot and channel": "🎯 Bot සහ Channel තුළ දෛනික නොමිලේ Tips", "🌐 Sinhala · English · Tamil": "🌐 සිංහල · English · தமிழ்", "⚡ Bot Online": "⚡ Bot සක්‍රියයි", "🌐 Sinhala / English / Tamil": "🌐 සිංහල / English / தமிழ்", "💳 Guided deposit &amp; withdrawal support.": "💳 තැන්පතු සහ මුදල් ආපසු ගැනීම් සඳහා මඟපෙන්වීම.", "🎯 Free sports tips · SI / EN / TA": "🎯 නොමිලේ ක්‍රීඩා ඉඟි · SI / EN / TA", "⚽ Free daily sports analysis (18+).": "⚽ දෛනික නොමිලේ ක්‍රීඩා විශ්ලේෂණය (18+).", "💳 Confirm provider fees and processing times.": "💳 ගෙවීම් සපයන්නාගේ ගාස්තු සහ සැකසුම් කාලය තහවුරු කරන්න.", "Automated sports analysis with real-time match odds on Telegram.": "Telegram හරහා තත්‍ය කාලීන තරග Odds සමඟ ස්වයංක්‍රීය ක්‍රීඩා විශ්ලේෂණය.", "Get live tips": "සජීවී Tips ලබාගන්න", "Guided deposit workflow with configured transaction limits.": "සකසා ඇති ගනුදෙනු සීමා සමඟ පියවරෙන් පියවර තැන්පතු ක්‍රියාවලිය.", "Submit a withdrawal request through the bot and follow verification steps.": "Bot හරහා මුදල් ආපසු ගැනීමේ ඉල්ලීම යොමු කර තහවුරු කිරීමේ පියවර අනුගමනය කරන්න.", "Guided request": "මඟපෙන්වන ඉල්ලීම", "Sinhala, English and Tamil support through Telegram.": "Telegram හරහා සිංහල, English සහ தமிழ் සහාය.", "Daily Featured": "දෛනික විශේෂ ඉඟි", "📈 Win Rate & ROI": "📈 ජයග්‍රාහී අනුපාතය සහ ROI", "1xBet SL": "1xBet ශ්‍රී ලංකා", "eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් හරහා තැන්පතු සහ මුදල් ආපසු ගැනීම් පහසුවෙන් සිදු කළ හැක. Sensitive credentials are never exposed on this page.": "eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් හරහා තැන්පතු සහ මුදල් ආපසු ගැනීම් සිදු කළ හැක. සංවේදී ගිණුම් තොරතුරු මෙම පිටුවේ පෙන්වන්නේ නැත.", "⚡ After verification": "⚡ තහවුරු කිරීමෙන් පසු", "✈ Deposit LKR 5,000 via Telegram": "✈ Telegram හරහා LKR 5,000 තැන්පත් කරන්න", "⚡ Processing times vary": "⚡ සැකසුම් කාලය වෙනස් විය හැක", "🔒 Password අවශ්‍ය නෑ": "🔒 මුරපද අවශ්‍ය නොවේ", "| CCCline Crisis Support:": "| CCCline හදිසි සහාය:", "| International guidance:": "| ජාත්‍යන්තර මඟපෙන්වීම:", "✈ Open Telegram": "✈ Telegram විවෘත කරන්න",
+    "Cloudflare Edge &amp; SSL": "Cloudflare Edge மற்றும் SSL", "D1 &amp; R2 Storage": "D1 සහ R2 ගබඩාව", "Credential Safety &amp; Transaction Records": "රහස්‍ය තොරතුරු සහ ගනුදෙනු වාර්තා", "Frequently Asked Questions": "නිතර අසන ප්‍රශ්න", "Clear answers for the public workflow.": "සේවා භාවිතය පිළිබඳ පැහැදිලි පිළිතුරු.",
     "Play responsibly": "වගකීමෙන් ක්‍රීඩා කරන්න", "🔞 18+ Responsible Gaming Notice &amp; Helplines": "🔞 18+ වගකීම් සහිත ක්‍රීඩා කිරීම සහ උපකාරක දුරකථන", "Fast X Cash provides educational sports analysis and Telegram cash desk assistance. We are not a bookmaker and do not guarantee betting outcomes. Gambling involves financial risk and can be addictive.": "Fast X Cash අධ්‍යාපනික ක්‍රීඩා විශ්ලේෂණ සහ Telegram මුදල් ගනුදෙනු සහාය සපයයි. අපි bookmaker ආයතනයක් නොවන අතර ජයග්‍රහණ සහතික නොකරමු. ක්‍රීඩා ඔට්ටු ඇල්ලීමේ මූල්‍ය අවදානම් සහ ඇබ්බැහි වීමේ අවදානම ඇත.",
     "18+ Users Only:": "18+ පරිශීලකයින් පමණි:", "Underage gambling is strictly prohibited.": "වයස අවුරුදු 18ට අඩු අයට ඔට්ටු ඇල්ලීම තහනම්ය.", "Set Budget Limits:": "අයවැය සීමා තබන්න:", "Only bet amounts you can afford to lose. Never use money needed for essential living expenses.": "අහිමි වුවද දරාගත හැකි මුදල් පමණක් භාවිත කරන්න. අත්‍යවශ්‍ය වියදම් සඳහා අවශ්‍ය මුදල් භාවිත නොකරන්න.", "Do Not Chase Losses:": "අහිමි වූ මුදල් නැවත ලබාගැනීමට හඹා නොයන්න:", "Betting should remain entertainment, not an investment strategy.": "ඔට්ටු ඇල්ලීම විනෝදාස්වාදයක් පමණක් විය යුතුය; ආයෝජන ක්‍රමයක් නොවේ.", "Take Breaks &amp; Self-Exclude:": "විවේක ගන්න සහ අවශ්‍ය නම් නවත්වන්න:", "Use the in-bot ": "bot තුළ ඇති ", " command to set cooling-off periods or pause transactions.": " විධානයෙන් විවේක කාලයක් හෝ ගනුදෙනු තාවකාලිකව නවත්වන්න.", "Need Free &amp; Confidential Support?": "නොමිලේ සහ රහසිගත සහාය අවශ්‍යද?", "Sri Lanka National Mental Health Helpline:": "ශ්‍රී ලංකා ජාතික මානසික සෞඛ්‍ය උපකාරක සේවාව:", "CCCline Crisis Support:": "CCCline හදිසි සහාය:", "International guidance:": "ජාත්‍යන්තර මඟපෙන්වීම:",
     "Quick Telegram Access": "Telegram වෙත ඉක්මන් පිවිසුම", "📱 Open on Mobile": "📱 ජංගම දුරකථනයෙන් විවෘත කරන්න", "Close QR modal": "QR කවුළුව වසන්න", "Scan with your phone camera to start the Telegram bot:": "Telegram bot ආරම්භ කිරීමට දුරකථන කැමරාවෙන් Scan කරන්න:", "✈ Open in Telegram": "✈ Telegram තුළ විවෘත කරන්න", "Privacy Policy &amp; Data Protection": "රහස්‍යතා ප්‍රතිපත්තිය සහ දත්ත ආරක්ෂාව", "Close Privacy modal": "රහස්‍යතා කවුළුව වසන්න", "Cloudflare D1 SQL storage and Cloudflare R2 object storage provide strict data isolation. Logs are rotated and purged automatically. No bank credentials or card information are ever requested.": "Cloudflare D1 SQL සහ Cloudflare R2 ගබඩා මගින් දත්ත වෙන්කර ආරක්ෂා කරයි. Logs ස්වයංක්‍රීයව පිරිසිදු කරයි. බැංකු රහස්පද හෝ කාඩ්පත් තොරතුරු කිසිවිටෙක ඉල්ලන්නේ නැත.", "View Full Official Privacy Policy Page &rarr;": "සම්පූර්ණ නිල රහස්‍යතා ප්‍රතිපත්තිය බලන්න &rarr;", "Terms of Service &amp; 18+ Disclaimer": "සේවා කොන්දේසි සහ 18+ වියාචනය", "Close Terms modal": "කොන්දේසි කවුළුව වසන්න", "Users must be at least 18 years of age. All transactions and sports previews are subject to user discretion and local regulations.": "පරිශීලකයින් අවම වශයෙන් වයස අවුරුදු 18ක් විය යුතුය. සියලු ගනුදෙනු සහ ක්‍රීඩා පෙරදසුන් පරිශීලක තීරණයට සහ දේශීය නීතිවලට යටත් වේ.", "Free Tips &amp; Cash Desk": "නොමිලේ Tips සහ මුදල් සේවාව", "Telegram-first service for public sports previews, guided support and multilingual assistance. Independent assistant, not an official 1xBet partner.": "ක්‍රීඩා පෙරදසුන්, මඟපෙන්වන සහාය සහ බහුභාෂා සේවාව සඳහා Telegram මූලික සේවාවකි. ස්වාධීන සහායකයෙකි; 1xBet නිල හවුල්කරුවෙකු නොවේ.", "18+ only · Gamble responsibly": "18+ පමණි · වගකීමෙන් ක්‍රීඩා කරන්න", "Quick links": "ඉක්මන් සබැඳි", "Legal &amp; Access": "නීතිමය තොරතුරු සහ පිවිසුම්", "Tips Channel": "Tips Channel", "Privacy Policy": "රහස්‍යතා ප්‍රතිපත්තිය", "Terms of Service": "සේවා කොන්දේසි", "Telegram Bot API: Online": "Telegram Bot API: සක්‍රියයි", "18+ · Cloudflare Edge · D1 &amp; R2 Infrastructure": "18+ · Cloudflare Edge · D1 සහ R2 යටිතල පහසුකම්", "No live tips right now. Get the latest tips from the Telegram bot.": "දැනට සජීවී Tips නොමැත. නවතම Tips Telegram bot වෙතින් ලබාගන්න.", "Next: ": "ඊළඟට: ", "Online": "සක්‍රියයි", "Offline": "අක්‍රියයි", "Not Configured": "සකසා නැත", "Setup Required": "සැකසීම අවශ්‍යයි", "Pinging...": "සම්බන්ධතාව පරීක්ෂා කරයි..."
@@ -561,11 +561,11 @@ const PAGE_COPY: Record<Lang, Record<string, string>> = {
     "Bot Online": "Bot இயங்குகிறது", "18+ only": "18+ மட்டும்", "Cloudflare Protected": "Cloudflare பாதுகாப்பு", "Telegram bot chat preview": "Telegram bot உரையாடல் முன்னோட்டம்", "What can this bot do?": "இந்த bot என்ன செய்ய முடியும்?", "Start Bot /start": "Bot தொடங்கு /start", "Deposit": "வைப்பு", "Withdraw": "பணம் பெறுதல்", "Support": "ஆதரவு",
     "Trust signals": "நம்பகத்தன்மை", "Clear flow": "தெளிவான நடைமுறை", "One place": "ஒரே இடம்", "Request trail": "கோரிக்கை பதிவு", "Responsible use": "பொறுப்பான பயன்பாடு",
     "Tips are for information only. Past performance does not predict future outcomes. 18+ Gamble responsibly.": "Tips தகவலுக்காக மட்டுமே. கடந்தகால முடிவுகள் எதிர்காலத்தை உறுதி செய்யாது. 18+ பொறுப்புடன் விளையாடுங்கள்.", "Intelligence views": "தரவு காட்சிகள்", "Filter tips by sport": "விளையாட்டின்படி Tips வடிகட்டவும்", "All": "அனைத்தும்", "Football": "கால்பந்து", "Cricket": "கிரிக்கெட்", "Live Feed": "நேரடி தகவல்", "Real-Time Odds": "நேரடி Odds", "18+ Only": "18+ மட்டும்",
-    "Use the Telegram CTA or QR code to open the bot.": "Telegram பொத்தான் அல்லது QR குறியீட்டைப் பயன்படுத்தி bot திறக்கவும்.", "Choose tips, deposit, withdrawal or multilingual support.": "Tips, வைப்பு, பணம் பெறுதல் அல்லது பலமொழி ஆதரவைத் தேர்ந்தெடுக்கவும்.", "Provide only the information requested by the bot.": "Bot கேட்கும் தகவல்களை மட்டும் வழங்கவும்.", "Payments": "கொடுப்பனவுகள்", "Sensitive credentials are never exposed on this page.": "ரகசிய கணக்கு விவரங்கள் இந்தப் பக்கத்தில் காட்டப்படுவதில்லை.", "After verify": "சரிபார்த்த பின்", "Fees shown in bot": "கட்டணங்கள் bot-இல்", "Available": "கிடைக்கும்", "via Telegram": "Telegram வழியாக", "Minimum": "குறைந்தபட்சம்", "Maximum": "அதிகபட்சம்", "Promo": "விளம்பரக் குறியீடு",
+    "Use the Telegram CTA or QR code to open the bot.": "Telegram பொத்தான் அல்லது QR குறியீட்டைப் பயன்படுத்தி bot திறக்கவும்.", "Choose tips, deposit, withdrawal or multilingual support.": "Tips, வைப்பு, பணம் பெறுதல் அல்லது பலமொழி ஆதரவைத் தேர்ந்தெடுக்கவும்.", "Provide only the information requested by the bot.": "Bot கேட்கும் தகவல்களை மட்டும் வழங்கவும்.", "Payments": "கொடுப்பனவுகள்", "Sensitive credentials are never exposed on this page.": "ரகசிய கணக்கு விவரங்கள் இந்தப் பக்கத்தில் காட்டப்படுவதில்லை.", "After verify": "சரிபார்த்த பின்", "Confirm provider fees": "கட்டண வழங்குநரின் கட்டணங்களை உறுதிசெய்யவும்", "Available": "கிடைக்கும்", "via Telegram": "Telegram வழியாக", "Minimum": "குறைந்தபட்சம்", "Maximum": "அதிகபட்சம்", "Promo": "விளம்பரக் குறியீடு",
     "Deposit &amp; Bonus Calculator (LKR)": "வைப்பு மற்றும் Bonus கணிப்பான் (LKR)", "Deposit estimate (bonus terms are shown in the Telegram bot)": "வைப்புத் தொகை மதிப்பீடு (Bonus விதிகள் Telegram bot-இல்)", "Deposit Amount:": "வைப்புத் தொகை:", "Deposit amount slider": "வைப்புத் தொகையைத் தேர்ந்தெடுக்கவும்", "Your Deposit:": "உங்கள் வைப்பு:", "Bonus:": "Bonus:", "Shown in Telegram bot": "Telegram bot-இல் காட்டப்படும்", "Total deposit:": "மொத்த வைப்பு:", "After verification": "சரிபார்த்த பின்", "No service fee": "சேவை கட்டணம் இல்லை", "Local rails": "உள்ளூர் கட்டண முறைகள்", "Deposit instructions": "வைப்பு வழிமுறைகள்",
-    "⚡ After verify": "⚡ சரிபார்த்த பின்", "🛡️ No service fee": "🛡️ சேவை கட்டணம் இல்லை",
-    "📲 Open the bot for live odds": "📲 நேரடி Odds-க்கு Bot திறக்கவும்", "🎯 Free daily tips in the bot and channel": "🎯 Bot மற்றும் Channel-இல் தினசரி இலவச Tips", "🌐 Sinhala · English · Tamil": "🌐 சிங்களம் · ஆங்கிலம் · தமிழ்", "⚡ Bot Online": "⚡ Bot இயங்குகிறது", "🌐 Sinhala / English / Tamil": "🌐 சிங்களம் / English / தமிழ்", "💳 Guided deposit &amp; withdrawal support.": "💳 வைப்பு மற்றும் பணம் பெறுவதற்கான வழிகாட்டுதல்.", "🎯 Free sports tips · SI / EN / TA": "🎯 இலவச விளையாட்டு Tips · SI / EN / TA", "⚽ Free daily sports analysis (18+).": "⚽ தினசரி இலவச விளையாட்டு பகுப்பாய்வு (18+).", "💳 Fees &amp; timings are shown in the bot.": "💳 கட்டணங்கள் மற்றும் நேரங்கள் bot-இல் காட்டப்படும்.", "Automated sports analysis with real-time match odds on Telegram.": "Telegram-இல் நேரடி போட்டி Odds உடன் தானியங்கி விளையாட்டு பகுப்பாய்வு.", "Get live tips": "நேரடி Tips பெறுங்கள்", "Guided deposit workflow with configured transaction limits.": "நிர்ணயிக்கப்பட்ட பரிவர்த்தனை வரம்புகளுடன் வழிகாட்டப்பட்ட வைப்பு நடைமுறை.", "Submit a withdrawal request through the bot and follow verification steps.": "Bot மூலம் பணம் பெறும் கோரிக்கையைச் சமர்ப்பித்து சரிபார்ப்பு படிகளைப் பின்பற்றவும்.", "Guided request": "வழிகாட்டப்பட்ட கோரிக்கை", "Sinhala, English and Tamil support through Telegram.": "Telegram வழியாக சிங்களம், English மற்றும் தமிழ் ஆதரவு.", "Daily Featured": "தினசரி சிறப்பு Tips", "📈 Win Rate & ROI": "📈 வெற்றி விகிதம் மற்றும் ROI", "1xBet SL": "1xBet இலங்கை", "eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් හරහා තැන්පතු සහ මුදල් ආපසු ගැනීම් පහසුවෙන් සිදු කළ හැක. Sensitive credentials are never exposed on this page.": "eZ Cash, mCash, FriMi, iPay மற்றும் வங்கி கணக்குகள் மூலம் வைப்பு மற்றும் பணம் பெறலாம். ரகசிய கணக்கு விவரங்கள் இந்தப் பக்கத்தில் காட்டப்படுவதில்லை.", "⚡ After verification": "⚡ சரிபார்த்த பின்", "✈ Deposit LKR 5,000 via Telegram": "✈ Telegram வழியாக LKR 5,000 வைப்பு செய்யவும்", "⚡ Processing times vary": "⚡ செயலாக்க நேரம் மாறுபடலாம்", "🔒 Password අවශ්‍ය නෑ": "🔒 கடவுச்சொல் தேவையில்லை", "| CCCline Crisis Support:": "| CCCline அவசர ஆதரவு:", "| International guidance:": "| சர்வதேச வழிகாட்டுதல்:", "✈ Open Telegram": "✈ Telegram திறக்கவும்",
-    "Cloudflare Edge &amp; SSL": "Cloudflare Edge மற்றும் SSL", "Encrypted D1 &amp; R2 Storage": "குறியாக்கப்பட்ட D1 மற்றும் R2 சேமிப்பு", "Zero Financial Retention": "நிதி ரகசியத் தரவு சேமிக்கப்படாது", "Frequently Asked Questions": "அடிக்கடி கேட்கப்படும் கேள்விகள்", "Clear answers for the public workflow.": "சேவையைப் பயன்படுத்துவதற்கான தெளிவான பதில்கள்.", "Play responsibly": "பொறுப்புடன் விளையாடுங்கள்", "🔞 18+ Responsible Gaming Notice &amp; Helplines": "🔞 18+ பொறுப்பான விளையாட்டு அறிவிப்பு மற்றும் உதவி எண்கள்",
+    "⚡ After verify": "⚡ சரிபார்த்த பின்", "🛡️ Service fee: LKR 0": "🛡️ சேவை கட்டணம்: LKR 0", "Confirm any provider fees before payment.": "பணம் செலுத்துமுன் கட்டண வழங்குநரின் கட்டணங்களை உறுதிசெய்யவும்.",
+    "📲 Open the bot for live odds": "📲 நேரடி Odds-க்கு Bot திறக்கவும்", "🎯 Free daily tips in the bot and channel": "🎯 Bot மற்றும் Channel-இல் தினசரி இலவச Tips", "🌐 Sinhala · English · Tamil": "🌐 சிங்களம் · ஆங்கிலம் · தமிழ்", "⚡ Bot Online": "⚡ Bot இயங்குகிறது", "🌐 Sinhala / English / Tamil": "🌐 சிங்களம் / English / தமிழ்", "💳 Guided deposit &amp; withdrawal support.": "💳 வைப்பு மற்றும் பணம் பெறுவதற்கான வழிகாட்டுதல்.", "🎯 Free sports tips · SI / EN / TA": "🎯 இலவச விளையாட்டு Tips · SI / EN / TA", "⚽ Free daily sports analysis (18+).": "⚽ தினசரி இலவச விளையாட்டு பகுப்பாய்வு (18+).", "💳 Confirm provider fees and processing times.": "💳 கட்டண வழங்குநரின் கட்டணங்களையும் செயலாக்க நேரத்தையும் உறுதிசெய்யவும்.", "Automated sports analysis with real-time match odds on Telegram.": "Telegram-இல் நேரடி போட்டி Odds உடன் தானியங்கி விளையாட்டு பகுப்பாய்வு.", "Get live tips": "நேரடி Tips பெறுங்கள்", "Guided deposit workflow with configured transaction limits.": "நிர்ணயிக்கப்பட்ட பரிவர்த்தனை வரம்புகளுடன் வழிகாட்டப்பட்ட வைப்பு நடைமுறை.", "Submit a withdrawal request through the bot and follow verification steps.": "Bot மூலம் பணம் பெறும் கோரிக்கையைச் சமர்ப்பித்து சரிபார்ப்பு படிகளைப் பின்பற்றவும்.", "Guided request": "வழிகாட்டப்பட்ட கோரிக்கை", "Sinhala, English and Tamil support through Telegram.": "Telegram வழியாக சிங்களம், English மற்றும் தமிழ் ஆதரவு.", "Daily Featured": "தினசரி சிறப்பு Tips", "📈 Win Rate & ROI": "📈 வெற்றி விகிதம் மற்றும் ROI", "1xBet SL": "1xBet இலங்கை", "eZ Cash, mCash, FriMi, iPay සහ බැංකු ගිණුම් හරහා තැන්පතු සහ මුදල් ආපසු ගැනීම් පහසුවෙන් සිදු කළ හැක. Sensitive credentials are never exposed on this page.": "eZ Cash, mCash, FriMi, iPay மற்றும் வங்கி கணக்குகள் மூலம் வைப்பு மற்றும் பணம் பெறலாம். ரகசிய கணக்கு விவரங்கள் இந்தப் பக்கத்தில் காட்டப்படுவதில்லை.", "⚡ After verification": "⚡ சரிபார்த்த பின்", "✈ Deposit LKR 5,000 via Telegram": "✈ Telegram வழியாக LKR 5,000 வைப்பு செய்யவும்", "⚡ Processing times vary": "⚡ செயலாக்க நேரம் மாறுபடலாம்", "🔒 Password අවශ්‍ය නෑ": "🔒 கடவுச்சொல் தேவையில்லை", "| CCCline Crisis Support:": "| CCCline அவசர ஆதரவு:", "| International guidance:": "| சர்வதேச வழிகாட்டுதல்:", "✈ Open Telegram": "✈ Telegram திறக்கவும்",
+    "Cloudflare Edge &amp; SSL": "Cloudflare Edge மற்றும் SSL", "D1 &amp; R2 Storage": "D1 மற்றும் R2 சேமிப்பு", "Credential Safety &amp; Transaction Records": "ரகசியத் தகவல் மற்றும் பரிவர்த்தனை பதிவுகள்", "Frequently Asked Questions": "அடிக்கடி கேட்கப்படும் கேள்விகள்", "Clear answers for the public workflow.": "சேவையைப் பயன்படுத்துவதற்கான தெளிவான பதில்கள்.", "Play responsibly": "பொறுப்புடன் விளையாடுங்கள்", "🔞 18+ Responsible Gaming Notice &amp; Helplines": "🔞 18+ பொறுப்பான விளையாட்டு அறிவிப்பு மற்றும் உதவி எண்கள்",
     "18+ Users Only:": "18+ பயனர்கள் மட்டும்:", "Underage gambling is strictly prohibited.": "18 வயதுக்குக் குறைவானவர்கள் சூதாட்டத்தில் ஈடுபடுவது தடைசெய்யப்பட்டுள்ளது.", "Set Budget Limits:": "பட்ஜெட் வரம்புகளை அமைக்கவும்:", "Do Not Chase Losses:": "இழப்புகளைத் துரத்த வேண்டாம்:", "Take Breaks &amp; Self-Exclude:": "இடைவேளை எடுக்கவும்:", "Need Free &amp; Confidential Support?": "இலவச ரகசிய ஆதரவு தேவையா?", "Sri Lanka National Mental Health Helpline:": "இலங்கை தேசிய மனநல உதவி எண்:", "CCCline Crisis Support:": "CCCline அவசர ஆதரவு:", "International guidance:": "சர்வதேச வழிகாட்டுதல்:", "Quick Telegram Access": "Telegram விரைவு அணுகல்", "📱 Open on Mobile": "📱 மொபைலில் திறக்கவும்", "Close QR modal": "QR சாளரத்தை மூடவும்", "Scan with your phone camera to start the Telegram bot:": "Telegram bot தொடங்க உங்கள் தொலைபேசி கேமராவில் ஸ்கேன் செய்யவும்:", "✈ Open in Telegram": "✈ Telegram-இல் திறக்கவும்", "Privacy Policy &amp; Data Protection": "தனியுரிமைக் கொள்கை மற்றும் தரவு பாதுகாப்பு", "Close Privacy modal": "தனியுரிமை சாளரத்தை மூடவும்", "View Full Official Privacy Policy Page &rarr;": "முழு அதிகாரப்பூர்வ தனியுரிமைக் கொள்கையைப் பார்க்கவும் &rarr;", "Terms of Service &amp; 18+ Disclaimer": "சேவை விதிமுறைகள் மற்றும் 18+ மறுப்பு", "Close Terms modal": "விதிமுறைகள் சாளரத்தை மூடவும்", "Free Tips &amp; Cash Desk": "இலவச Tips மற்றும் பண சேவை", "Quick links": "விரைவு இணைப்புகள்", "Legal &amp; Access": "சட்டம் மற்றும் அணுகல்", "Tips Channel": "Tips Channel", "Privacy Policy": "தனியுரிமைக் கொள்கை", "Terms of Service": "சேவை விதிமுறைகள்", "Telegram Bot API: Online": "Telegram Bot API: இயங்குகிறது", "18+ · Cloudflare Edge · D1 &amp; R2 Infrastructure": "18+ · Cloudflare Edge · D1 மற்றும் R2 உள்கட்டமைப்பு", "No live tips right now. Get the latest tips from the Telegram bot.": "தற்போது நேரடி Tips இல்லை. புதிய Tips-ஐ Telegram bot-இல் பெறுங்கள்.", "Next: ": "அடுத்து: ", "Online": "இயங்குகிறது", "Offline": "செயலிழந்தது", "Not Configured": "அமைக்கப்படவில்லை", "Setup Required": "அமைப்பு தேவை", "Pinging...": "இணைப்பைச் சரிபார்க்கிறது..."
   }
 };
@@ -614,6 +614,11 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
   const canonicalUrl = localeUrls?.[lang] ?? siteUrl;
   const ea = esc(canonicalUrl || landingPath(lang));
   const c = T[lang];
+  const initialCalcAmount = Math.max(min, Math.min(5000, max));
+  const calcCopy = lang === "si" ? { bonus: "Telegram bot තුළ පෙන්වයි", cta: "✈ Telegram හරහා {amount} තැන්පත් කරන්න" }
+    : lang === "ta" ? { bonus: "Telegram bot-இல் காட்டப்படும்", cta: "✈ Telegram வழியாக {amount} வைப்பு செய்யவும்" }
+      : { bonus: "Shown in Telegram bot", cta: "✈ Deposit {amount} via Telegram" };
+  const initialCalcDisplay = `LKR ${initialCalcAmount.toLocaleString("en-LK")}`;
   const eb = esc(bot);
   const config = getContactConfig(env);
   const contacts = renderContactLinks(config, lang);
@@ -664,7 +669,7 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
       </div>
       <b>${esc(p)}</b>
       <div class="payBottom">
-        <span class="payFee">Fees shown in bot</span>
+        <span class="payFee">Confirm provider fees</span>
         <span>${paymentConfigured(env, p) ? "Available" : "via Telegram"}</span>
       </div>
     </article>`
@@ -1519,8 +1524,8 @@ ${cfAnalyticsScript}
         <span class="countdownDot"></span>
         <span>${esc(c.countdown)}</span>
       </div>
-      <strong class="countdownTimer" id="countdownTimer" aria-live="polite">--h --m --s</strong>
-      <span class="countdownSlot" id="countdownSlot">Next: 08:00 SLT</span>
+      <strong class="countdownTimer" id="countdownTimer" role="timer" aria-live="off">--h --m --s</strong>
+      <span class="countdownSlot" id="countdownSlot" aria-live="polite">${esc(lang === "en" ? "Next: " : PAGE_COPY[lang]["Next: "])}08:00 SLT</span>
     </div>
 
     <div class="tipHead">
@@ -1602,9 +1607,9 @@ ${cfAnalyticsScript}
       <div class="calcLeft">
         <div class="calcSliderLabel">
           <span>Deposit Amount:</span>
-          <strong id="calcAmountDisplay">LKR 5,000</strong>
+          <strong id="calcAmountDisplay">${esc(initialCalcDisplay)}</strong>
         </div>
-        <input type="range" id="calcRange" min="${min}" max="${Math.min(max, 100000)}" step="500" value="5000" class="calcSlider" aria-label="Deposit amount slider">
+        <input type="range" id="calcRange" min="${min}" max="${max}" step="1" value="${initialCalcAmount}" class="calcSlider" aria-label="Deposit amount slider">
         <div class="calcPresets">
           <button type="button" class="presetBtn" data-val="1000">+ LKR 1,000</button>
           <button type="button" class="presetBtn" data-val="5000">+ LKR 5,000</button>
@@ -1614,15 +1619,16 @@ ${cfAnalyticsScript}
         </div>
       </div>
       <div class="calcRight">
-        <div class="calcStat"><span>Your Deposit:</span><b id="summaryDeposit">LKR 5,000</b></div>
-        <div class="calcStat bonusStat"><span>Bonus:</span><b id="summaryBonus">Shown in Telegram bot</b></div>
-        <div class="calcStat totalStat"><span>Total deposit:</span><b id="summaryTotal" aria-live="polite">LKR 5,000</b></div>
+        <div class="calcStat"><span>Your Deposit:</span><b id="summaryDeposit">${esc(initialCalcDisplay)}</b></div>
+        <div class="calcStat bonusStat"><span>Bonus:</span><b id="summaryBonus">${esc(calcCopy.bonus)}</b></div>
+        <div class="calcStat totalStat"><span>Total deposit:</span><b id="summaryTotal" aria-live="polite">${esc(initialCalcDisplay)}</b></div>
         <div class="calcMeta">
           <span>⚡ After verification</span>
-          <span>🛡️ No service fee</span>
+          <span>🛡️ Service fee: LKR 0</span>
+          <span>Confirm any provider fees before payment.</span>
           <span>💳 Local rails</span>
         </div>
-        <a class="btn primary calcBtn" id="calcCtaBtn" href="${botStart("deposit")}" target="_blank" rel="noopener noreferrer" data-track-cta="calc_deposit">✈ Deposit LKR 5,000 via Telegram</a>
+        <a class="btn primary calcBtn" id="calcCtaBtn" href="${botStart(`dep_${initialCalcAmount}`)}" target="_blank" rel="noopener noreferrer" data-track-cta="calc_deposit">${esc(calcCopy.cta.replace("{amount}", initialCalcDisplay))}</a>
       </div>
     </div>
     <div style="margin-top:14px;padding:8px 12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;font-size:0.72rem;color:var(--muted);text-align:center;">
@@ -1649,11 +1655,11 @@ ${cfAnalyticsScript}
         <p>${esc(c.security[2])}</p>
       </div>
       <div class="secItem">
-        <b>Encrypted D1 &amp; R2 Storage</b>
+        <b>D1 &amp; R2 Storage</b>
         <p>${esc(c.security[3])}</p>
       </div>
       <div class="secItem">
-        <b>Zero Financial Retention</b>
+        <b>Credential Safety &amp; Transaction Records</b>
         <p>${esc(c.security[4])}</p>
       </div>
     </div>
@@ -1887,23 +1893,24 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     var calcCta = document.getElementById("calcCtaBtn");
     var presetBtns = document.querySelectorAll(".presetBtn");
     var baseBotUrl = "${eb}".split("?")[0];
-    var minLimit = ${min};
-    var maxLimit = ${max};
+    var minLimit = Number(calcRange.min);
+    var maxLimit = Number(calcRange.max);
+    var calcCopy = ${jsonEsc(JSON.stringify(calcCopy))};
 
     function updateCalc(amount) {
-      var val = Math.max(minLimit, Math.min(Number(amount) || minLimit, maxLimit));
+      var val = Math.max(minLimit, Math.min(Math.round(Number(amount) || minLimit), maxLimit));
       if (calcRange) calcRange.value = String(val);
       var formatted = "LKR " + val.toLocaleString("en-LK");
       if (calcDisp) calcDisp.textContent = formatted;
       if (sumDep) sumDep.textContent = formatted;
 
-      if (sumBonus) sumBonus.textContent = "Shown in Telegram bot";
+      if (sumBonus) sumBonus.textContent = calcCopy.bonus;
 
       var total = val;
       if (sumTotal) sumTotal.textContent = "LKR " + total.toLocaleString("en-LK");
 
       if (calcCta) {
-        calcCta.textContent = "✈ Deposit " + formatted + " via Telegram";
+        calcCta.textContent = calcCopy.cta.replace("{amount}", formatted);
         calcCta.href = baseBotUrl + "?start=dep_" + val;
       }
     }
@@ -1930,7 +1937,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     if (chat && chips.length) {
       var scenarios = {
         profile: [
-          { role: "bot", text: "<div style='font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;'>What can this bot do?</div><img src='/bot-description-640x360.jpg' alt='Fast X Cash Bot Description' width='640' height='360' decoding='async' loading='lazy' style='width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;' /><div style='font-size:0.68rem;line-height:1.3;'>⚡ <b>Fast X Cash 🇱🇰</b><br>Independent Telegram assistant for 1xBet Sri Lanka (not an official partner).<br>💳 Fees &amp; timings are shown in the bot.<br>⚽ Free daily sports analysis (18+).</div>" },
+          { role: "bot", text: "<div style='font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;'>What can this bot do?</div><img src='/bot-description-640x360.jpg' alt='Fast X Cash Bot Description' width='640' height='360' decoding='async' loading='lazy' style='width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;' /><div style='font-size:0.68rem;line-height:1.3;'>⚡ <b>Fast X Cash 🇱🇰</b><br>Independent Telegram assistant for 1xBet Sri Lanka (not an official partner).<br>💳 Confirm provider fees and processing times.<br>⚽ Free daily sports analysis (18+).</div>" },
           { role: "user", text: "Start Bot /start" },
           { role: "bot", text: "Welcome! Tap below to explore deposit &amp; withdrawal services." }
         ],
@@ -1952,7 +1959,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
           { role: "bot", text: "↗ Fast X Cash Withdrawal Assistance" },
           { role: "user", text: "Withdraw to FriMi" },
           { role: "bot", text: "Enter your 1xBet Account ID to continue." },
-          { role: "user", text: "ID 88410231 · Code 7819" },
+          { role: "user", text: "ID 88410231" },
           { role: "bot", text: "🔒 Request logged. Processing time varies; follow the bot's instructions." }
         ],
         support: [
@@ -2004,13 +2011,18 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
       en: "No live tips right now. Get the latest tips from the Telegram bot.",
       ta: "இப்போது நேரடி tips இல்லை. Telegram Bot-இல் சமீபத்திய tips பெறுங்கள்."
     };
-    function showNoLive() {
+    var TIPS_LOAD_ERROR = {
+      si: "දැනට ඉඟි පූරණය කළ නොහැක. පසුව නැවත උත්සාහ කරන්න.",
+      en: "Unable to load tips right now. Please try again later.",
+      ta: "குறிப்புகளை இப்போது ஏற்ற முடியவில்லை. பின்னர் மீண்டும் முயற்சிக்கவும்."
+    };
+    function showNoLive(failed) {
       if (liveBadge) liveBadge.style.display = "none";
       if (liveSummary) liveSummary.style.display = "none";
       if (tipTabsHost) tipTabsHost.style.display = "none";
       if (tipGrid) { tipGrid.innerHTML = ""; }
       var emp = document.getElementById("tipEmptyState");
-      if (emp) { emp.textContent = NO_LIVE_MSG[pageLang] || NO_LIVE_MSG.en; emp.hidden = false; }
+      if (emp) { var messages = failed ? TIPS_LOAD_ERROR : NO_LIVE_MSG; emp.textContent = messages[pageLang] || messages.en; emp.hidden = false; }
     }
 
     function escHtml(v) {
@@ -2051,8 +2063,9 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
         if (tipsRoot && tipsRoot.getAttribute("data-mode") && tipsRoot.getAttribute("data-mode") !== "tips") {
           return;
         }
-        if (!data || !Array.isArray(data.tips) || data.tips.length === 0) {
-          showNoLive();
+        if (!data || !Array.isArray(data.tips)) { showNoLive(true); return; }
+        if (data.tips.length === 0) {
+          showNoLive(false);
           return;
         }
         if (liveBadge) {
@@ -2220,7 +2233,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
           if (activeTab) applySportFilter(activeTab.getAttribute("data-sport") || "all");
         }
       })
-      .catch(function(){ showNoLive(); });
+      .catch(function(){ showNoLive(true); });
     }
     var tipsSection = document.getElementById("tips-preview");
     if (tipsSection && "IntersectionObserver" in window) {
@@ -2317,7 +2330,8 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
         var s = diffSecs % 60;
         var timeStr = (h < 10 ? "0" + h : h) + "h " + (m < 10 ? "0" + m : m) + "m " + (s < 10 ? "0" + s : s) + "s";
         timerEl.textContent = timeStr;
-        slotEl.textContent = "Next: " + target.label;
+        var slotText = ${jsonEsc(JSON.stringify(lang === "en" ? "Next: " : PAGE_COPY[lang]["Next: "]))} + target.label;
+        if (slotEl.textContent !== slotText) slotEl.textContent = slotText;
       }
       var countdownVisible = true;
       if ("IntersectionObserver" in window) {
@@ -2397,10 +2411,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
           var ctaName = el.getAttribute("data-track-cta") || "unknown";
           var payload = JSON.stringify({
             event: "cta_click",
-            cta: ctaName,
-            lang: document.documentElement.lang || "si",
-            href: el.getAttribute("href") || "",
-            ts: Date.now()
+            cta: ctaName
           });
           if (navigator.sendBeacon) {
             navigator.sendBeacon("/api/analytics/event", payload);
