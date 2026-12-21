@@ -364,6 +364,8 @@ describe("Landing Page Render & SEO", () => {
     for (const lang of ["en", "si", "ta"]) expect(html).toContain(`id="content-${lang}" lang="${lang}" role="tabpanel"`);
     expect(html).toContain("Landing page button analytics");
     expect(html).toContain("A fixed retention period");
+    expect(html).not.toContain("/stop");
+    expect(html).toContain("Blocking the bot does not by itself delete existing records.");
   });
 
   it.each(["/withdrawal-guide", "/si/withdrawal-guide", "/ta/withdrawal-guide"])("removes unverified withdrawal-code guidance on %s", async (path) => {

@@ -764,7 +764,7 @@ export async function handleApiRequest(
         // Landing CTA analytics are a count by known button only; never retain destinations or identifiers.
         if (eventName === "cta_click") {
           const knownCtas = new Set(["final_bot", "nav_bot", "mobile_nav_bot", "hero_bot", "hero_tips", "hero_deposit", "tips_section_bot", "calc_deposit", "qr_modal_btn", "mobile_sticky", "footer_bot"]);
-          if (typeof payload?.cta === "string" && knownCtas.has(payload.cta) && env.DB && typeof env.DB.prepare === "function") {
+          if (typeof payload?.cta === "string" && knownCtas.has(payload.cta)) {
             await recordAnalyticsEvent(env.DB, {
               eventName,
               language: "und",
