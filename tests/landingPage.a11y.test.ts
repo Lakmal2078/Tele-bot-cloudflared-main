@@ -62,7 +62,7 @@ describe("landing page accessibility markup", () => {
   it("footer legal controls share the same inline link alignment", () => {
     const html = renderHtml();
     expect(html).toContain(".footerLinks { display: flex; flex-wrap: wrap; align-items: center;");
-    expect(html).toContain(".footerLinkBtn {\n      display: inline-flex; align-items: center;");
+    expect(html).toContain(".footerLinkBtn {\ndisplay: inline-flex; align-items: center;");
   });
 
   it("team crest images no longer carry abbreviation alt text", () => {

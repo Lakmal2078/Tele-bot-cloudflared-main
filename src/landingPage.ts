@@ -715,6 +715,12 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
 
   const ldScript = ld ? `<script type="application/ld+json"${n}>${ld}</script>` : "";
 
+  const fontFamilies = lang === "si"
+    ? "Noto+Sans+Sinhala:wght@400;600;700;800&family=Noto+Serif+Sinhala:wght@700"
+    : lang === "ta"
+      ? "Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@700"
+      : "Plus+Jakarta+Sans:wght@400;600;700;800";
+  const fontUrl = `https://fonts.googleapis.com/css2?family=${fontFamilies}&display=swap`;
   const pageHtml = `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -731,7 +737,9 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
 <link rel="manifest" href="/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700;800&family=Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Serif+Sinhala:wght@600;700;800&family=Noto+Serif+Tamil:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">${canonicalAndOgTags}
+<link id="landingFonts" href="${esc(fontUrl)}" rel="preload" as="style">
+<script${n}>document.getElementById("landingFonts").addEventListener("load",function(){this.rel="stylesheet";},{once:true});</script>
+<noscript><link href="${esc(fontUrl)}" rel="stylesheet"></noscript>${canonicalAndOgTags}
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta property="og:site_name" content="Fast X Cash">
@@ -837,11 +845,12 @@ ${cfAnalyticsScript}
       width: max-content;
       white-space: nowrap;
       animation: ticker-scroll 24s linear infinite;
-      will-change: transform;
+
     }
     .tickerGroup { display: flex; flex: 0 0 auto; gap: 28px; padding-right: 28px; }
     .tickerItem { font-size: 13px; color: var(--muted); font-family: var(--num); }
     .tickerItem .wonTag { color: var(--win); font-weight: 700; }
+    .tickerBar.offscreen .tickerItems,
     .tickerBar.paused .tickerItems,
     .tickerBar:hover .tickerItems,
     .tickerBar:focus-within .tickerItems { animation-play-state: paused; }
@@ -922,7 +931,7 @@ ${cfAnalyticsScript}
       min-height: 48px; padding: 12px 20px; border-radius: var(--radius);
       font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer;
       border: 1px solid var(--line-strong); background: transparent; color: var(--fg);
-      transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+      transition: transform .15s ease;
     }
     .btn:hover { border-color: var(--gold); color: var(--gold); }
     .btn:active { transform: translateY(1px); }
@@ -956,10 +965,6 @@ ${cfAnalyticsScript}
       background: linear-gradient(90deg, var(--bg) 0%, rgba(5, 9, 20, .9) 55%, rgba(5, 9, 20, .75) 100%);
     }
     .heroGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: center; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600;
-      color: var(--gold); margin-bottom: 14px;
-    }
     .hero-badge-wrap { display: flex; margin-bottom: 14px; }
     .hero-badge { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
     .hero-badge-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--gold); }
@@ -1044,6 +1049,7 @@ ${cfAnalyticsScript}
 
     /* ---------- Sections ---------- */
     .section {
+      content-visibility: auto; contain-intrinsic-size: auto 600px;
       position: relative; isolation: isolate; overflow: hidden;
       padding: 72px 0; border-bottom: 1px solid var(--line);
     }
@@ -1317,7 +1323,7 @@ ${cfAnalyticsScript}
 <header class="nav">
   <div class="wrap navin">
     <a class="logo" href="${ea}" aria-label="Fast X Cash home">
-      <img src="/favicon.png" alt="Fast X Cash" width="36" height="36" decoding="async">
+      <img src="/favicon-64.png" alt="Fast X Cash" width="36" height="36" decoding="async">
       Fast <span>X</span> Cash 🇱🇰
     </a>
     <nav class="links" aria-label="Primary navigation">
@@ -1384,7 +1390,7 @@ ${cfAnalyticsScript}
 
 <main id="main">
 <section class="hero" id="home">
-  <picture><source type="image/webp" srcset="${TELEGRAM_GRAPHICS.hero.replace(/\.jpg$/, ".webp")}"><img class="heroGraphicBg" src="${TELEGRAM_GRAPHICS.hero}" alt="" width="1600" height="900" loading="eager" decoding="async" aria-hidden="true"></picture>
+  <picture><source type="image/webp" srcset="${TELEGRAM_GRAPHICS.hero.replace(/\.jpg$/, ".webp")}"><img class="heroGraphicBg" src="${TELEGRAM_GRAPHICS.hero}" alt="" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async" aria-hidden="true"></picture>
   <div class="heroGraphicOverlay" aria-hidden="true"></div>
   <div class="wrap heroGrid">
     <div>
@@ -1430,14 +1436,14 @@ ${cfAnalyticsScript}
         <div class="phoneInner">
           <div class="phoneTop"><span>09:24</span><span class="notch"></span><span>LTE</span></div>
           <div class="chatHead">
-            <div class="brand"><img src="/favicon.png" alt="Fast X Cash Bot" width="34" height="34" decoding="async"></div>
+            <div class="brand"><img src="/favicon-64.png" alt="Fast X Cash Bot" width="34" height="34" decoding="async"></div>
             <div class="chatTitle"><b>Fast X Cash</b><span>bot · replies in minutes</span></div>
             <div class="online" id="phoneBotStatus"><i id="phoneBotStatusDot"></i> <span id="phoneBotStatusText">Bot online</span></div>
           </div>
           <div class="chat" id="chatContainer">
             <div class="bubble bot">
               <div style="font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;">What can this bot do?</div>
-              <img src="/bot-description-640x360.jpg" alt="Fast X Cash Bot Description" width="640" height="360" style="width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;" />
+              <img src="/bot-description-640x360.jpg" alt="Fast X Cash Bot Description" width="640" height="360" decoding="async" style="width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;" />
               <div style="font-size:0.68rem;line-height:1.45;">⚡ <b>Fast X Cash 🇱🇰</b><br>ඔබගේ Telegram සහායකයා.<br>💳 Guided deposit &amp; withdrawal support.<br>🎯 Free sports tips · SI / EN / TA</div>
             </div>
             <div class="bubble user">Start Bot /start</div>
@@ -1718,7 +1724,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
 <footer class="footer"><div class="wrap foot">
   <div>
     <a class="logo" href="${ea}">
-      <img src="/favicon.png" alt="Fast X Cash" width="36" height="36" decoding="async">
+      <img src="/favicon-64.png" alt="Fast X Cash" width="36" height="36" loading="lazy" decoding="async">
       Fast <span>X</span> Cash 🇱🇰
     </a>
     <p>Telegram-first service for public sports previews, guided support and multilingual assistance. Independent assistant, not an official 1xBet partner.</p>
@@ -1900,7 +1906,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     if (chat && chips.length) {
       var scenarios = {
         profile: [
-          { role: "bot", text: "<div style='font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;'>What can this bot do?</div><img src='/bot-description-640x360.jpg' alt='Fast X Cash Bot Description' style='width:100%;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;' /><div style='font-size:0.68rem;line-height:1.3;'>⚡ <b>Fast X Cash 🇱🇰</b><br>Independent Telegram assistant for 1xBet Sri Lanka (not an official partner).<br>💳 Fees &amp; timings are shown in the bot.<br>⚽ Free daily sports analysis (18+).</div>" },
+          { role: "bot", text: "<div style='font-size:0.68rem;font-weight:700;color:#67e8f9;margin-bottom:4px;'>What can this bot do?</div><img src='/bot-description-640x360.jpg' alt='Fast X Cash Bot Description' width='640' height='360' decoding='async' loading='lazy' style='width:100%;height:auto;border-radius:10px;border:1px solid #67e8f944;margin-bottom:6px;display:block;' /><div style='font-size:0.68rem;line-height:1.3;'>⚡ <b>Fast X Cash 🇱🇰</b><br>Independent Telegram assistant for 1xBet Sri Lanka (not an official partner).<br>💳 Fees &amp; timings are shown in the bot.<br>⚽ Free daily sports analysis (18+).</div>" },
           { role: "user", text: "Start Bot /start" },
           { role: "bot", text: "Welcome! Tap below to explore deposit &amp; withdrawal services." }
         ],
@@ -1978,7 +1984,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
       if (liveBadge) liveBadge.style.display = "none";
       if (liveSummary) liveSummary.style.display = "none";
       if (tipTabsHost) tipTabsHost.style.display = "none";
-      if (tipGrid) { tipGrid.innerHTML = ""; tipGrid.style.minHeight = ""; }
+      if (tipGrid) { tipGrid.innerHTML = ""; }
       var emp = document.getElementById("tipEmptyState");
       if (emp) { emp.textContent = NO_LIVE_MSG[pageLang] || NO_LIVE_MSG.en; emp.hidden = false; }
     }
@@ -2013,9 +2019,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
 
     bindTabHandlers();
 
-    // Keep static cards visible until live data arrives (avoids blank/black grid flash)
-    if (tipGrid) tipGrid.style.minHeight = tipGrid.offsetHeight + "px";
-
+    function loadLandingTips() {
     fetch("/api/tips/preview", { headers: { Accept: "application/json" }, cache: "no-store" })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(data){
@@ -2070,7 +2074,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
           var initials = escHtml(teamInitials(name));
           if (countryCode && /^[a-z-]{2,8}$/i.test(countryCode)) {
             return '<span class="tipAvatar hasLogo isFlag" title="' + escHtml(name) + '">' +
-              '<img src="https://flagcdn.com/w80/' + escHtml(countryCode.toLowerCase()) + '.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + escHtml(name) + '" data-fallback-sport="' + escHtml(sport || "other") + '"/>' +
+              '<img src="https://flagcdn.com/w80/' + escHtml(countryCode.toLowerCase()) + '.png" alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + escHtml(name) + '" data-fallback-sport="' + escHtml(sport || "other") + '"/>' +
             '</span>';
           }
           return '<span class="tipAvatar isFallback" title="' + escHtml(name) + '" data-sport-badge="' + escHtml(sport || "other") + '">' +
@@ -2122,7 +2126,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
           if (logo) {
             var kindClass = /flagcdn\\.com/i.test(logo) ? " isFlag" : (/cutout|thumb/i.test(logo) ? " isPortrait" : "");
             return '<span class="tipAvatar hasLogo' + kindClass + '" title="' + escHtml(n) + '">' +
-              '<img src="' + escHtml(logo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + escHtml(n) + '" data-fallback-sport="' + escHtml(sport || "other") + '"' +
+              '<img src="' + escHtml(logo) + '" alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + escHtml(n) + '" data-fallback-sport="' + escHtml(sport || "other") + '"' +
               (countryCode ? ' data-fallback-cc="' + escHtml(countryCode) + '"' : '') + '/>' +
             '</span>';
           }
@@ -2167,7 +2171,6 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
 
         if (tipGrid && liveHtml) {
           tipGrid.innerHTML = liveHtml;
-          tipGrid.style.minHeight = "";
           tipGrid.querySelectorAll("img[data-fallback-name]").forEach(function(img){
             var swapToFallback = function(){
               var parent = img.parentNode;
@@ -2194,6 +2197,17 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
         }
       })
       .catch(function(){ showNoLive(); });
+    }
+    var tipsSection = document.getElementById("tips-preview");
+    if (tipsSection && "IntersectionObserver" in window) {
+      var tipsObserver = new IntersectionObserver(function(entries){
+        if (entries.some(function(entry){ return entry.isIntersecting; })) {
+          tipsObserver.disconnect();
+          loadLandingTips();
+        }
+      }, {rootMargin:"300px"});
+      tipsObserver.observe(tipsSection);
+    } else { loadLandingTips(); }
   } catch(e){}
 
   // 8. Desktop QR Code Modal Toggle
@@ -2273,8 +2287,16 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
         timerEl.textContent = timeStr;
         slotEl.textContent = "Next: " + target.label;
       }
-      updateTipsCountdown();
-      setInterval(updateTipsCountdown, 1000);
+      var countdownVisible = true;
+      if ("IntersectionObserver" in window) {
+        countdownVisible = false;
+        var countdownObserver = new IntersectionObserver(function(entries){
+          countdownVisible = entries[0].isIntersecting;
+          if (countdownVisible) updateTipsCountdown();
+        });
+        countdownObserver.observe(timerEl);
+      } else { updateTipsCountdown(); }
+      setInterval(function(){ if (countdownVisible && !document.hidden) updateTipsCountdown(); }, 1000);
     }
   } catch(e){}
 
@@ -2283,6 +2305,12 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     var tickerBarEl = document.querySelector(".tickerBar");
     var tickerPauseBtn = document.querySelector(".tickerPause");
     if (tickerBarEl && tickerPauseBtn) {
+      if ("IntersectionObserver" in window) {
+        var tickerObserver = new IntersectionObserver(function(entries){
+          tickerBarEl.classList.toggle("offscreen", !entries[0].isIntersecting);
+        });
+        tickerObserver.observe(tickerBarEl);
+      }
       tickerPauseBtn.addEventListener("click", function(){
         var isPaused = tickerBarEl.classList.toggle("paused");
         tickerPauseBtn.setAttribute("aria-pressed", isPaused ? "true" : "false");
@@ -2436,5 +2464,6 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
 })();
 </script>
 </body></html>`;
-  return localizePageHtml(pageHtml, lang);
+  return localizePageHtml(pageHtml, lang).replace(/(<(?:style|script)\b[^>]*>)([\s\S]*?)(<\/(?:style|script)>)/g,
+    (_match, open: string, body: string, close: string) => open + body.split("\n").map(line => line.trim()).filter(Boolean).join("\n") + close);
 }

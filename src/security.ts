@@ -24,12 +24,12 @@ export function securityHeaders(): Record<string, string> {
   };
 }
 
-export function landingPageSecurityHeaders(nonce?: string, options: { isHttps?: boolean } = {}): Record<string, string> {
+export function landingPageSecurityHeaders(nonce?: string, options: { isHttps?: boolean; landing?: boolean } = {}): Record<string, string> {
   const isHttps = options.isHttps ?? true;
   const headers = { ...securityHeaders() };
-  // CSP nonces are response-scoped; never cache HTML that embeds one.
+  // CSP nonces are response-scoped: landing HTML may revalidate in the private browser cache only.
   headers["Cache-Control"] = nonce
-    ? "private, no-store, max-age=0, must-revalidate"
+    ? (options.landing ? "private, max-age=0, must-revalidate" : "private, no-store, max-age=0, must-revalidate")
     : "public, max-age=1800, s-maxage=86400, stale-while-revalidate=86400";
   headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
   const scriptPolicy = nonce ? `'nonce-${nonce}'` : "'unsafe-inline'";

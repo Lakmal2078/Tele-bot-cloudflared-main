@@ -265,7 +265,7 @@ export function publicTipsClientScript(nonce?: string): string {
     if (logoUrl && /^https:\\/\\//i.test(logoUrl)) {
       var kindClass = /flagcdn\\.com/i.test(logoUrl) ? " isFlag" : (/cutout|thumb/i.test(logoUrl) ? " isPortrait" : "");
       return '<span class="tipAvatar hasLogo' + kindClass + '">' +
-        '<img src="' + esc(logoUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + esc(name) + '" data-fallback-sport="' + esc(sport || "other") + '"/>' +
+        '<img src="' + esc(logoUrl) + '" alt="" width="32" height="32" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback-name="' + esc(name) + '" data-fallback-sport="' + esc(sport || "other") + '"/>' +
       '</span>';
     }
     return fallbackAvatarHtml(name, sport);
@@ -544,8 +544,9 @@ export function publicTipsClientScript(nonce?: string): string {
   });
 
   var refreshing = false;
+  var tipsVisible = !("IntersectionObserver" in window);
   var refresh = function(){
-    if (refreshing || document.visibilityState === "hidden") return;
+    if (refreshing || !tipsVisible || document.visibilityState === "hidden") return;
     refreshing = true;
     fetch("/api/tips/preview", {
       headers: { Accept: "application/json" },
@@ -558,11 +559,17 @@ export function publicTipsClientScript(nonce?: string): string {
       .catch(function(){ /* Keep the last server-rendered or successfully fetched data. */ })
       .finally(function(){ refreshing = false; });
   };
-  refresh();
+  if ("IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(function(entries){
+      tipsVisible = entries[0].isIntersecting;
+      if (tipsVisible) refresh();
+    }, {rootMargin:"300px"});
+    observer.observe(root);
+  } else { refresh(); }
   window.setInterval(refresh, 30000);
   document.addEventListener("visibilitychange", function(){
     if (document.visibilityState === "visible") refresh();
   });
 })();`;
-  return `<script${nonceAttr}>${body}</script>`;
+  return `<script${nonceAttr}>${body.split("\n").map(line => line.trim()).filter(Boolean).join("\n")}</script>`;
 }
