@@ -404,13 +404,11 @@ function renderHeroHeading(lang: Lang): string {
   if (lang === "ta") {
     return `<h1 class="heroHeading">
       <span class="hero-line">உங்கள் சேவைகளுக்கு</span>
-      <br class="hero-br">
       <span class="hero-line">ஒரே <span class="hl-gradient hl-cash">Telegram</span> மையம்.</span>
     </h1>`;
   }
   return `<h1 class="heroHeading">
     <span class="hero-line">One simple</span>
-    <br class="hero-br">
     <span class="hero-line"><span class="hl-gradient hl-cash">Telegram</span> hub for your needs.</span>
   </h1>`;
 }
@@ -962,6 +960,10 @@ ${cfAnalyticsScript}
       display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600;
       color: var(--gold); margin-bottom: 14px;
     }
+    .hero-badge-wrap { display: flex; margin-bottom: 14px; }
+    .hero-badge { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
+    .hero-badge-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--gold); }
+    .hero-badge-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: 11px; font-weight: 700; }
     .heroHeading { font-size: clamp(34px, 5.2vw, 60px); line-height: 1.12; margin-bottom: 18px; }
     .hero-line { display: block; }
     .heroHeading--si .hero-line { display: inline; }
@@ -1019,17 +1021,19 @@ ${cfAnalyticsScript}
       background: var(--fg); border-color: var(--fg); color: var(--bg); font-weight: 700;
     }
     .chatHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .chatHead .brand { flex: 0 0 auto; }
+    .chatHead .brand img { width: 34px; height: 34px; aspect-ratio: 1; object-fit: contain; }
     .chatTitle { font-weight: 800; font-size: 15px; color: var(--fg); }
     .botStatusWidget {
-      display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px;
+      display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0;
       border-radius: 999px; border: 1px solid var(--line-strong); background: transparent;
       color: var(--muted); font-size: 12px; cursor: pointer;
     }
-    .botStatusDot, .botStatusPing { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--win); }
+    .botStatusDot { display: inline-block; flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--win); }
     .botStatusDot.checking, .checking { background: var(--gold); }
     .botStatusDot.offline { background: var(--loss); }
     .botStatusDot.unconfigured { background: #f59e0b; }
-    .botStatusPing { display: none; }
+    .botStatusPing { display: none; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
     .botStatusLabel { white-space: nowrap; }
     .previewBadge {
       display: inline-block; font-size: 11px; font-weight: 700; color: var(--gold);
@@ -1290,7 +1294,11 @@ ${cfAnalyticsScript}
       .wrap { padding: 0 16px; }
       .hero { padding: 36px 0 48px; }
       .section, .final { padding: 52px 0; }
-      .heroHeading { font-size: 34px; }
+      .hero-badge-wrap { display: flex; margin-bottom: 14px; }
+    .hero-badge { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
+    .hero-badge-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--gold); }
+    .hero-badge-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font-size: 11px; font-weight: 700; }
+    .heroHeading { font-size: 34px; }
       .heroActions .btn, .final .btn { width: 100%; }
       .mobileStickyBar {
         display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
