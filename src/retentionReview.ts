@@ -88,11 +88,11 @@ export async function reviewRetention(
     const objectTime = object.uploaded?.getTime();
     const keyTime = match ? Number(match[2]) : NaN;
     const id = match ? Number(match[1]) : NaN;
-    if (!match || !Number.isSafeInteger(id) || id <= 0 || !Number.isFinite(objectTime) || !Number.isSafeInteger(keyTime)) {
+    if (!match || !Number.isSafeInteger(id) || id <= 0 || typeof objectTime !== "number" || !Number.isFinite(objectTime) || !Number.isSafeInteger(keyTime)) {
       receipts.manualReview++;
       continue;
     }
-    if (Math.max(objectTime!, keyTime) > Date.parse(cutoff)) {
+    if (Math.max(objectTime, keyTime) > Date.parse(cutoff)) {
       receipts.recent++;
       continue;
     }
