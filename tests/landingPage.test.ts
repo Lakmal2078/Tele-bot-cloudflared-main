@@ -242,6 +242,24 @@ describe("Landing Page Render & SEO", () => {
     expect(html).toContain("menu");
   });
 
+  it.each(["/", "/si/", "/ta/"])("keeps mobile hero essentials and desktop-only QR for %s", (path) => {
+    const html = renderLandingPage(mockEnv, new Request(`https://fast-xbet.lk${path}`));
+    expect(html).toContain('class="heroCopy"');
+    expect(html).toContain('class="btn primary heroPrimaryBtn"');
+    expect(html).toContain('class="pills heroPills"');
+    expect(html).toContain('class="pill hero-extra" id="heroBotStatusPill"');
+    expect(html).toContain('class="pill">🔞');
+    expect(html).toContain('class="subDivider qrDivider"');
+    expect(html).toContain('.qrTriggerBtn, .qrDivider { display: none; }');
+    expect(html).toContain('window.matchMedia("(max-width: 880px), (hover: none) and (pointer: coarse)")');
+    expect(html).toContain('if (qrUnavailable.matches) return;');
+    expect(html).toContain('qrUnavailable.matches && qrModal.classList.contains("open")');
+    expect(html).toContain('#mobileNav a[data-lang] { min-height: 44px; min-width: 44px;');
+    expect(html).toContain(".tipModeTabs { display: flex; flex-wrap: wrap; }");
+    expect(html).toContain('id="qrModalOverlay"');
+    expect(html).toContain('id="mobileStickyBar"');
+  });
+
   it("renders Today's Free Tips preview section", () => {
     const req = new Request("https://fast-xbet.lk/");
     const html = renderLandingPage(mockEnv, req);

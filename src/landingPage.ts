@@ -458,9 +458,9 @@ function renderHeroTrustRibbon(lang: Lang): string {
     <div class="trust-sep" aria-hidden="true"></div>
     <div class="trust-item"><span class="trust-icon">💳</span> <span><strong class="trust-title">${t.fee}</strong> <span class="trust-sub">${t.feeLbl}</span></span></div>
     <div class="trust-sep" aria-hidden="true"></div>
-    <div class="trust-item"><span class="trust-icon">🎯</span> <span><strong class="trust-title">${t.tips}</strong> <span class="trust-sub">${t.tipsLbl}</span></span></div>
+    <div class="trust-item hero-extra"><span class="trust-icon">🎯</span> <span><strong class="trust-title">${t.tips}</strong> <span class="trust-sub">${t.tipsLbl}</span></span></div>
     <div class="trust-sep" aria-hidden="true"></div>
-    <div class="trust-item"><span class="trust-icon">🛡️</span> <span><strong class="trust-title">${t.secure}</strong> <span class="trust-sub">${t.secureLbl}</span></span></div>
+    <div class="trust-item hero-extra"><span class="trust-icon">🛡️</span> <span><strong class="trust-title">${t.secure}</strong> <span class="trust-sub">${t.secureLbl}</span></span></div>
   </div>`;
 }
 
@@ -917,7 +917,8 @@ ${cfAnalyticsScript}
       .navin { flex-wrap: wrap; padding-top: 6px; }
       .navin .botStatusWidget { display: none; }
       .navin .langs { order: 5; flex-basis: 100%; justify-content: center; padding-bottom: 6px; }
-      .navin .langs a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+      .navin .langs a, #mobileNav a[data-lang] { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+      .menu { min-height: 44px; min-width: 44px; }
       .btn.desktop { display: none; }
       .mobile.open {
         display: grid; position: absolute; right: 12px; top: calc(100% + 8px);
@@ -979,6 +980,7 @@ ${cfAnalyticsScript}
     .heroSubtitle, .hero p { font-size: 17px; color: var(--muted); margin-bottom: 18px; }
     .heroTrust, .trust { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; list-style: none; }
     .heroActions { margin-top: 6px; }
+    @media (min-width: 881px) { .heroCopy { display: flex; flex-direction: column; } .heroCopy .hero-trust-ribbon { order: -1; } .heroCopy .hero-badge-wrap, .heroCopy .heroHeading, .heroCopy .hero-subtitle { order: -2; } }
     .heroSubActions {
       display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 16px;
     }
@@ -1298,9 +1300,23 @@ ${cfAnalyticsScript}
       .heroGrid { grid-template-columns: 1fr; gap: 36px; }
       #edge-visual { max-width: 460px; }
     }
+    @media (max-width: 880px), (hover: none) and (pointer: coarse) {
+      .qrTriggerBtn, .qrDivider { display: none; }
+    }
+    @media (max-width: 880px) {
+      .heroCopy { display: flex; flex-direction: column; min-width: 0; }
+      .heroCopy .heroActions .contactLinks, .heroCopy .hero-extra, .heroCopy .trust-sep { display: none; }
+      .heroCopy .heroPrimaryBtn { width: 100%; min-width: 0; text-align: center; }
+      .heroCopy .hero-trust-ribbon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+      .heroCopy .trust-item { min-width: 0; overflow-wrap: anywhere; }
+      .heroCopy .heroSubActions { margin-top: 8px; }
+      .heroCopy .heroSubActions .subDivider { display: none; }
+      .heroCopy .heroPills { margin-top: 10px; }
+      .tipModeTabs { display: flex; flex-wrap: wrap; }
+    }
     @media (max-width: 640px) {
       .wrap { padding: 0 16px; }
-      .hero { padding: 36px 0 48px; }
+      .hero { padding: 28px 0 40px; }
       .section, .final { padding: 52px 0; }
       .hero-badge-wrap { display: flex; margin-bottom: 14px; }
     .hero-badge { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; }
@@ -1314,6 +1330,13 @@ ${cfAnalyticsScript}
       }
       body { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
       .calcPresets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    /* Keep long localized headings inside the smallest phone viewports. */
+    @media (max-width: 360px) {
+      .hero { padding: 22px 0 36px; }
+      .heroCopy .heroHeading { font-size: clamp(27px, 8.3vw, 30px); margin-bottom: 12px; overflow-wrap: anywhere; }
+      .heroCopy .hero-subtitle { font-size: 16px; line-height: 1.55; margin-bottom: 12px; }
+      .heroCopy .hero-badge-wrap { margin-bottom: 10px; }
     }
     /* SEO audit: minimum 44px touch targets */
     .links a, .subLink, .tipTab, .tipModeTab, .footerLinkBtn, .presetBtn { min-height: 44px; }
@@ -1395,22 +1418,21 @@ ${cfAnalyticsScript}
   <picture><source type="image/webp" srcset="${TELEGRAM_GRAPHICS.hero.replace(/\.jpg$/, ".webp")}"><img class="heroGraphicBg" src="${TELEGRAM_GRAPHICS.hero}" alt="" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async" aria-hidden="true"></picture>
   <div class="heroGraphicOverlay" aria-hidden="true"></div>
   <div class="wrap heroGrid">
-    <div>
+    <div class="heroCopy">
       ${renderHeroEyebrow(c, lang)}
       ${renderHeroHeading(lang)}
       ${renderHeroSubtitle(c, lang)}
-      ${renderHeroTrustRibbon(lang)}
-      
       <!-- Clear Above-The-Fold Primary CTA (Focused Conversion Goal) -->
       <div class="actions heroActions">
         <a class="btn primary heroPrimaryBtn" href="${eb}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.hero[3])}" data-track-cta="hero_bot">✈ ${esc(c.hero[3])}</a>
         ${renderContactLinks(config, lang, false)}
       </div>
+      ${renderHeroTrustRibbon(lang)}
       <div class="heroSubActions" aria-label="Alternative quick actions">
         <a class="subLink" href="#tips-preview" data-track-cta="hero_tips">🎯 ${esc(c.hero[4])}</a>
         <span class="subDivider" aria-hidden="true">•</span>
         <a class="subLink" href="#deposit-calculator" data-track-cta="hero_deposit">💳 ${esc(c.hero[5])}</a>
-        <span class="subDivider" aria-hidden="true">•</span>
+        <span class="subDivider qrDivider" aria-hidden="true">•</span>
         <button type="button" class="subLinkBtn qrTriggerBtn" id="qrOpenBtn" aria-label="Scan QR Code to open Telegram on mobile">📱 Scan QR</button>
       </div>
 
@@ -1425,11 +1447,11 @@ ${cfAnalyticsScript}
         <span class="promoNote">Bonus terms are shown in the Telegram bot. Wagering &amp; 18+ T&amp;Cs apply. Independent assistant, not an official 1xBet partner.</span>
       </div>` : ""}
 
-      <div class="pills">
-        <span class="pill" id="heroBotStatusPill"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#00e676;margin-right:4px;"></span> ⚡ Bot Online</span>
+      <div class="pills heroPills">
+        <span class="pill hero-extra" id="heroBotStatusPill"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#00e676;margin-right:4px;"></span> ⚡ Bot Online</span>
         <span class="pill">🔞 18+ only</span>
-        <span class="pill">🌐 Sinhala / English / Tamil</span>
-        <span class="pill">🛡️ Cloudflare Protected</span>
+        <span class="pill hero-extra">🌐 Sinhala / English / Tamil</span>
+        <span class="pill hero-extra">🛡️ Cloudflare Protected</span>
       </div>
     </div>
 
@@ -2218,7 +2240,9 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
     var qrModal = document.getElementById("qrModalOverlay");
     var qrClose = document.getElementById("qrCloseBtn");
     if (qrBtn && qrModal) {
+      var qrUnavailable = window.matchMedia("(max-width: 880px), (hover: none) and (pointer: coarse)");
       function openQr() {
+        if (qrUnavailable.matches) return;
         qrModal.classList.add("open");
         qrModal.setAttribute("aria-hidden", "false");
         qrModal.removeAttribute("inert");
@@ -2228,8 +2252,14 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
         qrModal.classList.remove("open");
         qrModal.setAttribute("aria-hidden", "true");
         qrModal.setAttribute("inert", "");
-        qrBtn.focus();
+        var returnFocus = qrUnavailable.matches ? document.querySelector(".heroPrimaryBtn") : qrBtn;
+        if (returnFocus) returnFocus.focus();
       }
+      function onQrViewportChange() {
+        if (qrUnavailable.matches && qrModal.classList.contains("open")) closeQr();
+      }
+      if (qrUnavailable.addEventListener) qrUnavailable.addEventListener("change", onQrViewportChange);
+      else if (qrUnavailable.addListener) qrUnavailable.addListener(onQrViewportChange);
       qrBtn.addEventListener("click", openQr);
       if (qrClose) qrClose.addEventListener("click", closeQr);
       qrModal.addEventListener("click", function(e) {
