@@ -306,7 +306,8 @@ describe("Landing Page Render & SEO", () => {
     // 3. Local payment rails with badges (soft metrics — no hard SLA claims)
     expect(html).toContain("payBadge");
     expect(html).toContain("⚡ තහවුරු කිරීමෙන් පසු");
-    expect(html).toContain("සේවා ගාස්තු bot එකෙන් පරීක්ෂා කරන්න");
+    expect(html).toContain("සේවා ගාස්තුව: රු. 0");
+    expect(html).toContain("ගෙවීමට පෙර ගෙවීම් සපයන්නාගේ ගාස්තු තහවුරු කරන්න.");
     expect(html).toContain("eZ Cash");
     expect(html).toContain("mCash");
     expect(html).toContain("FriMi");
@@ -353,6 +354,8 @@ describe("Landing Page Render & SEO", () => {
     expect(html).toContain('calcCta.textContent = calcCopy.cta.replace');
     expect(html).not.toContain('Zero Financial Retention');
     expect(html).not.toContain('No service fee');
+    expect(html).toContain(path === "/" ? "Service fee: LKR 0" : path === "/si/" ? "සේවා ගාස්තුව: රු. 0" : "சேவை கட்டணம்: LKR 0");
+
     expect(html).not.toContain('Code 7819');
     expect(html).not.toContain('href: el.getAttribute("href")');
     expect(html).toContain('event: "cta_click",\ncta: ctaName');
@@ -363,7 +366,23 @@ describe("Landing Page Render & SEO", () => {
     const html = await response?.text();
     for (const lang of ["en", "si", "ta"]) expect(html).toContain(`id="content-${lang}" lang="${lang}" role="tabpanel"`);
     expect(html).toContain("Landing page button analytics");
-    expect(html).toContain("A fixed retention period");
+    expect(html).toContain("90-day retention target");
+    expect(html).toContain("දින 90ක");
+    expect(html).toContain("90 நாள்");
+    expect(html).toContain("Lakmal Gamage");
+    expect(html).toContain("does not currently enforce this 90-day policy automatically");
+    expect(html).toContain("general administrator queue");
+    expect(html).toContain("direct assignment, identity verification and response timeframe have not been confirmed");
+    expect(html).toContain("it does not cover receipt images");
+    expect(html).toContain("Receipt deletion under the 90-day target is not yet verified");
+    expect(html).toContain("logs/ යටතේ");
+    expect(html).toContain("රිසිට්පත්වලට අදාළ නොවේ");
+    expect(html).toContain("cleanup ரசீதுகளுக்குப் பொருந்தாது");
+    expect(html).toContain("submitting a ticket does not itself delete records");
+    for (const unsupported of ["archived only for the duration", "GDPR &amp; Telegram Compliant", "permanently purged", "end-to-end messaging"]) {
+      expect(html).not.toContain(unsupported);
+    }
+
     expect(html).not.toContain("/stop");
     expect(html).toContain("Blocking the bot does not by itself delete existing records.");
   });

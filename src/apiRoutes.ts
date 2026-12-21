@@ -759,7 +759,7 @@ export async function handleApiRequest(
         }
 
         const eventName = String(
-          payload?.event || payload?.event_name || (payload?.cta ? "cta_click" : "page_view")
+          (payload && Object.prototype.hasOwnProperty.call(payload, "cta")) ? "cta_click" : (payload?.event || payload?.event_name || "page_view")
         ).slice(0, 64);
         // Landing CTA analytics are a count by known button only; never retain destinations or identifiers.
         if (eventName === "cta_click") {
