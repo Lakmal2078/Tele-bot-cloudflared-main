@@ -721,6 +721,8 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
       ? "Noto+Sans+Tamil:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@700"
       : "Plus+Jakarta+Sans:wght@400;600;700;800";
   const fontUrl = `https://fonts.googleapis.com/css2?family=${fontFamilies}&display=swap`;
+  // Compact only the two authored asset bodies, never parse or filter rendered HTML.
+  const compactInlineAsset = (body: string) => body.split("\n").map(line => line.trim()).filter(Boolean).join("\n");
   const pageHtml = `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -751,7 +753,7 @@ export function renderLandingPage(env: Env, request: Request, nonce?: string): s
 <meta name="twitter:description" content="${esc(c.desc)}">
 ${ldScript}
 ${cfAnalyticsScript}
-<style${n}>
+<style${n}>${compactInlineAsset(`
     /* ==========================================================
        Fast X Cash — Landing: "The Slip"
        The hero is a printed betting slip. Its stub holds the CTA.
@@ -1315,7 +1317,7 @@ ${cfAnalyticsScript}
     }
     /* SEO audit: minimum 44px touch targets */
     .links a, .subLink, .tipTab, .tipModeTab, .footerLinkBtn, .presetBtn { min-height: 44px; }
-  </style>
+`)}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -1758,7 +1760,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
   <span>18+ · Cloudflare Edge · D1 &amp; R2 Infrastructure</span>
 </div></footer>
 
-<script${n}>
+<script${n}>${compactInlineAsset(`
 (function(){
   // 1. Mobile navigation menu toggle
   var b=document.getElementById("menuToggle"),m=document.getElementById("mobileNav");
@@ -2462,8 +2464,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
   } catch(e){}
 
 })();
-</script>
+`)}</script>
 </body></html>`;
-  return localizePageHtml(pageHtml, lang).replace(/(<(?:style|script)\b[^>]*>)([\s\S]*?)(<\/(?:style|script)>)/g,
-    (_match, open: string, body: string, close: string) => open + body.split("\n").map(line => line.trim()).filter(Boolean).join("\n") + close);
+  return localizePageHtml(pageHtml, lang);
 }
