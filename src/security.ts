@@ -43,6 +43,7 @@ export function landingPageSecurityHeaders(nonce?: string, options: { isHttps?: 
       // The UI uses presentation-only style attributes; scripts remain nonce-only.
       "style-src-attr 'unsafe-inline'; " +
       "font-src 'self' https://fonts.gstatic.com; " +
+      "manifest-src 'self'; " +
       "img-src 'self' data: https:; " +
       "connect-src 'self'; " +
       "base-uri 'none'; " +

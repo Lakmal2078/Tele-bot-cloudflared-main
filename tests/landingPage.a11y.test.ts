@@ -100,3 +100,13 @@ it("renders accessible contact links with nonce and no inline handlers", () => {
     expect(html).toContain("min-width:44px;min-height:44px");
   }
 });
+
+it("keeps the calculator and support link accessible by their visible labels in every locale", () => {
+  for (const [path, sliderLabel] of [["/", "Deposit amount slider"], ["/si/", "තැන්පතු මුදල තෝරන්න"], ["/ta/", "வைப்புத் தொகையைத் தேர்ந்தெடுக்கவும்"]]) {
+    const html = renderLandingPage(env, new Request("https://fast-xbet.lk" + path), "testnonce");
+    expect(html).toContain('class="calcSlider" aria-label="' + sliderLabel + '"');
+    expect(html.match(/<a[^>]*id="calcCtaBtn"[^>]*>/)?.[0]).not.toContain("aria-label");
+    expect(html).toContain('aria-label="BeGambleAware.org — ');
+    expect(html).not.toContain('href="/privacy" target="_blank"');
+  }
+});

@@ -142,6 +142,7 @@ describe("security headers", () => {
     const headersWithNonce = landingPageSecurityHeaders(testNonce);
     expect(headersWithNonce["Content-Security-Policy"]).toContain(`'nonce-${testNonce}'`);
     expect(headersWithNonce["Content-Security-Policy"]).toContain("object-src 'none'");
+    expect(headersWithNonce["Content-Security-Policy"]).toContain("manifest-src 'self'");
     expect(headersWithNonce["Content-Security-Policy"]).toContain("upgrade-insecure-requests");
   });
 });
