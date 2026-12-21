@@ -306,7 +306,7 @@ describe("Landing Page Render & SEO", () => {
     // 3. Local payment rails with badges (soft metrics — no hard SLA claims)
     expect(html).toContain("payBadge");
     expect(html).toContain("⚡ තහවුරු කිරීමෙන් පසු");
-    expect(html).toContain("සේවා ගාස්තුවක් නැත");
+    expect(html).toContain("සේවා ගාස්තු bot එකෙන් පරීක්ෂා කරන්න");
     expect(html).toContain("eZ Cash");
     expect(html).toContain("mCash");
     expect(html).toContain("FriMi");
@@ -341,6 +341,38 @@ describe("Landing Page Render & SEO", () => {
     expect(html).toContain('id="summaryBonus"');
     expect(html).toContain('id="summaryTotal"');
     expect(html).toContain('id="calcCtaBtn"');
+  });
+
+  it.each(["/", "/si/", "/ta/"])("uses configured calculator limits and minimal CTA payload on %s", (path) => {
+    const html = renderLandingPage({ ...mockEnv, MIN_TRANSACTION_LKR: "8101", MAX_TRANSACTION_LKR: "500001" }, new Request(`https://fast-xbet.lk${path}`));
+    expect(html).toContain('id="calcRange" min="8101" max="500001" step="1" value="8101"');
+    expect(html).toContain('id="summaryTotal" aria-live="polite">LKR 8,101');
+    expect(html).toContain('?start=dep_8101');
+    expect(html).toContain('var maxLimit = Number(calcRange.max)');
+    expect(html).toContain('sumBonus.textContent = calcCopy.bonus');
+    expect(html).toContain('calcCta.textContent = calcCopy.cta.replace');
+    expect(html).not.toContain('Zero Financial Retention');
+    expect(html).not.toContain('No service fee');
+    expect(html).not.toContain('Code 7819');
+    expect(html).not.toContain('href: el.getAttribute("href")');
+    expect(html).toContain('event: "cta_click",\ncta: ctaName');
+  });
+
+  it("provides all three language-tagged privacy panels and explains CTA analytics", async () => {
+    const response = await handleApiRequest(new Request("https://fast-xbet.lk/privacy"), mockEnv);
+    const html = await response?.text();
+    for (const lang of ["en", "si", "ta"]) expect(html).toContain(`id="content-${lang}" lang="${lang}" role="tabpanel"`);
+    expect(html).toContain("Landing page button analytics");
+    expect(html).toContain("A fixed retention period");
+  });
+
+  it.each(["/withdrawal-guide", "/si/withdrawal-guide", "/ta/withdrawal-guide"])("removes unverified withdrawal-code guidance on %s", async (path) => {
+    const worker = (await import("../src/worker")).default;
+    const response = await worker.fetch(new Request(`https://fast-xbet.lk${path}`), mockEnv);
+    expect(response?.status).toBe(200);
+    const html = await response?.text();
+    expect(html).not.toContain("withdrawal security code");
+    expect(html).toContain("OTP");
   });
 
   it("serves favicon via handleApiRequest fallback and static ASSETS binding", async () => {
@@ -402,7 +434,7 @@ describe("Landing Page Render & SEO", () => {
 
     // 4. Tips countdown timer
     expect(html).toContain('id="tipsCountdownBar"');
-    expect(html).toContain('id="countdownTimer" aria-live="polite"');
+    expect(html).toContain('id="countdownTimer" role="timer" aria-live="off"');
     expect(html).toContain('id="countdownSlot"');
     expect(html).toContain("මීළඟ Tips නිකුතුව");
 

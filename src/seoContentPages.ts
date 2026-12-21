@@ -83,7 +83,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
           "Enter your numeric player ID when prompted.",
           "Enter the withdrawal amount in LKR, staying within the current minimum and maximum shown by the bot.",
           "Review the request details before submitting. Keep the request reference and monitor status notifications.",
-          "If the bot asks for a withdrawal security code, verify what that code is through the official account provider before sharing it. Never provide a login password, bank PIN, wallet PIN, card CVV or OTP."
+          "Never provide a login password, bank PIN, wallet PIN, card CVV or OTP to anyone."
         ]},
         { heading: "Receiving methods and account details", body: [
           "Depending on live configuration, the bot may offer BOC, People's Bank, Sampath Bank, LOLC or another bank, and selected mobile payment options. Do not assume every method is available at all times.",
@@ -220,7 +220,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
           "ඉල්ලා සිටින විට සංඛ්‍යාත්මක Player ID එක ඇතුළත් කරන්න.",
           "Bot එකේ පෙන්වන අවම සහ උපරිම සීමා අතර LKR මුදල ඇතුළත් කරන්න.",
           "යොමු කිරීමට පෙර ඉල්ලීමේ තොරතුරු පරීක්ෂා කර request reference එක සුරකින්න.",
-          "Bot එක withdrawal security code එකක් ඉල්ලන්නේ නම්, එය බෙදාගැනීමට පෙර නිල account provider හරහා එම code එක කුමක්දැයි තහවුරු කරන්න. Login password, බැංකු PIN, wallet PIN, card CVV හෝ OTP කිසිවිටෙක ලබා නොදෙන්න."
+          "Login password, බැංකු PIN, wallet PIN, card CVV හෝ OTP කිසිවෙකුට ලබා නොදෙන්න."
         ]},
         { heading: "මුදල් ලබාගැනීමේ ක්‍රම", body: [
           "Live සැකසුම අනුව BOC, People's Bank, Sampath Bank, LOLC හෝ වෙනත් බැංකුවක් සහ තෝරාගත් mobile payment ක්‍රම bot එකේ පෙන්විය හැක. සෑම ක්‍රමයක්ම සෑම විටම ලබාගත හැකි බව උපකල්පනය නොකරන්න.",
@@ -357,7 +357,7 @@ const DATA: Record<SeoGuideLang, Record<SeoGuideSlug, Guide>> = {
           "கேட்கப்படும் போது உங்கள் Player ID-ஐ உள்ளிடவும்.",
           "Bot காட்டும் குறைந்தபட்ச மற்றும் அதிகபட்ச வரம்புக்குள் LKR தொகையை உள்ளிடவும்.",
           "சமர்ப்பிப்பதற்கு முன் கோரிக்கை விவரங்களைச் சரிபார்த்து குறிப்பு எண்ணைச் சேமிக்கவும்.",
-          "Bot withdrawal security code கேட்டால், பகிர்வதற்கு முன் அதிகாரப்பூர்வ account provider மூலம் அதன் பொருளை உறுதிப்படுத்துங்கள். Login password, வங்கி PIN, wallet PIN, card CVV அல்லது OTP-ஐ ஒருபோதும் வழங்க வேண்டாம்."
+          "Login password, வங்கி PIN, wallet PIN, card CVV அல்லது OTP-ஐ யாரிடமும் வழங்க வேண்டாம்."
         ]},
         { heading: "பெறும் முறைகள் மற்றும் கணக்கு விவரங்கள்", body: [
           "நேரடி அமைப்பைப் பொறுத்து BOC, People's Bank, Sampath Bank, LOLC அல்லது வேறு வங்கி மற்றும் தேர்ந்தெடுக்கப்பட்ட mobile payment முறைகள் bot-இல் காட்டப்படலாம். எல்லா முறைகளும் எப்போதும் கிடைக்கும் என்று கருத வேண்டாம்.",
