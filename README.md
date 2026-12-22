@@ -70,7 +70,8 @@ Fast X Cash is a production Telegram bot running on **Cloudflare Workers + TypeS
 ├── src/
 │   ├── worker.ts            # Production Worker entry point (fetch and scheduled handlers)
 │   ├── index.ts             # Local Node preview server
-│   ├── bot.ts               # Telegram bot setup and handlers
+│   ├── bot.ts               # Telegram bot setup and handler registration
+│   ├── bot/                 # Middleware, commands, callbacks, forms, views and transactions
 │   ├── cashier.ts           # Deposit and withdrawal transaction processing
 │   ├── fraud.ts             # Rate limits and fraud rule evaluation
 │   ├── tips.ts              # Free-tip selection, publishing, and controlled odds refresh
