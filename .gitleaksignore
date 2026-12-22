@@ -12,3 +12,7 @@ dced93188643063aab2573c049383802f75b0a04:PRE_DEPLOYMENT_VERIFICATION_REPORT.md:t
 
 # False positive generic-api-key match for category key 'cricket_international_t20'
 236cc4dec4ec8e998716786dac933c763df77448:tests/tips-provider.test.ts:generic-api-key:6
+
+# False positives: historical JPEG base64 data and mocked cricket sport identifier.
+43e8781159fad116c2bff8f1958f9f0622647f0e:src/botDescriptionImageData.ts:aws-access-token:2
+e292649294e8f3f947ed1d49c82c9596c1d71c7d:tests/oddsKeys.test.ts:generic-api-key:223
