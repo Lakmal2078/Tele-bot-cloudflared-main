@@ -70,7 +70,8 @@ Fast X Cash is a production Telegram bot running on **Cloudflare Workers + TypeS
 ├── src/
 │   ├── worker.ts            # Production Worker entry point (fetch and scheduled handlers)
 │   ├── index.ts             # Local Node preview server
-│   ├── bot.ts               # Telegram bot setup and handlers
+│   ├── bot.ts               # Telegram bot setup and handler registration
+│   ├── bot/                 # Middleware, commands, callbacks, forms, views and transactions
 │   ├── cashier.ts           # Deposit and withdrawal transaction processing
 │   ├── fraud.ts             # Rate limits and fraud rule evaluation
 │   ├── tips.ts              # Free-tip selection, publishing, and controlled odds refresh
@@ -160,7 +161,7 @@ Set sensitive values with `wrangler secret put` or `npm run secrets:cf` (non-ech
 | `WEBHOOK_SECRET` | Telegram `secret_token` checked on every webhook request (min 16 chars) |
 | `ADMIN_IDS` | Comma-separated numeric Telegram user IDs with admin access |
 | `ADMIN_API_SECRET` | Protects `/admin` login and admin API routes (min 24 chars) |
-| `ADMIN_CHANNEL_ID` | Channel for admin notifications |
+| `ADMIN_CHANNEL_ID` | Use a private Telegram channel or group ID for transaction notifications. If missing, public or unverifiable, channel delivery is skipped. Individual admin alerts continue. |
 | `ODDS_API_KEY` | Primary The Odds API key (or comma-separated key list) |
 | `ODDS_API_KEY_2` | Optional backup The Odds API key for automatic monthly quota failover |
 | `SECURITY_CODE_PEPPER` | HMAC pepper for withdrawal security codes (min 16 chars; required for withdrawals) |

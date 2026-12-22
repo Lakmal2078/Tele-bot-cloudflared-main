@@ -69,6 +69,50 @@ describe("Telegram Bot Core (createBot)", () => {
 
 describe("configured contact buttons", () => {
   const botUser = { id: 999, is_bot: true as const, first_name: "Test Bot", username: "test_bot", can_join_groups: true, can_read_all_group_messages: false, supports_inline_queries: false, can_connect_to_business: false, has_main_web_app: false, has_topics_enabled: false, allows_users_to_create_topics: false, supports_guest_queries: false, needs_inline_query_location: false, has_topic_sidebar: false, can_manage_bots: false, supports_join_request_queries: false };
+  async function pressButton(bot: ReturnType<typeof createBot>, data: string) {
+    bot.botInfo = botUser;
+    const calls: Array<{ method: string; payload: unknown }> = [];
+    bot.api.config.use(async (_prev, method, payload) => {
+      calls.push({ method, payload });
+      return { ok: true, result: true } as never;
+    });
+    await bot.handleUpdate({
+      update_id: 42,
+      callback_query: {
+        id: "button-42",
+        chat_instance: "test",
+        inline_message_id: "test-message",
+        from: { id: 42, is_bot: false, first_name: "Test" },
+        data,
+      },
+    });
+    return calls;
+  }
+
+  it("keeps the channel link local to each bot instance", async () => {
+    const first = createBot(mockEnv);
+    createBot({ ...mockEnv, CHANNEL_URL: "https://t.me/another_channel", CHANNEL_USERNAME: "@another_channel" });
+    const calls = await pressButton(first, "back");
+    const edit = calls.find(call => call.method === "editMessageText");
+    expect(JSON.stringify(edit?.payload)).toContain(mockEnv.CHANNEL_URL);
+    expect(JSON.stringify(edit?.payload)).not.toContain("another_channel");
+  });
+
+  it("routes enabled deposit buttons to the payment keyboard exactly once", async () => {
+    const calls = await pressButton(createBot({ ...mockEnv, CASHIER_ENABLED: "true" }), "deposit");
+    const edits = calls.filter(call => call.method === "editMessageText");
+    expect(edits).toHaveLength(1);
+    expect(JSON.stringify(edits[0].payload)).toContain("pay_dep:");
+  });
+
+  it.each(["dep:approve:1", "wd:approve:1"])("rejects non-admin decisions for %s", async data => {
+    const calls = await pressButton(createBot(mockEnv), data);
+    expect(calls).toContainEqual({
+      method: "answerCallbackQuery",
+      payload: expect.objectContaining({ text: "Admin access required", show_alert: true }),
+    });
+  });
+
   async function commandLinks(command: string, contacts: Partial<Env>) {
     const env = { ...mockEnv, ...contacts };
     const bot = createBot(env);
