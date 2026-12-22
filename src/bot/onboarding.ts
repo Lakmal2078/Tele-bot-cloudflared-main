@@ -20,7 +20,7 @@ export function registerOnboarding(runtime: BotRuntime) {
     let clean = channelUsername.trim();
     // If clean username is accidentally set to a bot username (e.g. ends with _bot), bypass check
     if (clean.toLowerCase().endsWith("_bot")) {
-      console.warn(`[Force-Join] "${clean}" is a bot username, not a channel. Bypassing check.`);
+      console.warn("[Force-Join] Bot username configured instead of a channel. Bypassing check.");
       return { isMember: true };
     }
 
@@ -31,7 +31,7 @@ export function registerOnboarding(runtime: BotRuntime) {
     try {
       const chat = await bot.api.getChat(clean);
       if (chat.type === "private") {
-        console.warn(`[Force-Join] "${clean}" is a private chat, not a channel/group. Bypassing check.`);
+      console.warn("[Force-Join] Private chat configured instead of a channel. Bypassing check.");
         return { isMember: true };
       }
       const member = await bot.api.getChatMember(clean, userId);
@@ -57,7 +57,7 @@ export function registerOnboarding(runtime: BotRuntime) {
 
       // If bot lacks admin rights in channel, chat is not found, or other Telegram configuration issue:
       // Gracefully allow access with a warning so users aren't locked out
-      console.warn(`[Force-Join] Could not verify channel membership for ${clean} (${err?.description || err?.message || err}). Bypassing.`);
+      console.warn("[Force-Join] Channel membership verification failed. Bypassing check.");
       return { isMember: true };
     }
   }

@@ -161,7 +161,7 @@ Set sensitive values with `wrangler secret put` or `npm run secrets:cf` (non-ech
 | `WEBHOOK_SECRET` | Telegram `secret_token` checked on every webhook request (min 16 chars) |
 | `ADMIN_IDS` | Comma-separated numeric Telegram user IDs with admin access |
 | `ADMIN_API_SECRET` | Protects `/admin` login and admin API routes (min 24 chars) |
-| `ADMIN_CHANNEL_ID` | Channel for admin notifications |
+| `ADMIN_CHANNEL_ID` | Use a private Telegram channel or group ID for transaction notifications. If missing, public or unverifiable, channel delivery is skipped. Individual admin alerts continue. |
 | `ODDS_API_KEY` | Primary The Odds API key (or comma-separated key list) |
 | `ODDS_API_KEY_2` | Optional backup The Odds API key for automatic monthly quota failover |
 | `SECURITY_CODE_PEPPER` | HMAC pepper for withdrawal security codes (min 16 chars; required for withdrawals) |

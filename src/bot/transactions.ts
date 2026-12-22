@@ -14,6 +14,22 @@ export type Transactions = ReturnType<typeof createTransactions>;
 export function createTransactions(runtime: BotRuntime) {
   const { env, adminIds, mainMenu } = runtime;
 
+  // A numeric chat ID can also point at a public channel. Verify privacy
+  // before each delivery and skip the channel if Telegram cannot confirm it.
+  async function privateAdminChannel(ctx: MyContext): Promise<number | undefined> {
+    const target = env.ADMIN_CHANNEL_ID?.trim().replace(/^id:\s*/i, "").trim();
+    if (!target) return;
+    try {
+      const chat = await ctx.api.getChat(target);
+      if (chat.type === "group") return chat.id;
+      if ((chat.type === "channel" || chat.type === "supergroup") &&
+          !chat.username && !chat.active_usernames?.length) return chat.id;
+      console.warn("[Admin Channel] Skipping non-private transaction destination.");
+    } catch {
+      console.warn("[Admin Channel] Could not verify transaction destination.");
+    }
+  }
+
   async function notifyR2ScreenshotUploadToAdminChannel(
     ctx: MyContext,
     userInfo: { id: number; username?: string | null; first_name?: string | null },
@@ -26,11 +42,8 @@ export function createTransactions(runtime: BotRuntime) {
       photoFileId?: string;
     }
   ) {
-    const adminChannel = (env.ADMIN_CHANNEL_ID || env.CHANNEL_USERNAME || "").replace(/^id:\s*/i, "").trim();
-    if (!adminChannel) {
-      console.warn("[Admin Channel] Neither ADMIN_CHANNEL_ID nor CHANNEL_USERNAME is set for R2 upload notification.");
-      return;
-    }
+    const adminChannel = await privateAdminChannel(ctx);
+    if (!adminChannel) return;
 
     const timeColombo = new Date().toLocaleString("si-LK", { timeZone: "Asia/Colombo" });
     const formattedSize = formatBytes(r2Meta.fileSize);
@@ -71,17 +84,16 @@ export function createTransactions(runtime: BotRuntime) {
           reply_markup: linkKb,
         });
       }
-      console.log(`[Admin Channel] Successfully sent R2 upload notification to ${adminChannel} for user ${userInfo.id}`);
-    } catch (channelErr: any) {
-      console.warn(`[Admin Channel] Failed to send R2 upload notification to ${adminChannel}:`, channelErr?.message || channelErr);
+    } catch {
+      console.warn("Receipt notification failed.");
       if (extra?.photoFileId) {
         try {
           await ctx.api.sendMessage(adminChannel, notificationText, {
             parse_mode: "Markdown",
             reply_markup: linkKb,
           });
-        } catch (retryErr) {
-          console.error(`[Admin Channel] Fallback message also failed:`, retryErr);
+        } catch {
+          console.error("Receipt notification retry failed.");
         }
       }
     }
@@ -125,8 +137,8 @@ export function createTransactions(runtime: BotRuntime) {
       r2Line +
       `\n\n📌 *Status:* ⏳ Pending Admin Approval`;
 
-    // 1. Post to Admin Channel (ADMIN_CHANNEL_ID or fallback to CHANNEL_USERNAME)
-    const adminChannel = (env.ADMIN_CHANNEL_ID || env.CHANNEL_USERNAME || "").replace(/^id:\s*/i, "").trim();
+    // Individual admin notifications below do not depend on the channel.
+    const adminChannel = await privateAdminChannel(ctx);
     if (adminChannel) {
       try {
         if (photoFileId) {
@@ -139,9 +151,8 @@ export function createTransactions(runtime: BotRuntime) {
             parse_mode: "Markdown",
           });
         }
-        console.log(`[Admin Channel] Successfully logged deposit #${requestId} to ${adminChannel}`);
-      } catch (channelErr: any) {
-        console.warn(`[Admin Channel] Could not log to channel ${adminChannel}:`, channelErr?.message || channelErr);
+      } catch {
+        console.warn("Deposit notification failed.");
       }
     }
 
@@ -259,14 +270,13 @@ export function createTransactions(runtime: BotRuntime) {
           }
         );
       }
-    } catch (err: any) {
-      console.error("[Deposit] Submission error:", err);
+    } catch {
+      console.error("Deposit submission failed.");
       logBotError(
         env,
         {
           source: "DepositSubmission",
-          message: err instanceof Error ? err.message : String(err),
-          context: { userId: user.id, payload: { playerId, amount } },
+          message: "Transaction submission failed.",
         },
         ctx.waitUntil
       );
@@ -350,14 +360,15 @@ export function createTransactions(runtime: BotRuntime) {
         .text("✅ Approve", `wd:approve:${requestId}`)
         .text("❌ Reject", `wd:reject:${requestId}`);
 
-      if (env.ADMIN_CHANNEL_ID) {
+      const adminChannel = await privateAdminChannel(ctx);
+      if (adminChannel) {
         try {
-          await ctx.api.sendMessage(env.ADMIN_CHANNEL_ID, alert, {
+          await ctx.api.sendMessage(adminChannel, alert, {
             parse_mode: "Markdown",
             reply_markup: adminKb,
           });
-        } catch (e) {
-          console.error("Failed to notify admin channel for withdrawal:", e);
+        } catch {
+          console.error("Withdrawal channel notification failed.");
         }
       }
 
@@ -367,8 +378,8 @@ export function createTransactions(runtime: BotRuntime) {
             parse_mode: "Markdown",
             reply_markup: adminKb,
           });
-        } catch (e) {
-          console.error(`Failed to notify admin ${adminId}:`, e);
+        } catch {
+          console.error("Withdrawal admin notification failed.");
         }
       }
 
@@ -384,14 +395,13 @@ export function createTransactions(runtime: BotRuntime) {
           reply_markup: mainMenu(user.id, lang),
         }
       );
-    } catch (err: any) {
-      console.error("[Withdrawal] Submission error:", err);
+    } catch {
+      console.error("Withdrawal submission failed.");
       logBotError(
         env,
         {
           source: "WithdrawalSubmission",
-          message: err instanceof Error ? err.message : String(err),
-          context: { userId: user.id, payload: { playerId, amount } },
+          message: "Transaction submission failed.",
         },
         ctx.waitUntil
       );
