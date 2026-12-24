@@ -466,7 +466,7 @@ export function publicTipsClientScript(nonce?: string): string {
       tabsHost.innerHTML = tabKeys.map(function(key){
         var isActive = key === activeSport;
         var label = labels[key] || key;
-        return '<button type="button" data-sport="' + esc(key) + '" class="tipTab' + (isActive ? ' active' : '') + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' + esc(label) + '</button>';
+        return '<button type="button" role="tab" data-sport="' + esc(key) + '" class="tipTab' + (isActive ? ' active' : '') + '" aria-selected="' + (isActive ? 'true' : 'false') + '" aria-controls="tipCardGrid">' + esc(label) + '</button>';
       }).join("");
     }
     var tabs = document.querySelectorAll("#tips-preview .tipTab");
@@ -511,7 +511,7 @@ export function publicTipsClientScript(nonce?: string): string {
       b.addEventListener("click", function(){
         tabs.forEach(function(x){
           x.classList.toggle("active", x === b);
-          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+          x.setAttribute("aria-selected", x === b ? "true" : "false");
         });
         b.classList.add("active");
         var sport = b.getAttribute("data-sport");
@@ -537,7 +537,7 @@ export function publicTipsClientScript(nonce?: string): string {
       modeButtons.forEach(function(b){
         var on = b === btn;
         b.classList.toggle("active", on);
-        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.setAttribute("aria-selected", on ? "true" : "false");
       });
       if (latestData) renderMode(latestData);
     });

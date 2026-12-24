@@ -1036,6 +1036,8 @@ ${cfAnalyticsScript}
     .chatHead .brand { flex: 0 0 auto; }
     .chatHead .brand img { width: 34px; height: 34px; aspect-ratio: 1; object-fit: contain; }
     .chatTitle { font-weight: 800; font-size: 15px; color: var(--fg); }
+    .chatTitle b, .chatTitle span { display: block; line-height: 1.25; }
+    .chatTitle span { font-size: 11px; font-weight: 500; color: var(--muted); }
     .botStatusWidget {
       display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0;
       border-radius: 999px; border: 1px solid var(--line-strong); background: transparent;
@@ -1531,16 +1533,16 @@ ${cfAnalyticsScript}
       <span id="tipsLiveBadge" class="previewBadge">${esc(c.tips.badge)}</span>
     </div>
     <p class="tickerDisclaimer" style="margin:0 0 14px;font-size:12px;color:var(--faint);">Tips are for information only. Past performance does not predict future outcomes. 18+ Gamble responsibly.</p>
-    <div class="tipModeTabs" role="group" aria-label="Intelligence views">
-      <button type="button" class="tipModeTab active" data-mode="tips" aria-pressed="true">${lang === "si" ? "🎯 දෛනික Tips" : lang === "ta" ? "🎯 தினசரி Tips" : "🎯 Daily Tips"}</button>
-      <button type="button" class="tipModeTab" data-mode="odds" aria-pressed="false">${lang === "si" ? "💹 හොඳම Odds" : lang === "ta" ? "💹 சிறந்த Odds" : "💹 Best Odds"}</button>
-      <button type="button" class="tipModeTab" data-mode="scores" aria-pressed="false">${lang === "si" ? "📡 සජීවී ලකුණු" : lang === "ta" ? "📡 நேரடி முடிவுகள்" : "📡 Live Scores"}</button>
-      <button type="button" class="tipModeTab" data-mode="roi" aria-pressed="false">${lang === "si" ? "📈 Win Rate & ROI" : lang === "ta" ? "📈 வெற்றி & ROI" : "📈 Win Rate & ROI"}</button>
+    <div class="tipModeTabs" role="tablist" aria-label="Intelligence views">
+      <button type="button" role="tab" class="tipModeTab active" data-mode="tips" aria-selected="true" aria-controls="tipCardGrid">${lang === "si" ? "🎯 දෛනික Tips" : lang === "ta" ? "🎯 தினசரி Tips" : "🎯 Daily Tips"}</button>
+      <button type="button" role="tab" class="tipModeTab" data-mode="odds" aria-selected="false" aria-controls="tipCardGrid">${lang === "si" ? "💹 හොඳම Odds" : lang === "ta" ? "💹 சிறந்த Odds" : "💹 Best Odds"}</button>
+      <button type="button" role="tab" class="tipModeTab" data-mode="scores" aria-selected="false" aria-controls="tipCardGrid">${lang === "si" ? "📡 සජීවී ලකුණු" : lang === "ta" ? "📡 நேரடி முடிவுகள்" : "📡 Live Scores"}</button>
+      <button type="button" role="tab" class="tipModeTab" data-mode="roi" aria-selected="false" aria-controls="tipCardGrid">${lang === "si" ? "📈 Win Rate & ROI" : lang === "ta" ? "📈 வெற்றி & ROI" : "📈 Win Rate & ROI"}</button>
     </div>
-    <div class="tipTabs" id="tipTabs" role="group" aria-label="Filter tips by sport">
-      <button type="button" data-sport="all" class="tipTab active" aria-pressed="true">All</button>
-      <button type="button" data-sport="football" class="tipTab" aria-pressed="false">Football</button>
-      <button type="button" data-sport="cricket" class="tipTab" aria-pressed="false">Cricket</button>
+    <div class="tipTabs" id="tipTabs" role="tablist" aria-label="Filter tips by sport">
+      <button type="button" role="tab" data-sport="all" class="tipTab active" aria-selected="true" aria-controls="tipCardGrid">All</button>
+      <button type="button" role="tab" data-sport="football" class="tipTab" aria-selected="false" aria-controls="tipCardGrid">Football</button>
+      <button type="button" role="tab" data-sport="cricket" class="tipTab" aria-selected="false" aria-controls="tipCardGrid">Cricket</button>
     </div>
     <div id="tipLiveSummary" class="tipSummary">
       <span>⚡ <b>Live Feed</b> Telegram Channel</span>
@@ -1643,7 +1645,7 @@ ${cfAnalyticsScript}
     <div class="securityHead">
       <div class="securityIcon">🛡️</div>
       <div>
-        <h3>${esc(c.security[0])}</h3>
+        <h2>${esc(c.security[0])}</h2>
         <p>${esc(c.security[1])}</p>
       </div>
     </div>
@@ -2043,9 +2045,9 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
       var tabs = document.querySelectorAll("#tipTabs .tipTab");
       tabs.forEach(function(tab){
         tab.addEventListener("click", function(){
-          tabs.forEach(function(t){ t.classList.remove("active"); t.setAttribute("aria-pressed", "false"); });
+          tabs.forEach(function(t){ t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
           tab.classList.add("active");
-          tab.setAttribute("aria-pressed", "true");
+          tab.setAttribute("aria-selected", "true");
           applySportFilter(tab.getAttribute("data-sport") || "all");
         });
       });
@@ -2178,7 +2180,7 @@ ${renderFinalCtaBanner(c, lang, eb, config)}
           var activeSport = (prevActive !== "all" && presentSports.indexOf(prevActive) >= 0) ? prevActive : "all";
           tipTabsHost.innerHTML = ["all"].concat(presentSports).map(function(key){
             var isActive = key === activeSport;
-            return '<button type="button" data-sport="' + escHtml(key) + '" class="tipTab' + (isActive ? " active" : "") + '" aria-pressed="' + (isActive ? "true" : "false") + '">' + escHtml(tabLabels[key] || key) + '</button>';
+            return '<button type="button" role="tab" data-sport="' + escHtml(key) + '" class="tipTab' + (isActive ? " active" : "") + '" aria-selected="' + (isActive ? "true" : "false") + '" aria-controls="tipCardGrid">' + escHtml(tabLabels[key] || key) + '</button>';
           }).join("");
           bindTabHandlers();
         }

@@ -23,12 +23,21 @@ function renderHtml(): string {
 }
 
 describe("landing page accessibility markup", () => {
-  it("sport filter uses aria-pressed toggle buttons instead of an invalid tablist", () => {
+  it("mode and sport tabs use valid tablist/tab ARIA roles and aria-selected", () => {
     const html = renderHtml();
-    expect(html).not.toContain('role="tablist"');
-    expect(html).toContain('role="group" aria-label="ක්‍රීඩාව අනුව Tips පෙරහන් කරන්න"');
-    expect(html).toContain('data-sport="all" class="tipTab active" aria-pressed="true"');
-    expect(html).toContain('data-sport="football" class="tipTab" aria-pressed="false"');
+    expect(html).toContain('<div class="tipModeTabs" role="tablist"');
+    expect(html).toContain('role="tab" class="tipModeTab active" data-mode="tips" aria-selected="true" aria-controls="tipCardGrid"');
+    expect(html).toContain('role="tab" class="tipModeTab" data-mode="odds" aria-selected="false" aria-controls="tipCardGrid"');
+    expect(html).toContain('<div class="tipTabs" id="tipTabs" role="tablist" aria-label="ක්‍රීඩාව අනුව Tips පෙරහන් කරන්න">');
+    expect(html).toContain('role="tab" data-sport="all" class="tipTab active" aria-selected="true" aria-controls="tipCardGrid"');
+    expect(html).toContain('role="tab" data-sport="football" class="tipTab" aria-selected="false" aria-controls="tipCardGrid"');
+  });
+
+  it("security section uses h2 for its primary heading and chatTitle stacks b/span", () => {
+    const html = renderHtml();
+    expect(html).toContain('id="security"');
+    expect(html).toMatch(/id="security"[\s\S]*?<div class="securityHead">[\s\S]*?<h2>/);
+    expect(html).toContain(".chatTitle b, .chatTitle span { display: block;");
   });
 
   it("bot status widget is a native button, not a focusable status div", () => {
