@@ -72,4 +72,32 @@ describe("Worker Startup Validation Check", () => {
     expect(body.error).toBe("Worker Startup Configuration Error");
     expect(body.message).toContain("BOT_TOKEN is missing or empty");
   });
+
+  it("redirects plain HTTP GET/HEAD requests to the trusted HTTPS origin with canonical path", async () => {
+    const prodEnv = {
+      ...validEnv,
+      BOT_MODE: "production",
+      PUBLIC_BASE_URL: "https://xbet-telegram-bot.lakmal-gamage.workers.dev",
+    } as Env;
+
+    const rootRes = await worker.fetch(
+      new Request("http://xbet-telegram-bot.lakmal-gamage.workers.dev/"),
+      prodEnv
+    );
+    expect(rootRes.status).toBe(301);
+    expect(rootRes.headers.get("Location")).toBe("https://xbet-telegram-bot.lakmal-gamage.workers.dev/");
+
+    const aliasRes = await worker.fetch(
+      new Request("http://xbet-telegram-bot.lakmal-gamage.workers.dev/en?utm_source=test", { method: "HEAD" }),
+      prodEnv
+    );
+    expect(aliasRes.status).toBe(301);
+    expect(aliasRes.headers.get("Location")).toBe("https://xbet-telegram-bot.lakmal-gamage.workers.dev/?utm_source=test");
+
+    const localRes = await worker.fetch(
+      new Request("http://localhost/robots.txt"),
+      prodEnv
+    );
+    expect(localRes.status).toBe(200);
+  });
 });

@@ -12,7 +12,7 @@ import { landingPageSecurityHeaders, securityHeaders, webhookRequestAllowed } fr
 import { renderLandingPage, resolveLandingPath, trustedPublicBaseUrl } from "./landingPage";
 import { handleApiRequest, json } from "./apiRoutes";
 import { getPublicStatus } from "./publicStatus";
-import { buildSeoGuideSitemapEntries, renderSeoContentPage, resolveSeoGuidePath } from "./seoContentPages";
+import { handleSeoCrawlerFiles, renderSeoContentPage, resolveSeoGuidePath } from "./seoContentPages";
 import { cleanupExpiredRateLimitBuckets } from "./db";
 import { logEvent, requestId, withRequestId } from "./observability";
 import type { Env, ExecutionContext, ScheduledEvent } from "./types";
@@ -143,6 +143,20 @@ export default {
       const path = url.pathname;
       const method = request.method.toUpperCase();
 
+      // Enforce HTTPS on public GET/HEAD requests when a trusted HTTPS origin is configured.
+      const isLocalHost = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+      if (url.protocol === "http:" && !isLocalHost && (method === "GET" || method === "HEAD")) {
+        const trustedBase = trustedPublicBaseUrl(env, request);
+        if (trustedBase?.startsWith("https://")) {
+          const canonicalPath = resolveLandingPath(path) ?? resolveSeoGuidePath(path)?.canonicalPath ?? path;
+          const httpsUrl = new URL(canonicalPath + url.search, trustedBase);
+          return finish(new Response(null, {
+            status: 301,
+            headers: { Location: httpsUrl.toString(), "Cache-Control": "public, max-age=86400" },
+          }));
+        }
+      }
+
       // Normalize locale aliases while preserving query parameters.
       const canonicalLandingPath = resolveLandingPath(path);
       if ((method === "GET" || method === "HEAD") && canonicalLandingPath && path !== canonicalLandingPath) {
@@ -182,68 +196,9 @@ export default {
         return finish(json(getPublicStatus(env, "cf-worker"), 200, headers));
       }
 
-      // Robots directive (/robots.txt) dynamically generated based on PUBLIC_BASE_URL for SEO indexing
-      if (path === "/robots.txt" && (method === "GET" || method === "HEAD")) {
-        const baseUrl = (env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "") || trustedPublicBaseUrl(env, request) || "https://fastxbet.lk";
-        const body = `User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /panel
-Disallow: /api/
-Disallow: /go/
-
-Sitemap: ${baseUrl}/sitemap.xml
-`;
-        const headers: Record<string, string> = {
-          "Content-Type": "text/plain; charset=utf-8",
-          "Cache-Control": "public, max-age=86400",
-          "X-Content-Type-Options": "nosniff",
-          "Access-Control-Allow-Origin": "*",
-        };
-        if (method === "HEAD") return finish(new Response(null, { status: 200, headers }));
-        return finish(new Response(body, { status: 200, headers }));
-      }
-
-      // XML Sitemap (/sitemap.xml) dynamically generated based on PUBLIC_BASE_URL with hreflang tags
-      if (path === "/sitemap.xml" && (method === "GET" || method === "HEAD")) {
-        const baseUrl = (env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "") || trustedPublicBaseUrl(env, request) || "https://fastxbet.lk";
-        const homeUrls = [
-          { lang: "si", url: `${baseUrl}/si/` },
-          { lang: "en", url: `${baseUrl}/` },
-          { lang: "ta", url: `${baseUrl}/ta/` },
-        ];
-        const alternates = [
-          ...homeUrls.map(({ lang, url }) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${url}"/>`),
-          `<xhtml:link rel="alternate" hreflang="x-default" href="${baseUrl}/"/>`,
-        ].join("\n    ");
-        const homeEntries = homeUrls.map(({ url }) => `  <url>
-    <loc>${url}</loc>
-    <lastmod>2026-12-21</lastmod>
-    ${alternates}
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>`).join("\n");
-        const guideEntries = buildSeoGuideSitemapEntries(baseUrl);
-        const body = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${homeEntries}
-  <url>
-    <loc>${baseUrl}/privacy</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-${guideEntries}
-</urlset>`;
-        const headers: Record<string, string> = {
-          "Content-Type": "application/xml; charset=utf-8",
-          "Cache-Control": "public, max-age=86400",
-          "X-Content-Type-Options": "nosniff",
-          "Access-Control-Allow-Origin": "*",
-        };
-        if (method === "HEAD") return finish(new Response(null, { status: 200, headers }));
-        return finish(new Response(body, { status: 200, headers }));
-      }
+      // Robots directive (/robots.txt) and XML Sitemap (/sitemap.xml)
+      const crawlerResponse = handleSeoCrawlerFiles(request, env);
+      if (crawlerResponse) return finish(crawlerResponse);
 
       // Public read-only landing-page feed. Only sanitized tip fields and a 7-day
       // settlement summary are exposed; no Telegram IDs, payment data, or secrets.

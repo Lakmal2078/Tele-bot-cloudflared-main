@@ -1,5 +1,6 @@
 import type { Env, ExecutionContext } from "./types";
 import { normalizePublicBaseUrl } from "./landingPage";
+import { handleSeoCrawlerFiles } from "./seoContentPages";
 import { OG_IMAGE_PNG, OG_IMAGE_JPEG } from "./ogImage";
 import { BRAND_LOGO_SVG, BRAND_LOGO_PNG_192 } from "./brandLogo";
 import { FAVICON_PNG_BASE64 } from "./brandFaviconData";
@@ -139,8 +140,6 @@ import { getDetailedPerformanceReport } from "./tipsPerformance";
 import { checkTelegramBotConnection } from "./telegramStatus";
 import { renderAdminPage, renderAdminLoginPage } from "./adminPage";
 import { renderPrivacyPage } from "./privacyPage";
-import { trustedPublicBaseUrl } from "./landingPage";
-import { buildSeoGuideSitemapEntries } from "./seoContentPages";
 
 export interface OddsMonitorSummary {
   apiFailureSince: string | null;
@@ -884,68 +883,9 @@ export async function handleApiRequest(
     return new Response(BRAND_LOGO_PNG_192, { status: 200, headers });
   }
 
-  // Search Engine Robots Directive (/robots.txt)
-  if (path === "/robots.txt" && (method === "GET" || method === "HEAD")) {
-    const origin = (env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "") || trustedPublicBaseUrl(env, request) || "https://fastxbet.lk";
-    const body = `User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /panel
-Disallow: /api/
-Disallow: /go/
-
-Sitemap: ${origin}/sitemap.xml
-`;
-    const headers: Record<string, string> = {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=86400",
-      "X-Content-Type-Options": "nosniff",
-      "Access-Control-Allow-Origin": "*",
-    };
-    if (method === "HEAD") return new Response(null, { status: 200, headers });
-    return new Response(body, { status: 200, headers });
-  }
-
-  // XML Sitemap for Search Engines (/sitemap.xml)
-  if (path === "/sitemap.xml" && (method === "GET" || method === "HEAD")) {
-    const origin = (env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "") || trustedPublicBaseUrl(env, request) || "https://fastxbet.lk";
-    const homeUrls = [
-      { lang: "si", url: `${origin}/si/` },
-      { lang: "en", url: `${origin}/` },
-      { lang: "ta", url: `${origin}/ta/` },
-    ];
-    const alternates = [
-      ...homeUrls.map(({ lang, url }) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${url}"/>`),
-      `<xhtml:link rel="alternate" hreflang="x-default" href="${origin}/"/>`,
-    ].join("\n    ");
-    const homeEntries = homeUrls.map(({ url }) => `  <url>
-    <loc>${url}</loc>
-    <lastmod>2026-12-21</lastmod>
-    ${alternates}
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>`).join("\n");
-    const guideEntries = buildSeoGuideSitemapEntries(origin);
-    const body = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${homeEntries}
-  <url>
-    <loc>${origin}/privacy</loc>
-    <lastmod>2026-12-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-${guideEntries}
-</urlset>`;
-    const headers: Record<string, string> = {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=86400",
-      "X-Content-Type-Options": "nosniff",
-      "Access-Control-Allow-Origin": "*",
-    };
-    if (method === "HEAD") return new Response(null, { status: 200, headers });
-    return new Response(body, { status: 200, headers });
-  }
+  // Search Engine Robots Directive (/robots.txt) & XML Sitemap (/sitemap.xml)
+  const crawlerResponse = handleSeoCrawlerFiles(request, env);
+  if (crawlerResponse) return crawlerResponse;
 
   // Consolidate historical privacy aliases onto the canonical legal URL.
   if ((path === "/privacy-policy" || path === "/legal/privacy") && (method === "GET" || method === "HEAD")) {

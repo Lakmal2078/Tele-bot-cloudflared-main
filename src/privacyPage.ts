@@ -28,7 +28,7 @@ export function renderPrivacyPage(env: Env, request: Request, nonce?: string): s
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy | Fast X Cash Telegram Bot 🇱🇰</title>
-  <meta name="description" content="Official Privacy Policy and Data Protection guidelines for the Fast X Cash Telegram Bot (@${escapeHtml(rawBot)}) and 1xBet Sri Lanka Cash Desk.">
+  <meta name="description" content="Privacy Policy and Data Protection terms for Fast X Cash Telegram Bot (@${escapeHtml(rawBot)}) in Sri Lanka.">
   <meta name="robots" content="index, follow">
   <link rel="icon" type="image/png" href="${BRAND_LOGO_FAVICON_DATA_URI}">
   <link rel="canonical" href="${escapeHtml(privacyUrl)}">

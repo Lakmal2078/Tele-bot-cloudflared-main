@@ -532,7 +532,9 @@ export function renderSeoContentPage(env: Env, request: Request, nonce?: string)
     '<style' + nonceAttr + '>\n:root{color-scheme:dark;--bg:#050914;--panel:#111F34;--text:#FFFFFF;--muted:#bac7d8;--accent:#7CFF2B;--line:#ffffff1c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#7CFF2B12,transparent 30%),var(--bg);color:var(--text);font:16px/1.75 "Plus Jakarta Sans","Noto Sans Sinhala","Noto Sans Tamil",system-ui,sans-serif}a{color:#3BA9FF;text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(900px,calc(100% - 36px));margin:auto}header{border-bottom:1px solid var(--line);background:#050914ed}.top{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;color:var(--text)}.brand span{color:var(--accent)}.languages{display:flex;gap:8px}.languages a{padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px}.languages a[aria-current=page]{background:#7CFF2B1c;color:#d1fae5}main{padding:46px 0 64px}.crumb{font-size:13px;color:var(--muted)}.eyebrow{margin:22px 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.16;letter-spacing:-.04em;margin:0 0 18px}h2{font-size:1.45rem;line-height:1.3;margin:0 0 14px;letter-spacing:-.02em}p{margin:0 0 14px;color:var(--muted)}.intro{font-size:1.08rem;color:#e2e8f0;max-width:78ch}.guide-section{padding:28px;margin:22px 0;background:linear-gradient(145deg,#111F34,#101c2e);border:1px solid var(--line);border-radius:18px}.guide-section p:last-child,.guide-section ul:last-child,.guide-section ol:last-child{margin-bottom:0}li{padding-left:5px;margin:8px 0;color:var(--muted)}li::marker{color:var(--accent)}.limits{padding:12px 14px;border-left:3px solid var(--accent);background:#7CFF2B0d;border-radius:0 10px 10px 0}.limits strong{color:#d1fae5}.notice{margin:26px 0;padding:18px;border:1px solid #fbbf2440;background:#fbbf240c;border-radius:14px;color:#fde68a;font-size:14px}.cta{display:inline-flex;margin:8px 0 28px;padding:13px 20px;border-radius:12px;background:var(--accent);color:#052e22;font-weight:800}.faq{padding:28px;margin:22px 0;background:#101c2e;border:1px solid var(--line);border-radius:18px}.faq details{border-top:1px solid var(--line);padding:13px 0}.faq summary{cursor:pointer;font-weight:700}.faq details p{margin:10px 0 0}.related{display:grid;gap:10px;margin:20px 0}.related a{display:block;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#ffffff06}.related h2{margin-bottom:14px}footer{border-top:1px solid var(--line);padding:22px 0 34px;color:var(--muted);font-size:13px}.footerlinks{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}@media(max-width:600px){.top{align-items:flex-start;padding:14px 0;flex-direction:column}.languages{align-self:flex-start}.guide-section,.faq{padding:20px}main{padding-top:28px}}a[target="_blank"]{display:inline-flex;align-items:center;min-width:44px;min-height:44px}a:focus-visible{outline:3px solid #7CFF2B;outline-offset:2px}' + contactLinkStyles + '\n</style>\n</head>\n<body>\n<header><div class="wrap top"><a class="brand" href="' + homePath + '">Fast <span>X</span> Cash</a><nav class="languages" aria-label="' + escapeHtml(labels.language) + '">' + localeHtml + '</nav>' + contacts + '</div></header>\n<main class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a> / ' + escapeHtml(guide.h1) + '</nav>\n<p class="eyebrow">' + escapeHtml(guide.title) + ' · Sri Lanka</p><h1>' + escapeHtml(guide.h1) + '</h1><p class="intro">' + escapeHtml(guide.intro) + '</p>\n<a class="cta" href="' + escapeHtml(botUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(guide.cta) + '">' + escapeHtml(guide.cta) + ' ↗</a>\n' + sectionHtml + '<aside class="notice">' + warning + '</aside>\n<section class="faq"><h2>' + escapeHtml(guide.faqLabel) + '</h2>' + faqHtml + '</section>\n<section class="related"><h2>' + escapeHtml(guide.related) + '</h2>' + relatedHtml + '</section></main>\n<footer><div class="wrap"><strong>Fast X Cash</strong><p>' + note + '</p><div class="footerlinks"><a href="' + homePath + '">' + escapeHtml(labels.home) + '</a><a href="/privacy">Privacy Policy</a><a href="https://t.me/' + escapeHtml(botName) + '" target="_blank" rel="noopener noreferrer" aria-label="' + escapeHtml(guide.cta) + '">Telegram support</a>' + contacts + '</div></div></footer>\n<script' + nonceAttr + '>document.querySelectorAll(".languages a[hreflang]").forEach(function(link){link.addEventListener("click",function(){try{localStorage.setItem("fast_xbet_lang",link.hreflang)}catch(e){}})});</script>\n</body>\n</html>';
 }
 
-export function buildSeoGuideSitemapEntries(baseUrl: string): string {
+const DEFAULT_SITEMAP_LASTMOD = "2026-12-21";
+
+export function buildSeoGuideSitemapEntries(baseUrl: string, lastmod = DEFAULT_SITEMAP_LASTMOD): string {
   return SEO_GUIDE_SLUGS.map((slug) => {
     const paths = getSeoGuidePaths(slug);
     const alternates = (["si", "en", "ta"] as const).map((locale) =>
@@ -541,7 +543,76 @@ export function buildSeoGuideSitemapEntries(baseUrl: string): string {
     return (["si", "en", "ta"] as const).map((locale) =>
       "  <url>\n    <loc>" + escapeHtml(baseUrl + paths[locale]) + "</loc>\n    " + alternates +
       '\n    <xhtml:link rel="alternate" hreflang="x-default" href="' + escapeHtml(baseUrl + paths.en) + '"/>' +
-      "\n    <lastmod>2026-12-21</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+      "\n    <lastmod>" + escapeHtml(lastmod) + "</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>"
     ).join("\n");
   }).join("\n");
+}
+
+/** Serves /robots.txt and /sitemap.xml from a single shared implementation. */
+export function handleSeoCrawlerFiles(request: Request, env: Env): Response | null {
+  const path = new URL(request.url).pathname;
+  const method = request.method.toUpperCase();
+  if (method !== "GET" && method !== "HEAD") return null;
+
+  if (path === "/robots.txt") {
+    const baseUrl = (env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "") || trustedPublicBaseUrl(env, request) || "https://fastxbet.lk";
+    const body = `User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /panel
+Disallow: /api/
+Disallow: /go/
+
+Sitemap: ${baseUrl}/sitemap.xml
+`;
+    const headers: Record<string, string> = {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=86400",
+      "X-Content-Type-Options": "nosniff",
+      "Access-Control-Allow-Origin": "*",
+    };
+    return new Response(method === "HEAD" ? null : body, { status: 200, headers });
+  }
+
+  if (path === "/sitemap.xml") {
+    const baseUrl = (env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "") || trustedPublicBaseUrl(env, request) || "https://fastxbet.lk";
+    const lastmod = DEFAULT_SITEMAP_LASTMOD;
+    const homeUrls = [
+      { lang: "si", url: `${baseUrl}/si/` },
+      { lang: "en", url: `${baseUrl}/` },
+      { lang: "ta", url: `${baseUrl}/ta/` },
+    ];
+    const alternates = [
+      ...homeUrls.map(({ lang, url: loc }) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${loc}"/>`),
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${baseUrl}/"/>`,
+    ].join("\n    ");
+    const homeEntries = homeUrls.map(({ url: loc }) => `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${lastmod}</lastmod>
+    ${alternates}
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>`).join("\n");
+    const guideEntries = buildSeoGuideSitemapEntries(baseUrl, lastmod);
+    const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${homeEntries}
+  <url>
+    <loc>${baseUrl}/privacy</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+${guideEntries}
+</urlset>`;
+    const headers: Record<string, string> = {
+      "Content-Type": "application/xml; charset=utf-8",
+      "Cache-Control": "public, max-age=86400",
+      "X-Content-Type-Options": "nosniff",
+      "Access-Control-Allow-Origin": "*",
+    };
+    return new Response(method === "HEAD" ? null : body, { status: 200, headers });
+  }
+
+  return null;
 }
