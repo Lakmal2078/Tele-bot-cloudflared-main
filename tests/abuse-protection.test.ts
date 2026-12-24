@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const migration = readFileSync(resolve(process.cwd(), "migrations/0004_abuse_protection.sql"), "utf8");
-const botSource = readFileSync(resolve(process.cwd(), "src/bot.ts"), "utf8");
+const botSource = readFileSync(resolve(process.cwd(), "src/bot/adminCallbacks.ts"), "utf8");
 const fraudSource = readFileSync(resolve(process.cwd(), "src/fraud.ts"), "utf8");
 
 describe("Phase 4 abuse protection", () => {
