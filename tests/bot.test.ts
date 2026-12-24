@@ -181,4 +181,100 @@ describe("configured contact buttons", () => {
       expect(hosts).not.toContain("evil.com");
     }
   });
+
+  it("blocks unsolicited photo uploads when CASHIER_ENABLED is false", async () => {
+    const env = { ...mockEnv, DB: createD1Database(":memory:"), CASHIER_ENABLED: "false" };
+    const bot = createBot(env);
+    bot.botInfo = botUser;
+    const replies: string[] = [];
+    bot.api.config.use(async (_prev, method, payload) => {
+      if (method === "sendMessage") replies.push(String((payload as { text?: string }).text));
+      return { ok: true, result: true } as never;
+    });
+    await executionContextStorage.run({ env }, () => bot.handleUpdate({
+      update_id: 301,
+      message: {
+        message_id: 301,
+        date: 1700000000,
+        chat: { id: 707002, type: "private", first_name: "PhotoUser" },
+        from: { id: 707002, is_bot: false, first_name: "PhotoUser" },
+        photo: [{ file_id: "file_1", file_unique_id: "uniq_1", width: 100, height: 100 }],
+      },
+    }));
+    expect(replies.join(" ")).toContain("තාවකාලිකව අක්‍රියයි");
+  });
+
+  it("opens deposit flow with prefilled amount on /start dep_5000 when cashier is enabled", async () => {
+    const env = { ...mockEnv, DB: createD1Database(":memory:"), CASHIER_ENABLED: "true" };
+    const bot = createBot(env);
+    bot.botInfo = botUser;
+    const calls: Array<{ method: string; payload: unknown }> = [];
+    bot.api.config.use(async (_prev, method, payload) => {
+      calls.push({ method, payload });
+      return { ok: true, result: true } as never;
+    });
+    await executionContextStorage.run({ env }, () => bot.handleUpdate({
+      update_id: 302,
+      message: {
+        message_id: 302,
+        date: 1700000000,
+        chat: { id: 707003, type: "private", first_name: "DepUser" },
+        from: { id: 707003, is_bot: false, first_name: "DepUser" },
+        text: "/start dep_5000",
+        entities: [{ type: "bot_command", offset: 0, length: 6 }],
+      },
+    }));
+    const msg = calls.find((c) => c.method === "sendMessage");
+    expect(JSON.stringify(msg?.payload)).toContain("LKR 5,000");
+    expect(JSON.stringify(msg?.payload)).toContain("pay_dep:");
+  });
+
+  it("enforces force-join on /tips for non-members", async () => {
+    const env = { ...mockEnv, DB: createD1Database(":memory:") };
+    const bot = createBot(env);
+    bot.botInfo = botUser;
+    const calls: Array<{ method: string; payload: unknown }> = [];
+    bot.api.config.use(async (_prev, method, payload) => {
+      calls.push({ method, payload });
+      if (method === "getChat") return { ok: true, result: { id: -1001, type: "channel" } } as never;
+      if (method === "getChatMember") return { ok: true, result: { status: "left" } } as never;
+      return { ok: true, result: true } as never;
+    });
+    await executionContextStorage.run({ env }, () => bot.handleUpdate({
+      update_id: 303,
+      message: {
+        message_id: 303,
+        date: 1700000000,
+        chat: { id: 707004, type: "private", first_name: "NonMember" },
+        from: { id: 707004, is_bot: false, first_name: "NonMember" },
+        text: "/tips",
+        entities: [{ type: "bot_command", offset: 0, length: 5 }],
+      },
+    }));
+    const msg = calls.find((c) => c.method === "sendMessage");
+    expect(JSON.stringify(msg?.payload)).toContain("check_channel_join");
+  });
+
+  it("falls back to reply when editMessageText fails on choose_lang", async () => {
+    const env = { ...mockEnv, DB: createD1Database(":memory:") };
+    const bot = createBot(env);
+    bot.botInfo = botUser;
+    const calls: Array<{ method: string; payload: unknown }> = [];
+    bot.api.config.use(async (_prev, method, payload) => {
+      calls.push({ method, payload });
+      if (method === "editMessageText") throw new Error("Bad Request: message is not modified");
+      return { ok: true, result: true } as never;
+    });
+    await executionContextStorage.run({ env }, () => bot.handleUpdate({
+      update_id: 304,
+      callback_query: {
+        id: "cb-304",
+        chat_instance: "test",
+        message: { message_id: 1, date: 1700000000, chat: { id: 707005, type: "private", first_name: "LangUser" } },
+        from: { id: 707005, is_bot: false, first_name: "LangUser" },
+        data: "choose_lang",
+      },
+    }));
+    expect(calls.some((c) => c.method === "sendMessage")).toBe(true);
+  });
 });

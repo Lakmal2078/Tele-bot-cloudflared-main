@@ -1,6 +1,10 @@
+import { InlineKeyboard } from "grammy";
 import * as db from "../db";
+import { t } from "../i18n";
 import { DEFAULT_TIPS_BLOCK_MESSAGE, RateLimiter } from "../rateLimit";
 import { BotRuntime, executionContextStorage, getUserLang } from "./context";
+import { appendContactButtons } from "./keyboards";
+import { checkChannelMembership } from "./onboarding";
 
 export function registerMiddleware(runtime: BotRuntime) {
   const { bot, env, adminIds } = runtime;
@@ -183,6 +187,27 @@ export function registerMiddleware(runtime: BotRuntime) {
               await db.clearUserState(env.DB, ctx.from.id);
             } catch (err) {
               console.warn("[Middleware] Warning clearing user state:", err);
+            }
+
+            // Enforce channel membership on core content/action commands (not just /start)
+            const gatedCmd = normalizedCommand.slice(1);
+            const forceJoinCommands = new Set([
+              "tips", "freetips", "scores", "livescores", "odds", "bestodds",
+              "roi", "results", "deposit", "withdraw", "confirm_deposit", "confirm",
+            ]);
+            if (forceJoinCommands.has(gatedCmd) && !adminIds.has(ctx.from.id)) {
+              const check = await checkChannelMembership(bot, ctx.env.CHANNEL_USERNAME, ctx.from.id);
+              if (!check.isMember) {
+                const lang = await getUserLang(ctx.env.DB, ctx.from.id);
+                const dict = t(lang);
+                const channelLink = ctx.env.CHANNEL_URL || "https://t.me/fast_xbet_official_tips";
+                const kb = new InlineKeyboard()
+                  .url(dict.joinChannelBtn, channelLink)
+                  .row()
+                  .text(dict.checkJoinBtn, "check_channel_join");
+                await ctx.reply(dict.forceJoinMsg, { reply_markup: appendContactButtons(kb, lang, runtime.config) });
+                return;
+              }
             }
           }
         }

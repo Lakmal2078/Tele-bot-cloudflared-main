@@ -48,9 +48,15 @@ export function registerCallbacks(runtime: BotRuntime, views: TipsViews, transac
 
     // Language Selector Menu
     if (data === "choose_lang") {
-      await ctx.editMessageText(dict.chooseLanguage, {
-        reply_markup: languageKeyboard(),
-      });
+      try {
+        await ctx.editMessageText(dict.chooseLanguage, {
+          reply_markup: languageKeyboard(),
+        });
+      } catch {
+        await ctx.reply(dict.chooseLanguage, {
+          reply_markup: languageKeyboard(),
+        });
+      }
       return;
     }
 
@@ -64,9 +70,15 @@ export function registerCallbacks(runtime: BotRuntime, views: TipsViews, transac
         await db.setUserLanguage(env.DB, user.id, newLang);
         lang = newLang;
         dict = t(lang);
-        await ctx.editMessageText(`${dict.languageChanged}\n\n${dict.mainMenuHeader}`, {
-          reply_markup: mainMenu(user.id, lang),
-        });
+        try {
+          await ctx.editMessageText(`${dict.languageChanged}\n\n${dict.mainMenuHeader}`, {
+            reply_markup: mainMenu(user.id, lang),
+          });
+        } catch {
+          await ctx.reply(`${dict.languageChanged}\n\n${dict.mainMenuHeader}`, {
+            reply_markup: mainMenu(user.id, lang),
+          });
+        }
       }
       return;
     }

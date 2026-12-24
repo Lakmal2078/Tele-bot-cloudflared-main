@@ -80,8 +80,19 @@ export function registerMessages(runtime: BotRuntime, transactions: Transactions
 
     // Automated Response & FAQ intent matching for non-form messages
     if (!state) {
-      // If user sends a photo when no state is active, treat it as a deposit receipt confirmation!
+      // If user sends a photo when no state is active, treat it as a deposit receipt confirmation
+      // only when cashier is explicitly enabled.
       if (ctx.message?.photo && ctx.message.photo.length > 0) {
+        const cashierEnabled = (ctx.env?.CASHIER_ENABLED ?? env.CASHIER_ENABLED)?.trim().toLowerCase() === "true";
+        if (!cashierEnabled) {
+          const disabledMsg = lang === "en"
+            ? "Cashier functions are temporarily unavailable."
+            : lang === "ta"
+              ? "பணம் செலுத்தும் சேவை தற்காலிகமாக கிடைக்கவில்லை."
+              : "මුදල් තැන්පතු සහ ලබාගැනීම තාවකාලිකව අක්‍රියයි.";
+          await ctx.reply(disabledMsg);
+          return;
+        }
         const fileId = ctx.message.photo[ctx.message.photo.length - 1].file_id;
 
         // Upload screenshot to R2 and send notification to ADMIN_CHANNEL_ID
