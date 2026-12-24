@@ -40,6 +40,13 @@ describe("landing page accessibility markup", () => {
     expect(html).toContain(".chatTitle b, .chatTitle span { display: block;");
   });
 
+  it("promoCopyBtn aria-label includes visible button text for label-content-name-mismatch", () => {
+    const htmlEn = renderLandingPage(env, new Request("https://fast-xbet.lk/"), "testnonce");
+    expect(htmlEn).toContain('id="promoCopyBtn" aria-label="Copy Code — VGSL"');
+    const htmlSi = renderHtml();
+    expect(htmlSi).toContain('id="promoCopyBtn" aria-label="කේතය පිටපත් කරන්න — VGSL"');
+  });
+
   it("bot status widget is a native button, not a focusable status div", () => {
     const html = renderHtml();
     expect(html).toMatch(/<button type="button" class="botStatusWidget" id="botStatusWidget"/);
