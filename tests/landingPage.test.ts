@@ -254,6 +254,7 @@ describe("Landing Page Render & SEO", () => {
     expect(html).toContain('window.matchMedia("(max-width: 880px), (hover: none) and (pointer: coarse)")');
     expect(html).toContain('if (qrUnavailable.matches) return;');
     expect(html).toContain('qrUnavailable.matches && qrModal.classList.contains("open")');
+    expect(html).toContain('.links, .desktop, .langs { display: none; }');
     expect(html).toContain('#mobileNav a[data-lang] { min-height: 44px; min-width: 44px;');
     expect(html).toContain(".tipModeTabs { display: flex; flex-wrap: wrap; }");
     expect(html).toContain('id="qrModalOverlay"');

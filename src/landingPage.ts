@@ -918,11 +918,9 @@ ${cfAnalyticsScript}
     .btn.desktop { min-height: 40px; padding: 8px 14px; font-size: 14px; white-space: nowrap; }
     .mobile { display: none; }
     @media (max-width: 880px) {
-      .links, .desktop { display: none; }
-      .navin { flex-wrap: wrap; padding-top: 6px; }
+      .links, .desktop, .langs { display: none; }
       .navin .botStatusWidget { display: none; }
-      .navin .langs { order: 5; flex-basis: 100%; justify-content: center; padding-bottom: 6px; }
-      .navin .langs a, #mobileNav a[data-lang] { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+      #mobileNav a[data-lang] { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
       .menu { min-height: 44px; min-width: 44px; }
       .btn.desktop { display: none; }
       .mobile.open {
