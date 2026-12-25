@@ -126,3 +126,21 @@ it("keeps the calculator and support link accessible by their visible labels in 
     expect(html).not.toContain('href="/privacy" target="_blank"');
   }
 });
+
+it("localizes landmark and control aria-labels in Sinhala and Tamil without mixed scripts", () => {
+  const htmlSi = renderLandingPage(env, new Request("https://fast-xbet.lk/si/"), "testnonce");
+  expect(htmlSi).toContain("Cloudflare Edge සහ SSL");
+  expect(htmlSi).not.toContain("Cloudflare Edge மற்றும் SSL");
+  expect(htmlSi).toContain('aria-label="ප්‍රධාන මෙනුව"');
+  expect(htmlSi).toContain('aria-label="භාෂාව"');
+
+  const htmlTa = renderLandingPage(env, new Request("https://fast-xbet.lk/ta/"), "testnonce");
+  expect(htmlTa).toContain('aria-label="முதன்மை வழிசெலுத்தல்"');
+  expect(htmlTa).toContain('aria-label="மொழி"');
+  expect(htmlTa).toContain("🌐 சிங்களம் / ஆங்கிலம் / தமிழ்");
+
+  expect(htmlSi).toContain('data-pause-label="නවත්වන්න" data-play-label="ධාවනය කරන්න"');
+  expect(htmlSi).toContain('data-pause-aria="යාවත්කාලීන ගමන නවත්වන්න" data-play-aria="යාවත්කාලීන ගමන ධාවනය කරන්න"');
+  expect(htmlTa).toContain('data-pause-label="நிறுத்து" data-play-label="இயக்கு"');
+  expect(htmlTa).toContain('data-pause-aria="செய்தி நகர்வை நிறுத்தவும்" data-play-aria="செய்தி நகர்வை இயக்கவும்"');
+});
