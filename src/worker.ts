@@ -15,7 +15,7 @@ import { getPublicStatus } from "./publicStatus";
 import { handleSeoCrawlerFiles, renderSeoContentPage, resolveSeoGuidePath } from "./seoContentPages";
 import { cleanupExpiredRateLimitBuckets } from "./db";
 import { logEvent, requestId, withRequestId } from "./observability";
-import type { Env, ExecutionContext, ScheduledEvent } from "./types";
+import type { Env, ExecutionContext, ExportedHandler, ScheduledEvent } from "./types";
 
 export const WORKER_CRONS = {
   FREE_TIPS: [TIPS_CRONS.SL_0800, TIPS_CRONS.SL_1200, TIPS_CRONS.SL_1800] as const,
@@ -25,9 +25,7 @@ export const WORKER_CRONS = {
   MAINTENANCE: "*/5,7,22,37,52 * * * *" as const,
 };
 
-let botInstance: ReturnType<typeof createBot> | null = null;
-let cachedToken: string | null = null;
-let webhookHandler: ((request: Request) => Promise<Response>) | null = null;
+let registeredCommandsToken: string | null = null;
 
 const publicCommands = [
   { command: "start", description: "Start the bot" }, { command: "menu", description: "Open the main menu" },
@@ -137,7 +135,14 @@ export default {
       // Perform worker startup validation check before dispatching routes
       validateWorkerStartupEnv(env);
     } catch (startupErr) {
-      console.error("[Worker Startup Failure]", startupErr instanceof Error ? startupErr.message : String(startupErr));
+      logEvent({
+        event: "error",
+        requestId: id,
+        method: request.method,
+        route: new URL(request.url).pathname,
+        message: "worker_startup_failure",
+        error: startupErr instanceof Error ? startupErr.message : String(startupErr),
+      });
       return finish(json({
         ok: false,
         error: "Worker Startup Configuration Error",
@@ -255,7 +260,14 @@ export default {
       try {
         assertValidEnv(env, "Cloudflare Worker");
       } catch (err) {
-        console.error("[Worker Config Error]", err instanceof Error ? err.message : String(err));
+        logEvent({
+          event: "error",
+          requestId: id,
+          method: request.method,
+          route: path,
+          message: "worker_config_error",
+          error: err instanceof Error ? err.message : String(err),
+        });
         return finish(json({ ok: false, error: "Service configuration error" }, 503));
       }
 
@@ -267,19 +279,35 @@ export default {
         return finish(new Response("unauthorized", { status: 401, headers: securityHeaders() }));
       }
 
-      if (!botInstance || cachedToken !== env.BOT_TOKEN) {
-        botInstance = createBot(env);
-        cachedToken = env.BOT_TOKEN;
-        webhookHandler = webhookCallback(botInstance, "cloudflare-mod", { timeoutMilliseconds: 25000 }) as (request: Request) => Promise<Response>;
-        const commandRegistration = registerBotCommands(botInstance, env).catch((err) => console.error("[Telegram Commands] Registration failed:", err));
+      // Instantiate per request so runtime closures never capture a prior request's env bindings.
+      const bot = createBot(env);
+      const handleWebhook = webhookCallback(bot, "cloudflare-mod", { timeoutMilliseconds: 25000 }) as (request: Request) => Promise<Response>;
+      if (registeredCommandsToken !== env.BOT_TOKEN) {
+        registeredCommandsToken = env.BOT_TOKEN;
+        const commandRegistration = registerBotCommands(bot, env).catch((err) => {
+          registeredCommandsToken = null;
+          logEvent({
+            event: "error",
+            requestId: id,
+            message: "telegram_commands_registration_failed",
+            error: err instanceof Error ? err.message : String(err),
+          });
+        });
         if (ctx?.waitUntil) ctx.waitUntil(commandRegistration);
       }
 
       try {
         const store = { ...(ctx ?? {}), env };
-        return finish(await executionContextStorage.run(store, async () => await webhookHandler!(request)));
+        return finish(await executionContextStorage.run(store, async () => await handleWebhook(request)));
       } catch (err) {
-        console.error("[Worker Webhook Error]:", err);
+        logEvent({
+          event: "error",
+          requestId: id,
+          method: request.method,
+          route: path,
+          message: "worker_webhook_error",
+          error: err instanceof Error ? err.message : String(err),
+        });
         logBotError(env, { source: "WorkerWebhookFetch", message: err instanceof Error ? err.message : String(err), stack: err instanceof Error ? err.stack : undefined, context: { flow: "worker_webhook_fetch" } }, ctx?.waitUntil?.bind(ctx));
         // Telegram retries webhook updates when it receives a 5xx response.
         // Acknowledge only successful processing; returning 200 here silently drops failed updates.
@@ -299,8 +327,8 @@ export default {
     const tasks: Promise<unknown>[] = [];
     if ((WORKER_CRONS.FREE_TIPS as readonly string[]).includes(cron)) {
       tasks.push(runScheduledTip(env, cron)
-        .then((result) => console.log(`[Worker Cron] Free tip ${result.status} for ${result.slot} Sri Lanka time`))
-        .catch((err) => console.error("[Worker Cron] Free tip publishing failed:", err)));
+        .then((result) => logEvent({ event: "cron", cron, message: "free_tip_completed", meta: { status: result.status, slot: result.slot } }))
+        .catch((err) => logEvent({ event: "cron", level: "error", cron, message: "free_tip_failed", error: err instanceof Error ? err.message : String(err) })));
     } else if (cron === WORKER_CRONS.MAINTENANCE) {
       const minute = new Date(event.scheduledTime).getUTCMinutes();
       // Run Odds API score settlement once per hour (:37) with a 95-minute kickoff maturity gate
@@ -309,42 +337,55 @@ export default {
         tasks.push(
           settlePendingTips(env, { minMatchAgeMinutes: 95, maxMatchAgeHours: 76 })
             .then(async (summary) => {
-              console.log(`[Worker Cron] Tips settlement completed: posts=${summary.settledPosts}/${summary.checkedPosts}, won=${summary.wonPicks}, lost=${summary.lostPicks}, void=${summary.voidPicks}, tgUpdates=${summary.editedTelegramMessages}, retryQueued=${summary.requeuedBackoff}`);
+              logEvent({
+                event: "cron",
+                cron,
+                message: "tips_settlement_completed",
+                meta: {
+                  settledPosts: summary.settledPosts,
+                  checkedPosts: summary.checkedPosts,
+                  wonPicks: summary.wonPicks,
+                  lostPicks: summary.lostPicks,
+                  voidPicks: summary.voidPicks,
+                  editedTelegramMessages: summary.editedTelegramMessages,
+                  requeuedBackoff: summary.requeuedBackoff ?? 0,
+                },
+              });
               if (summary.fetchedScoreEvents && summary.fetchedScoreEvents.length > 0) {
                 await upsertLiveScoreEvents(env, summary.fetchedScoreEvents)
-                  .catch((err) => console.warn("[Worker Cron] Live scores cache upsert warning:", err));
+                  .catch((err) => logEvent({ event: "cron", level: "warn", cron, message: "live_scores_cache_upsert_warning", error: err instanceof Error ? err.message : String(err) }));
               }
               await updateLiveScoresForActiveTips(env, new Set(summary.fetchedSports || []))
-                .then((res) => console.log(`[Worker Cron] Hourly live scores: tracked=${res.trackedMatches}, fetched=${res.sportsFetched}, channelUpdates=${res.channelNotifications}`))
-                .catch((err) => console.warn("[Worker Cron] Hourly live scores warning:", err));
+                .then((res) => logEvent({ event: "cron", cron, message: "hourly_live_scores_completed", meta: { trackedMatches: res.trackedMatches, sportsFetched: res.sportsFetched, channelNotifications: res.channelNotifications } }))
+                .catch((err) => logEvent({ event: "cron", level: "warn", cron, message: "hourly_live_scores_warning", error: err instanceof Error ? err.message : String(err) }));
               await maybePostDailyPerformanceRecap(env)
-                .then((recap) => { if (recap.posted) console.log(`[Worker Cron] Nightly performance recap posted for ${recap.date}`); })
-                .catch((err) => console.warn("[Worker Cron] Daily performance recap warning:", err));
+                .then((recap) => { if (recap.posted) logEvent({ event: "cron", cron, message: "daily_performance_recap_posted", meta: { date: recap.date ?? null } }); })
+                .catch((err) => logEvent({ event: "cron", level: "warn", cron, message: "daily_performance_recap_warning", error: err instanceof Error ? err.message : String(err) }));
               await runControlledOddsRefresh(env)
-                .then((ref) => { if (ref.refreshed) console.log(`[Worker Cron] Controlled odds refresh: snapshots=${ref.snapshotsSaved}, alerts=${ref.alertsSent}`); })
-                .catch((err) => console.warn("[Worker Cron] Controlled odds refresh warning:", err));
+                .then((ref) => { if (ref.refreshed) logEvent({ event: "cron", cron, message: "controlled_odds_refresh_completed", meta: { snapshotsSaved: ref.snapshotsSaved ?? 0, alertsSent: ref.alertsSent ?? 0 } }); })
+                .catch((err) => logEvent({ event: "cron", level: "warn", cron, message: "controlled_odds_refresh_warning", error: err instanceof Error ? err.message : String(err) }));
             })
-            .catch((err) => console.error("[Worker Cron] Tips settlement failed:", err))
+            .catch((err) => logEvent({ event: "cron", level: "error", cron, message: "tips_settlement_failed", error: err instanceof Error ? err.message : String(err) }))
         );
       }
 
       if ([7, 22, 37, 52].includes(minute)) {
         tasks.push(runOddsApiHealthCheck(env)
-          .then(() => console.log("[Worker Cron] Odds API health check completed"))
-          .catch((err) => console.error("[Worker Cron] Odds API health check failed:", err)));
+          .then(() => logEvent({ event: "cron", cron, message: "odds_api_health_check_completed" }))
+          .catch((err) => logEvent({ event: "cron", level: "error", cron, message: "odds_api_health_check_failed", error: err instanceof Error ? err.message : String(err) })));
       }
     } else if (cron === WORKER_CRONS.R2_CLEANUP) {
       tasks.push(cleanupOldR2Logs(env, 30)
-        .then((res) => console.log(`[Worker Cron] R2 cleanup: scanned=${res.totalScanned}, deleted=${res.totalDeleted}, freed=${(res.bytesFreed / 1024).toFixed(2)}KB, duration=${res.durationMs}ms`))
-        .catch((err) => console.error("[Worker Cron] R2 cleanup failed:", err)));
+        .then((res) => logEvent({ event: "cron", cron, message: "r2_cleanup_completed", meta: { totalScanned: res.totalScanned, totalDeleted: res.totalDeleted, bytesFreed: res.bytesFreed, durationMs: res.durationMs } }))
+        .catch((err) => logEvent({ event: "cron", level: "error", cron, message: "r2_cleanup_failed", error: err instanceof Error ? err.message : String(err) })));
       tasks.push(cleanupExpiredRateLimitBuckets(env.DB)
-        .then((deleted) => console.log(`[Worker Cron] Rate-limit bucket cleanup: deleted=${deleted}`))
-        .catch((err) => console.error("[Worker Cron] Rate-limit bucket cleanup failed:", err)));
+        .then((deleted) => logEvent({ event: "cron", cron, message: "rate_limit_bucket_cleanup_completed", meta: { deleted } }))
+        .catch((err) => logEvent({ event: "cron", level: "error", cron, message: "rate_limit_bucket_cleanup_failed", error: err instanceof Error ? err.message : String(err) })));
     } else {
-      console.warn(`[Worker Cron ALERT] Unmapped scheduled cron trigger received: "${cron}". Check wrangler.toml triggers!`);
+      logEvent({ event: "cron", level: "warn", cron, message: "unmapped_cron_trigger" });
     }
     if (tasks.length === 0) return;
     const task = Promise.all(tasks).then(() => undefined);
     if (ctx?.waitUntil) ctx.waitUntil(task); else await task;
   },
-};
+} satisfies ExportedHandler<Env>;

@@ -9,6 +9,7 @@ export type LogEventName =
 
 export interface RequestLog {
   event: LogEventName;
+  level?: "info" | "warn" | "error";
   requestId?: string;
   method?: string;
   route?: string;
@@ -23,14 +24,20 @@ export interface RequestLog {
 
 /** Emits machine-readable logs without credentials, tokens, request bodies, or user PII. */
 export function logEvent(record: RequestLog): void {
-  console.log(
-    JSON.stringify({
-      ts: new Date().toISOString(),
-      service: "xbet-telegram-worker",
-      level: record.event === "error" ? "error" : "info",
-      ...record,
-    })
-  );
+  const level = record.level ?? (record.event === "error" ? "error" : "info");
+  const payload = JSON.stringify({
+    ts: new Date().toISOString(),
+    service: "xbet-telegram-worker",
+    level,
+    ...record,
+  });
+  if (level === "error") {
+    console.error(payload);
+  } else if (level === "warn") {
+    console.warn(payload);
+  } else {
+    console.log(payload);
+  }
 }
 
 export function requestId(): string {

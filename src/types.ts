@@ -1,14 +1,21 @@
+export interface D1Meta {
+  changes?: number;
+  last_row_id?: number;
+  duration?: number;
+  [key: string]: unknown;
+}
+
 export interface D1PreparedStatement {
-  bind(...values: any[]): D1PreparedStatement;
+  bind(...values: unknown[]): D1PreparedStatement;
   first<T = unknown>(colName?: string): Promise<T | null>;
-  run(): Promise<{ success: boolean; meta?: any }>;
-  all<T = unknown>(): Promise<{ results: T[]; success: boolean; meta?: any }>;
+  run(): Promise<{ success: boolean; meta?: D1Meta }>;
+  all<T = unknown>(): Promise<{ results: T[]; success: boolean; meta?: D1Meta }>;
 }
 
 export interface D1Database {
   prepare(query: string): D1PreparedStatement;
-  exec(query: string): any;
-  batch(statements: D1PreparedStatement[]): Promise<any[]>;
+  exec(query: string): unknown;
+  batch(statements: D1PreparedStatement[]): Promise<Array<{ success: boolean; meta?: D1Meta; results?: Array<Record<string, unknown>> }>>;
 }
 
 export interface R2ObjectSummary {
@@ -19,8 +26,12 @@ export interface R2ObjectSummary {
 
 /** Minimal shape of a native Cloudflare R2 bucket binding. */
 export interface R2BucketBinding {
-  put(key: string, value: any, options?: any): Promise<any>;
-  get(key: string): Promise<any>;
+  put(
+    key: string,
+    value: ArrayBuffer | ArrayBufferView | ReadableStream | string | null,
+    options?: Record<string, unknown>
+  ): Promise<unknown>;
+  get(key: string): Promise<{ body: ReadableStream | null; httpMetadata?: { contentType?: string }; size?: number } | null>;
   delete(keys: string | string[]): Promise<void>;
   list(options?: { prefix?: string; limit?: number; cursor?: string }): Promise<{
     objects: Array<{ key: string; size?: number; uploaded?: string | Date }>;
@@ -38,6 +49,11 @@ export interface ScheduledEvent {
   cron: string;
   scheduledTime: number;
   type: string;
+}
+
+export interface ExportedHandler<TEnv = Env> {
+  fetch?(request: Request, env: TEnv, ctx: ExecutionContext): Response | Promise<Response>;
+  scheduled?(event: ScheduledEvent, env: TEnv, ctx: ExecutionContext): void | Promise<void>;
 }
 
 export interface Env {
