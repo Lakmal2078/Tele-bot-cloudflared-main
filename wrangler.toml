@@ -53,7 +53,7 @@ FACEBOOK_PAGE_URL = "https://www.facebook.com/profile.php?id=61593211619920"
 #   Max 3 feeds/slot (early-stops at 2 when 3 diverse picks are found) = ~220-279/mo.
 #   /sports discovery is 0 credits; hourly settlement (:37, 95m kickoff gate) = ~150-240/mo.
 #   1 market (h2h) x 1 region (eu) = 1 credit per sport feed.
-TIPS_CHANNEL_ID = ""
+TIPS_CHANNEL_ID = "-1004336999467"
 TIPS_CHANNEL_URL = "https://t.me/fast_xbet_official_tips"
 TIPS_PER_SLOT = "3"
 TIPS_SPORTS = "auto:soccer,auto:cricket,auto:basketball,auto:tennis,auto:mma,auto:icehockey"
